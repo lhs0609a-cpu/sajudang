@@ -47,19 +47,30 @@ EVENT_LOG_PATH = Path(os.getenv("EVENT_LOG_PATH", ROOT / "var" / "events.jsonl")
 
 SCREENS = {
     # 진입
-    "a1", "a2", "a3", "a4", "a4b", "a5", "a6", "a7",
+    "a1", "a2", "a3", "a4", "a4b", "a5", "a5b", "a6", "a7",
     # 진열대 · 리포트 · 결제
-    "b1", "b2", "b3", "c1", "c2", "c4", "c7", "d0", "d1", "d1b", "d2", "d3",
+    "b1", "b2", "b3", "b4", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "d0", "d1", "d1b", "d2", "d3",
     # 그 밖
     "daily", "me", "relay", "share", "s1", "s2",
+    "f2", "r1", "g1", "g2", "g3", "h1", "legal",
+    # 읽을거리 — j1 글 목록 · j2 글 한 편 (docs/15 §7)
+    "j1", "j2",
 }
 
 SERVER_EVENTS = {"payment_approved", "payment_refunded"}
 
 EVENTS = {
+    'reading_open','reading_value','reading_choice','reading_feedback','reading_request','reading_price','reading_entry','screen_leave',
+    'share_card_view','share_created','share_native_open','share_native_complete','share_copy','share_cancel','referral_start','referral_reading',
+    "free_reading_exposed", "free_evidence_open", "free_feedback_view", "free_specificity", "free_purchase_intent", "free_offer_click",
+    "visit_context", "situation_exposed", "situation_view", "checkout_stage",
+    "situation_answer", "situation_complete", "situation_skip", "price_click", "checkout_request", "pay_cancel",
     "inline_offer_view", "inline_offer_click",
     "entry_context", "hook_skip", "reading_expand", "price_view", "checkout_blocked", "reading_mismatch",
     "experiment_exposed",
+    # 읽을거리 (docs/15 §7). ★ n 은 **글 번호**뿐 — 제목·주소·고민은 안 받습니다.
+    "journal_read",    # 글 한 편을 열었다
+    "journal_cta",     # 글 끝 단추를 눌렀다 → 진입(a1)
     "web_lcp", "web_inp", "web_cls",
     "flow_started", "practice_saved", "chart_completed",
     "screen",          # 화면에 닿았다
@@ -73,14 +84,14 @@ EVENTS = {
                        #   계측에 실으면 준식별자가 됩니다 (CLAUDE.md).
     "tier_view",       # 값 고르는 화면
     "tier_pick",       # 티어를 골랐다
-    "pay_start",       # 결제창으로 갔다
+    "pay_start",       # 결제 버튼 클릭. 창 표시나 승인 완료를 뜻하지 않는다.
     "pay_done",        # 결제가 끝났다
     "pay_fail",        # 결제가 막혔다
     "relay_take",      # 릴레이로 다음 사람에게 갔다
     "relay_skip",      # 거절했다
     "share_click",     # 공유를 눌렀다
     "share_land",      # 공유 링크로 들어왔다
-    "drop_guess",      # 창을 닫으려 한다 (beacon)
+    "drop_guess",      # 화면 정리 시점. 다음 화면 이동도 포함하므로 이탈 확정 아님.
 }
 
 MAX_BATCH = 40                 # 한 번에 받는 사건 수
@@ -118,6 +129,15 @@ def _clean(ev: dict, *, server: bool = False) -> Optional[dict]:
             out[k] = int(v)
         except (TypeError, ValueError):
             continue        # 숫자가 아니면 통째로 버립니다
+    if name.startswith('reading_') and name in {'reading_open','reading_value','reading_choice','reading_feedback','reading_request','reading_price','reading_entry'}:
+        from reading_retention import valid
+        if not valid(out):return None
+    if name.startswith('free_') and name in {'free_reading_exposed','free_evidence_open','free_feedback_view','free_specificity','free_purchase_intent','free_offer_click'}:
+        import free_conversion
+        if screen!='d0' or out.get('n')!=free_conversion.ID:return None
+        if name=='free_specificity' and out.get('yes') not in range(4):return None
+        if name=='free_purchase_intent' and out.get('yes') not in range(3):return None
+        out['stage']=free_conversion.variant(sid)
     if name == "experiment_exposed":
         import experiments
         if screen != "a1" or out.get("n") != experiments.ID:
@@ -125,6 +145,22 @@ def _clean(ev: dict, *, server: bool = False) -> Optional[dict]:
         out["stage"] = experiments.variant(sid)
     if name in {"inline_offer_view", "inline_offer_click"}:
         if screen not in {"d0", "c2", "c4"} or out.get("stage") not in {1, 2, 3}:
+            return None
+    if name == "visit_context":
+        if out.get("yes") not in {0, 1} or not 1 <= out.get("n", 0) <= 2147483647:
+            return None
+    if name == "checkout_stage":
+        if out.get("stage") not in {1, 2, 4, 5} or out.get("n") not in {0, 1, 2}:
+            return None
+    if name == "situation_exposed":
+        if screen != "a1" or out.get("n") != 1:
+            return None
+        h = 2166136261
+        for byte in ('situation-timing-v1:' + sid).encode():
+            h = ((h ^ byte) * 16777619) & 0xffffffff
+        out["stage"] = h % 2
+    if name in {"situation_answer", "situation_complete", "situation_skip", "situation_view"}:
+        if screen not in {"a5b", "d0", "c2"} or (name == "situation_answer" and out.get("stage") not in range(1, 6)):
             return None
     return out
 
@@ -212,13 +248,16 @@ def clear() -> int:
     return n
 
 
-def funnel() -> dict:
-    """Version 2 entry cohorts, ordered steps, seven-day conversion window.
+def funnel(version: int = 3) -> dict:
+    """Versioned entry cohorts, ordered steps, seven-day conversion window.
 
     Browser identifiers are not unique people. Direct/legacy paths remain in
     screen totals, but cannot manufacture completion of skipped entry steps.
     """
     rows = _rows()
+    # Keep QA evidence, but exclude the entire marked browser from conversion.
+    qa = {r.get("sid") for r in rows if r.get("name") == "visit_context" and r.get("yes") == 1}
+    rows = [r for r in rows if r.get("sid") not in qa]
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=30)
     timed = []
@@ -230,7 +269,7 @@ def funnel() -> dict:
                 at = at.replace(tzinfo=timezone.utc)
         except (ValueError, TypeError):
             continue
-        if (at <= now and r.get("name") == "flow_started" and r.get("n") == 2
+        if (at <= now and r.get("name") == "flow_started" and r.get("n") == version
                 and r.get("screen") == "a1" and r.get("sid")):
             sid = r["sid"]
             first_exposure[sid] = min(at, first_exposure.get(sid, at))
@@ -249,7 +288,7 @@ def funnel() -> dict:
         name, screen = r.get("name"), r.get("screen")
         if name == "screen":
             seen[screen].add(sid)
-        if (name == "flow_started" and screen == "a1" and r.get("n") == 2
+        if (name == "flow_started" and screen == "a1" and r.get("n") == version
                 and sid not in cohorts and first_exposure.get(sid) == at):
             cohorts[sid] = at
             progress[sid] = 1
@@ -309,7 +348,37 @@ def funnel() -> dict:
                              "mature": len(mature), "buyers": len(buyers),
                              "conversion": round(100 * len(buyers) / len(mature), 2) if mature else None})
     mature = {sid for sid, at in cohorts.items() if now-at >= timedelta(days=7)}
+    # Diagnose only this version's seven-day cohort, not historical QA/legacy traffic.
+    diagnostics = defaultdict(set)
+    for at, row in timed:
+        sid = row.get("sid")
+        if sid not in cohorts or not cohorts[sid] <= at <= cohorts[sid] + timedelta(days=7):
+            continue
+        name = row.get("name")
+        if name in {"situation_view", "checkout_stage", "situation_answer", "situation_complete", "situation_skip", "price_click", "price_view", "checkout_blocked", "pay_start", "checkout_request", "pay_cancel", "pay_fail", "payment_approved"}:
+            diagnostics[(name, row.get("stage"), row.get("n"))].add(sid)
+    journey_events = [{"name": key[0], "stage": key[1], "n": key[2],
+                       "browsers": len(members), "mature_browsers": len(members & mature)}
+                      for key, members in diagnostics.items()]
     buyers = len(mature & approved)
+    assignments, releases = {}, {}
+    for at, row in timed:
+        sid = row.get('sid')
+        if sid not in cohorts or not cohorts[sid] - timedelta(seconds=5) <= at <= cohorts[sid] + timedelta(minutes=5):
+            continue
+        if row.get('name') == 'situation_exposed':
+            assignments.setdefault(sid, row.get('stage'))
+        if row.get('name') == 'visit_context' and row.get('screen') == 'a1':
+            releases.setdefault(sid, row.get('n'))
+    comparisons = []
+    for dimension, values in [('question_timing', assignments), ('release', releases)]:
+        for value in sorted(set(values.values())):
+            members = {sid for sid, v in values.items() if v == value}
+            observed = members & mature
+            comparisons.append({'dimension': dimension, 'value': value, 'visitors': len(members),
+                                'mature': len(observed), 'buyers': len(observed & approved),
+                                'first_reading': len(members & reached[5]),
+                                'conversion': round(100 * len(observed & approved) / len(observed), 2) if observed else None})
     goal = {"target_percent": 5, "visitors": len(mature), "buyers": buyers,
             "conversion": round(100 * buyers / len(mature), 2) if mature else None,
             "additional_buyers_needed": max(0, (len(mature) + 19) // 20 - buyers),
@@ -331,10 +400,39 @@ def funnel() -> dict:
     return {"total_events": len(rows), "sessions": first, "steps": steps, "hook": hook, "goal": goal,
             "segments": segments, "inline_offers": offers, "context_missing": len(cohorts) - len(contexts),
             "counts": dict(Counter(r.get("name") for _, r in timed)),
+            "sharing": sharing_funnel(timed),
             "screen_totals": {key: len(value) for key,value in seen.items()},
-            "version": 2, "cohort_days": 30, "conversion_days": 7,
+            "version": version, "cohort_days": 30, "conversion_days": 7,
+            "journey_events": journey_events, "comparisons": comparisons, "qa_browsers": len(qa),
+            "mature_steps": [{"screen": screen, "sessions": len(visitors & mature)}
+                             for (screen, _), visitors in zip(FUNNEL, reached)],
             "unit": "anonymous_browser", "approval_source": "server",
             "immature_sessions": sum(now-at < timedelta(days=7) for at in cohorts.values())}
+
+
+def sharing_funnel(timed):
+    """Ordered anonymous-browser steps, never people or confirmed deliveries."""
+    events = defaultdict(set)
+    recipient_stage = {}
+    sequence = ('share_land', 'referral_start', 'referral_reading', 'share_created')
+    reached = [set() for _ in sequence]
+    for _, row in sorted(timed, key=lambda item: item[0]):
+        sid, name = row.get('sid'), row.get('name')
+        if not sid:
+            continue
+        events[name].add(sid)
+        stage = recipient_stage.get(sid, 0)
+        if stage < len(sequence) and name == sequence[stage]:
+            reached[stage].add(sid)
+            recipient_stage[sid] = stage + 1
+    return {'unit': 'anonymous_browser', 'window_days': 30,
+            'previewers': len(events['share_card_view']),
+            'creators': len(events['share_created']),
+            'copiers': len(events['share_copy']),
+            'share_sheet_completions': len(events['share_native_complete']),
+            'recipients': len(reached[0]), 'started': len(reached[1]),
+            'read': len(reached[2]), 'reshared': len(reached[3]),
+            'reading_rate': round(100*len(reached[2])/len(reached[0]), 1) if reached[0] else None}
 
 
 def count(name: str) -> int:

@@ -10,8 +10,8 @@ from .constants import CHUNG, HAP, HIDDEN, ELEMENT_OF_GAN, TEN_GOD_GROUP, ten_go
 
 VERSION = 'chart-synthesis-v1'
 GROUPS = ('비겁', '식상', '재성', '관성', '인성')
-LABEL = {'비겁':'내 선택과 함께 나눌 몫', '식상':'표현과 결과물', '재성':'돈과 현실적인 조건',
-         '관성':'책임과 지켜야 할 기준', '인성':'배움과 도움받을 기반'}
+LABEL = {'비겁':'혼자 정할 일과 함께 나눌 돈이나 시간', '식상':'말하거나 직접 만드는 일', '재성':'벌 돈과 쓸 돈',
+         '관성':'맡은 일과 지켜야 할 약속', '인성':'배우거나 도움받는 일'}
 POSITION = {'년주':'태어난 해', '월주':'태어난 달', '일주':'태어난 날', '시주':'태어난 시간'}
 AREA = {'년주':'주변의 기대', '월주':'사회에서 맡는 역할', '일주':'가까운 관계와 생활 방식', '시주':'앞으로 이어갈 계획'}
 SEASON = dict(zip('寅卯辰巳午未申酉戌亥子丑',
@@ -90,16 +90,16 @@ def section(title, *paragraphs):
 def support_text(f, s):
     season = ('태어난 계절은 나를 돕는 쪽으로 계산됐소.' if s['season_support'] else '태어난 계절 자체는 나를 돕는 쪽으로 계산되지 않았소.')
     footing = ('태어난 날의 아래 글자에는 나를 돕는 조건이 있소.' if s['day_support'] else '태어난 날의 아래 글자에서도 나를 돕는 조건은 잡히지 않았소.')
-    total = {'신강':'다른 글자까지 합하면 나를 돕는 비중이 큰 편이오. 같은 요구가 와도 무엇을 실행할지에 무게를 두오.',
-             '신약':'다른 글자까지 합하면 나를 돕는 비중이 작은 편이오. 같은 요구가 와도 무엇이 받쳐 주는지부터 살피오.',
-             '중화':'다른 글자까지 합하면 한쪽으로 크게 기울지 않소. 계절 한 가지보다 실제로 늘어나는 일과 지원을 함께 보오.'}[f.strength]
+    total = {'신강':'다른 글자까지 합하면 나를 돕는 비중이 큰 편이오. 전통 해석에서는 준비한 것을 직접 써보는 쪽을 함께 읽소. 실제로 시작을 미뤘는지, 지금 움직일 여유가 있는지는 이 계산만으로 알 수 없소.',
+             '신약':'다른 글자까지 합하면 나를 돕는 비중이 작은 편이오. 의자의 다리처럼 실제로 받쳐 줄 조건부터 보오. 혼자 지쳤다면 맡을 양과 지원을 함께 살피오.',
+             '중화':'다른 글자까지 합하면 한쪽으로 크게 기울지 않소. 저울처럼 새로 얹는 일과 지원을 함께 보오. 버티는 힘만으로 판단하지 않소.'}[f.strength]
     return [f'계절 기준으로는 {s["season"]}의 사주요. '+season, footing+' '+total]
 
 def position_text(s):
     from .pungun_timing import EASY
     a,b = s['month_role'],s['private_role']
-    return [f'사회에서 맡는 역할을 살피는 달의 윗글자는 “{EASY[a][0]}”으로 읽소.',
-            f'가까운 관계와 생활을 살피는 날의 아랫글자는 “{EASY[b][0]}”으로 읽소.',
+    return [f'사회에서 맡는 역할을 살피는 달의 윗글자는 “{EASY[a][0]}”의 뜻으로 읽소.',
+            f'가까운 관계와 생활을 살피는 날의 아랫글자는 “{EASY[b][0]}”의 뜻으로 읽소.',
             ('두 자리의 주제가 같소. 다만 밖에서 잘 통하는 방식도 가까운 사람에게 같은 방식으로 필요한지 확인하시오.' if a==b else
              '두 자리의 주제가 다르오. 밖에서 맡는 역할과 가까운 관계에서 중요하게 보는 조건을 따로 확인하시오. 어느 쪽이 진짜 성격이라고 정하지 않소.')]
 
@@ -166,26 +166,38 @@ def year_fit(f,s):
     }[(f.strength,supported)]
     return body+section('올해가 원래의 특징에 더하는 것',match,fit)
 
-def core(f,lens_id,concern):
+def core(f,lens_id,concern,context=None):
     from .personal_reading import EXAMPLES
-    from .easy_specialists import INTRO
+    from .specialist_reading import render
+    from .reading_context import ReadingContext
+    from .reading_chapters import role_section
+    context=context or ReadingContext(f,lens_id,concern)
     s=analyze(f)
-    title,action=PRIORITY[s['priority']]
+    decision=context.specialist
     groups=s['ordered_groups']
-    body=section('이 사주에서 먼저 읽은 결론',f'지금은 {title}에 무게를 두오. 글자 하나가 아니라 태어난 계절·전체 균형·올해 들어오는 주제를 함께 본 해석이오.')
-    body+=section('같은 특징도 다르게 읽는 이유',*support_text(f,s))
-    body+=section('두 가지 힘을 함께 보면',*pair_text(s))
-    body+=section('밖에서 맡는 역할과 가까운 생활',*position_text(s))
-    body+=section('물어본 일에 적용하면',EXAMPLES.get(concern,EXAMPLES['dir'])[groups[0]],action)
-    if s['natal_contacts']:
-        pair=next((p for p in s['natal_contacts'] if p['kind']=='clash'),s['natal_contacts'][0])
-        body+=section('글자의 위치에서 더 확인할 것',
-            f'{POSITION[pair["left"]]}와 {POSITION[pair["right"]]}의 아래 글자가 '+('서로 맞서는 짝이오.' if pair['kind']=='clash' else '서로 묶이는 짝이오.'),
-            f'{AREA[pair["left"]]}와 {AREA[pair["right"]]}의 조건을 동시에 지킬 수 있는지 살피시오. 실제로 갈등이 있었다고 단정한 것은 아니오.')
-    body+=section('이 상담자가 더 살피는 것',INTRO[lens_id])
+    body=render(decision)
+    chapters={
+        'support': lambda: section('계절과 전체 균형을 함께 보면',*support_text(f,s)),
+        'pair': lambda: section('두 가지 힘을 함께 보면',*pair_text(s)),
+        'positions': lambda: section('밖에서 맡는 역할과 가까운 생활',*position_text(s)),
+        'timing': lambda: section('긴 흐름과 올해를 함께 보면',*timing_text(f,s)),
+        'contacts': lambda: section('올해 글자가 닿는 생활 자리',*contact_text(s['year_contacts'],'올해')),
+        'natal': lambda: section('가까운 자리의 기본 역할',*position_text(s)[1:]),
+    }
+    for chapter in decision['chapters']:
+        body+=chapters[chapter]()
+    body+=role_section(context,context.primary,'같은 글자 수여도 결론이 달라지는 이유')
+    body+=section('이번 고민과 이 상담 관점을 함께 읽으면',*context.comparison())
+    if len([g for g in groups if s['groups'][g]==s['groups'][groups[0]]])>1:
+        body+=section('같은 수로 나타난 역할', '가장 많은 묶음도 동률이어서 한 가지 성격으로 정하지 않소.')
+    body+=section('물어본 일에 적용하면',EXAMPLES.get(concern,EXAMPLES['dir'])[groups[0]])
+    if context.action_source=='answers':
+        body+=section('직접 고른 상황에서 먼저 할 일',context.action)+section('다시 확인할 기준',context.review)
+    else:
+        body+=render(decision,part='action')
     return '<div class="personal-reading chart-synthesis">'+body+'</div>'
 
-def why(f,concern):
+def why(f,concern,specialist=None):
     from .personal_reading import TRAITS, EXAMPLES
     from .pungun_timing import EASY
     s=analyze(f)
@@ -197,16 +209,16 @@ def why(f,concern):
     body+=section('이 방식이 잘 통하는 조건',helpful+'는 도움이 될 수 있소. '+check)
     body+=section('같은 일을 하는데 부담이 생기는 조건',cost+'는 부담이 커질 수 있소. '+private_check)
     body+=section('먼저 바꿔 볼 조건 하나',
-        ('전체 계산에서는 뒷받침을 먼저 살피는 쪽이므로, 의지를 더 내기 전에 도움과 맡을 양을 바꿔 보시오.' if s['priority']=='support' else
+        specialist['action'] if specialist else ('전체 계산에서는 뒷받침을 먼저 살피는 쪽이므로, 의지를 더 내기 전에 도움과 맡을 양을 바꿔 보시오.' if s['priority']=='support' else
          '전체 계산에서는 준비를 실행으로 옮기는 쪽이므로, 더 확인받기 전에 작게 끝낼 범위를 정해 보시오.' if s['priority']=='deliver' else
          '올해 더해지는 요구까지 함께 보면, 방식 전체를 바꾸기보다 끝낼 범위와 다시 볼 때를 먼저 정하는 쪽이오.'),
         EXAMPLES.get(concern,EXAMPLES['dir'])[TEN_GOD_GROUP[outside]])
     body+=section('설명이 맞는지 확인하는 방법',
-        '최근 일이 잘된 장면과 막힌 장면을 하나씩 고르시오. 맡은 일은 비슷한데 도움·시간·결정권이 달랐는지 비교하시오.',
+        specialist['counter'] if specialist else '최근 일이 잘된 장면과 막힌 장면을 하나씩 고르시오. 맡은 일은 비슷한데 도움·시간·결정권이 달랐는지 비교하시오.',
         '조건이 달라도 결과가 같다면 이 설명만으로 원인을 정하지 마시오. 실제 반복의 원인은 사주 글자만으로 확인할 수 없소.')
     return '<div class="personal-reading chart-synthesis">'+body+'</div>'
 
-def period(f,concern):
+def period(f,concern,specialist=None):
     from .personal_reading import EXAMPLES
     s=analyze(f)
     body=section('긴 흐름에서 실제로 조정할 것',
@@ -222,11 +234,11 @@ def period(f,concern):
         body+=section('같은 자리라도 작용이 다를 수 있소',*contact_text([x for x in s['year_contacts'] if x['position'] in shared],'올해'))
     elif s['year_contacts']:
         body+=section('올해 따로 조율할 자리',*contact_text(s['year_contacts'],'올해'))
-    body+=section('선택의 순서를 정하면',PRIORITY[s['priority']][1],EXAMPLES.get(concern,EXAMPLES['dir'])[s['year_group']])
+    body+=section('선택의 순서를 정하면',specialist['action'] if specialist else PRIORITY[s['priority']][1],EXAMPLES.get(concern,EXAMPLES['dir'])[s['year_group']])
     body+=section('시기의 뜻을 구분하시오','표시한 연도는 구간을 살피는 기준이며 정밀한 전환 날짜가 아니오. 계약·이직·관계의 결정은 실제 조건과 함께 판단하시오.')
     return '<div class="personal-reading chart-synthesis">'+body+'</div>'
 
-def balance(f,concern):
+def balance(f,concern,specialist=None):
     from .personal_reading import EXAMPLES
     s=analyze(f)
     body=section('무엇을 보완한다는 뜻일까',*support_text(f,s))
@@ -234,5 +246,5 @@ def balance(f,concern):
           '확인한 아래 글자 속에서는 나와 같은 성분이 잡히지 않았소. 혼자 해낼 능력이 없다는 뜻은 아니오.')
     body+=section('숫자와 실제 도움을 구분하시오',root,
         '사주에서 보완할 성분을 실제 물건이나 색깔 하나로 바꾸지는 않소. 생활에서는 시간·정보·권한·사람 중 무엇을 더하면 선택이 달라지는지 보오.')
-    body+=section('이번 고민에서 보완할 조건',PRIORITY[s['priority']][1],EXAMPLES.get(concern,EXAMPLES['dir'])[s['year_group']])
+    body+=section('이번 고민에서 보완할 조건',specialist['verdict'] if specialist else PRIORITY[s['priority']][1],EXAMPLES.get(concern,EXAMPLES['dir'])[s['year_group']])
     return '<div class="personal-reading chart-synthesis">'+body+'</div>'

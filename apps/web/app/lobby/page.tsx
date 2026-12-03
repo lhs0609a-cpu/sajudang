@@ -1,4 +1,6 @@
 "use client";
+import CounselorGuide from "@/components/CounselorGuide";
+import { COUNSELOR_GUIDES } from "@/lib/counselor-guide";
 import { CHARACTER_QUESTIONS } from "@/lib/curiosity";
 
 /**
@@ -17,8 +19,9 @@ import { Narration, Say } from "@/components/Narration";
 import { CalcPanel, ElementBar, Pillars, Summary } from "@/components/Chart";
 import { LENSES, LENS_BY_ID } from "@/lib/lenses";
 import { useSession } from "@/lib/store";
-import { useScreen } from "@/lib/track";
-import { characterConcern } from "@/lib/character-topic";
+import { characterConcern, characterConcerns } from "@/lib/character-topic";
+import ReaderSuggestions from '@/components/ReaderSuggestions';
+import ReadingPromise from '@/components/ReadingPromise';
 
 type Tab = "b1" | "b2" | "b3" | "b4";
 
@@ -42,6 +45,9 @@ function LobbyInner() {
   const lens = LENS_BY_ID[s.cur] ?? LENSES[0];
 
   const released = LENSES.filter((l) => l.released);
+  const suggestions=<ReaderSuggestions concern={s.concernSet?s.concern:undefined} onChoose={id=>{
+    s.set({cur:id});if(tab==='b2')setPicked(id);else {setTab('b3');router.replace('/lobby?tab=b3');}
+  }}/>;
 
   const openLens = (lensId: string) => {
     const concern = characterConcern(lensId, s.concern);
@@ -51,9 +57,10 @@ function LobbyInner() {
     s.set({ cur: lensId, concern, tier: s.chartId ? 'all' : s.tier });
     s.markRead(lensId);
     if (!s.chartId) {
-      router.push('/?step=a5');
+      router.push('/');
       return;
     }
+    if(!characterConcerns(lensId).includes(concern)){router.push("/?step=a5");return;}
     const reportPath = `/report/${lensId}?tab=c2`;
     router.push(hasSpecificSituation
       ? reportPath
@@ -91,15 +98,17 @@ function LobbyInner() {
 
   if (tab === "b2") {
     return (
-      <Shell screen="b2" title="스무 사람">
-        <Scene id="hall" />
+      <Shell screen="b2" title="상담자 20명">
+      {/* editorial95:b2 */}
+                                <Scene id="hall" />
         {/*
           ★ 울림 20 · 명확 45 로 낮던 자리입니다. 스무 명을 늘어놓기만
             하고 **그대 얘기가 한 줄도** 없었습니다. 고르기 어려운 게
             아니라 **골라야 할 까닭**이 없는 화면이었소.
         */}
-        <header className="editorial-heading"><p className="conversion-kicker">스무 사람, 스무 가지 질문</p><h1>읽는 순간 마음에 걸린<br/>그 질문부터.</h1><p>같은 명식에서도 먼저 짚는 대목은 다르오.<br/>계속 생각나는 질문을 가진 사람을 골라보시오.</p></header>
-        <p className="conversion-note">입력 전에도 자유롭게 둘러보시오. 인물을 누르면 소개가 열리오. 이미 입력한 정보는 이어 쓰고, 구매한 해석은 바로 다시 읽을 수 있소.</p>
+        <header className="editorial-heading"><p className="conversion-kicker">상담자 20명, 스무 가지 질문</p><h1>같은 고민도,<br/>누가 짚느냐에 따라.</h1><p>더 버텨야 할까, 내 몫부터 정해야 할까.<br/>스무 가지 관점에서 지금 필요한 질문을 만나보세요.</p></header>
+        <p className="conversion-note">입력 전에도 자유롭게 둘러보세요. 인물을 누르면 소개가 열려요. 이미 입력한 정보로 이어 보고, 구매한 해석은 바로 다시 읽을 수 있어요.</p>
+        {suggestions}
         <div ref={topRef} />
         {GROUPS.map((g) => (
           <div key={g}>
@@ -143,13 +152,11 @@ function LobbyInner() {
                     */}
                     {l.released && (
                       <span className="topics">
-                        {l.topics.split(" · ").map((t) => (
-                          <i key={t}>{t}</i>
-                        ))}
+                        <i>{COUNSELOR_GUIDES[l.id].title}</i>
                       </span>
                     )}
                     <span className="spec">
-                      {l.released ? l.specialty : "아직 자리에 없음"}
+                      {l.released ? COUNSELOR_GUIDES[l.id].fit : "준비 중"}
                     </span>
                     {l.released && <span className="character-question">{CHARACTER_QUESTIONS[l.id]}</span>}
                   </span>
@@ -165,7 +172,7 @@ function LobbyInner() {
         */}
         {pickedLens && (
           <div className="seatnow" ref={seatRef}>
-            <div className="lab">고른 자리</div>
+            <div className="lab">선택한 상담자</div>
             <div className="consultant-intro"><CharArt lens={pickedLens} size="chip" /><h2>{CHARACTER_QUESTIONS[pickedLens.id]}</h2></div>
             <div className="mec">
               <div>
@@ -173,30 +180,25 @@ function LobbyInner() {
                   {pickedLens.name} · {pickedLens.hanja}
                 </div>
                 <div className="nm">
-                  <b className="spec">{pickedLens.specialty}</b> · {pickedLens.epithet}
+                  <b className="spec">{COUNSELOR_GUIDES[pickedLens.id].title}</b> · {pickedLens.epithet}
                 </div>
                 <div className="tr">{pickedLens.group}</div>
               </div>
             </div>
-            <div className="topicrow">
-              <span className="k">이런 걸 들고 오시오</span>
-              <span className="topics">
-                {pickedLens.topics.split(" · ").map((t) => <i key={t}>{t}</i>)}
-              </span>
-            </div>
+            <CounselorGuide lensId={pickedLens.id}/>
             {/* ★ 말하는 사람을 못박습니다. 안 넘기면 얼굴은 **지금 고른
                 사람**이 나와, 이름과 얼굴이 어긋납니다. */}
-            <p className="conversion-note">먼저 무료 판정에서 내 실제 장면과 맞는지 대보시오. 결제 전에는 이 사람이 추가로 가를 질문·첫 문장·분량·가격을 모두 보여드리오.</p>
+            <p className="conversion-note">먼저 무료 판단에서 내 실제 장면과 맞는지 대보세요. 결제 전에는 이 사람이 추가로 가를 질문·첫 문장·분량·가격을 모두 보여드려요.</p>
             <button className="btn mt" onClick={() => {
               openLens(pickedLens.id);
             }}>
-              {s.chartId ? '이 사람의 판정 바로 읽기 · 구매 본문 열기' : '내 고민을 이 사람에게 무료로 판정받기'}
+              {s.chartId ? "이 상담자의 풀이 읽기" : "이 상담자로 무료 풀이 시작하기"}
             </button>
             <p className="sm">
               {pickedLens.price > 0 ? `첫 분석 무료 · 심층 해석 ${pickedLens.price.toLocaleString()}원` : '이 인물의 해석은 무료요.'}
             </p>
             <button className="btn gh" onClick={() => setTab("b3")}>
-              이 사람 자리를 크게 보겠습니다
+              상담자 소개 자세히 보기
             </button>
             <button className="btn gh" onClick={() => {
               setPicked(null);
@@ -204,7 +206,7 @@ function LobbyInner() {
                 behavior: reducedMotion() ? "auto" : "smooth", block: "start",
               });
             }}>
-              스무 사람 목록으로 돌아가겠습니다
+              상담자 20명 목록으로 돌아가겠습니다
             </button>
           </div>
         )}
@@ -216,10 +218,11 @@ function LobbyInner() {
             그걸 **고를 이유**로 쓰오 — 지어낸 압박이 아닙니다.
         */}
         <ActOut kind="딜레마" next="그 사람의 자리">
-          궁금한 자리를 자유롭게 오가시오.<br />
-          생년월일을 다시 적지 않고 다른 판정 기준으로 읽으며, <b>구매한 본문도 즉시 다시 열 수 있소.</b>
+          궁금한 자리를 자유롭게 오가세요.<br />
+          생년월일을 다시 적지 않고 다른 판단 기준으로 읽으며, <b>구매한 본문도 즉시 다시 열 수 있어요.</b>
         </ActOut>
-        <button className="btn gh mt" onClick={() => setTab("b1")}>진열대로</button>
+        <button className="btn gh mt" onClick={() => setTab("b1")}>상담자 목록으로</button>
+
       </Shell>
     );
   }
@@ -227,32 +230,35 @@ function LobbyInner() {
   if (tab === "b3") {
     return (
       <Shell screen="b3" title={lens.name}>
-        <Scene id="seat" />
+      {/* editorial95:b3 */}
+                          <Scene id="seat" />
         <p className="conversion-kicker">상담 전에 · 이 사람이 먼저 보는 질문</p>
         <h1 className="reading-title">{CHARACTER_QUESTIONS[lens.id] ?? lens.specialty}</h1>
         <div className="consultant-intro">
           <CharArt lens={lens} size="chip" />
-          <div><h2>{lens.name}</h2><p>{lens.specialty}</p><p className="conversion-note">{lens.topics}</p></div>
+          <div><h2>{lens.name}</h2><p>{COUNSELOR_GUIDES[lens.id].title}</p></div>
         </div>
-        <p className="conversion-lead">지금 마음에 걸린 일이 이 질문과 닿아 있소? 태어난 정보와 고른 고민을 놓고, {lens.name}이 먼저 짚는 대목부터 읽어보시오.</p>
+        <CounselorGuide lensId={lens.id}/>
+        <p className="conversion-lead">이 질문이 마음에 걸렸다면, {lens.name}의 무료 풀이부터 읽어보세요. 고민을 바라보는 이유와 구체적인 예시까지 이어집니다.</p>
         <section className="consultation-scope" aria-label="상담 전에 확인할 내용">
-          <div><span>먼저, 무료로</span><strong>반복 원인 판정 + 오늘 행동 1개</strong><p>계산 근거와 내가 고른 실제 상황을 맞대어 읽소.</p></div>
-          {lens.price > 0 ? <div><span>결제 전에 공개</span><strong>추가 질문 3개 + 실제 첫 문장 + 전체 분량</strong><p>가려진 결론이 무엇인지 먼저 보고 살지 정하시오.</p><b>{lens.price.toLocaleString()}원 · 이 인물의 전체 본문</b></div>
-            : <div><span>이 자리의 해석</span><strong>값 없이 읽을 수 있소.</strong><p>오늘 마음에 남길 한 가지를 골라보시오.</p></div>}
+          <div><span>먼저, 무료로</span><strong>고민의 핵심 · 사주 해석 · 풀이의 근거</strong><p>왜 이 질문을 했는지, 어떤 경우에는 설명이 달라지는지도 함께 읽어요.</p></div>
+          {lens.price > 0 ? <div><span>결제 전에 공개</span><strong>추가 질문 3개 + 실제 첫 문장 + 전체 분량</strong><p>가려진 결론이 무엇인지 먼저 보고 살지 정하세요.</p><b>{lens.price.toLocaleString()}원 · 이 인물의 전체 본문</b></div>
+            : <div><span>이 자리의 해석</span><strong>무료로 읽을 수 있어요.</strong><p>오늘 마음에 남길 한 가지를 골라보세요.</p></div>}
         </section>
         {lens.released ? <button className="btn mt" onClick={() => {
           openLens(lens.id);
-        }}>{s.chartId ? `${lens.name}의 판정과 구매 본문 바로 열기` : '내 고민과 태어난 정보로 무료 판정받기'}</button>
-          : <p className="conversion-note">아직 자리에 앉지 않은 사람이오.</p>}
-        <p className="conversion-note">무료 분석을 읽는 것만으로 결제되지 않소.</p>
-        <button className="btn gh" onClick={() => setTab("b2")}>나와 맞는 질문을 던지는 다른 해석자 고르기</button>
-      </Shell>
+        }}>{s.chartId ? `${lens.name}의 무료 핵심 풀이 읽기` : '내 고민으로 무료 풀이 시작하기'}</button>
+          : <p className="conversion-note">이 상담자의 풀이는 준비 중이에요.</p>}
+        <p className="conversion-note">무료 분석을 읽는 것만으로 결제되지 않아요.</p>
+        <ReadingPromise compact />
+        <button className="btn gh" onClick={() => setTab("b2")}>다른 상담자 고르기</button>
+                  </Shell>
     );
   }
 
   if (tab === "b4") {
     return (
-      <Shell screen="b4" title="내 명식">
+      <Shell screen="b4" title="내 출생 정보와 사주">
         {s.features ? (
           <>
             {/*
@@ -262,17 +268,14 @@ function LobbyInner() {
             <Narration lines={["도령이 셈한 종이를 그대로 내밀었다.",
                                "먹이 아직 번져 있다."]} />
             <p className="sm">
-              <mark>감춘 것 없이 그대로요. 이 표 하나로 뒤의 모든 말이 나오오</mark> —
-              집을 짓기 전에 재어 둔 땅의 치수 같은 것이오.
+              <mark>입력한 출생 정보로 계산한 글자예요</mark> —
+              풀이가 나온 계산을 확인할 때 보는 표예요.
             </p>
             {/* ★ 팩폭 50 · 셀 수 있는 값 0. 표는 수로 가득한데
                 **글에는 수가 하나도** 없었습니다. 표를 안 읽는
                 손님에게는 이 줄이 표 전부요. */}
             <p className="sm">
-              여덟 칸 중 시를 모르면 6글자로 서고, 알면 <b>8글자</b>요.
-              막대는 5개, 십신(나를 기준으로 다른 글자에 붙인 이름 열 가지)은
-              10개. 여태 한 번도 제 글자를 세어 본 적이 없었을 것이오 —
-              여기 그대로 있소. 눌러 두고 혼자 지쳐 온 일도 이 여덟 글자 어딘가에 있소.
+              여덟 칸 중 시를 모르면 6글자로 서고, 알면 <b>8글자</b>입니다. 아래에는 다섯 종류의 글자와, 나를 기준으로 다른 글자를 비교한 열 가지 관계를 보여드려요. 숫자는 계산 결과이며 실제로 겪은 일을 뜻하지는 않아요.
             </p>
             {/*
               ★ 여기가 61점이었습니다 (900자 자리에 334자).
@@ -285,78 +288,78 @@ function LobbyInner() {
                 여기서는 이 표가 무엇을 센 것인지만 말하오.
             */}
             <Say who="도령" lens="pungun">
-              {s.hourKnown ? '태어난 해·달·날·시의 네 기둥을 계산했소.' : '태어난 시간을 몰라 시주(태어난 시의 두 글자) 없이 세 기둥을 계산했소.'}
-              입력한 생년월일과 지역이 맞는지 먼저 확인하시오.
+              {s.hourKnown ? "태어난 해·달·날·시의 네 기둥을 계산했어요." : "태어난 시간을 몰라 태어난 시간의 두 글자 없이 세 기둥을 계산했어요."}
+              입력한 생년월일과 지역이 맞는지 먼저 확인해 주세요.
               <br />
-              막대 다섯은 명식의 글자를 나무·불·흙·쇠·물로 나눠 센
-              것이오. 0.3처럼 자투리가 붙는 건 아랫글자 속에 숨은
-              글자까지 저울에 올렸기 때문이오 — 됫박으로 되면 셋인데
-              저울에 달면 조금 더 나가는 것처럼 말이오.
+              다섯 막대는 출생 글자를 나무·불·흙·쇠·물로 나눠 계산한 값입니다. 아래 글자 속에 들어 있는 성분도 정해진 비율로 더하므로 0.3처럼 소수로 표시될 수 있어요.
             </Say>
             <span className="src">
-              근거 · 입력한 출생 정보로 계산 · 시각 미상은 시주(태어난 시의 두 글자) 제외
+              근거 · 입력한 출생 정보로 계산 · 시각 미상은 태어난 시간의 두 글자 제외
             </span>
             <Pillars f={s.features} />
             <Summary f={s.features} />
             <ElementBar f={s.features} />
             <CalcPanel f={s.features} />
-            <ActOut kind="밝힘" next="스무 사람">
-              여덟 글자 중 <b>둘</b>은 태어난 시각에서 나오오
-              — 그 둘을 <b>시주(時柱, 태어난 시각의 두 글자)</b>라 하오.<br />
+            <ActOut kind="밝힘" next="상담자 20명">
+              출생 글자 중 <b>둘</b>은 태어난 시각에서 나와요
+              — 그 둘을 <b>시주(時柱, 태어난 시각의 두 글자)</b>라 해요.<br />
               시각을 <b>네 시간</b> 칸으로만 알면 그 둘이 <b>절반</b>은
-              어긋나오. 자를 한 눈금 잘못 대고 옷을 짓는 것과 같소 — 그러니까
-              <b>없던 글자가 생기고 있던 글자가 사라진다는 말이오.</b><br />
-              그래서 이 집은 그 시주(時柱)를 지어내지 않소. 모르면 <b>여섯 글자</b>로 보오.
+              맞지 않아요. 자를 한 눈금 잘못 대고 옷을 짓는 것과 같아요 — 그러니까
+              <b>없던 글자가 생기고 있던 글자가 사라진다는 말이에요.</b><br />
+              그래서 이 집은 그 시주(時柱)를 지어내지 않아요. 모르면 <b>여섯 글자</b>로 봐요.
             </ActOut>
           </>
         ) : (
           <>
-            <Narration lines={["아직 글자를 세우지 않았소."]} />
+            <Narration lines={["아직 사주를 계산하지 않았어요."]} />
             <button className="btn mt" onClick={() => router.push("/")}>내 사주부터 보겠습니다</button>
           </>
         )}
-        <button className="btn gh mt" onClick={() => setTab("b1")}>진열대로</button>
+        <button className="btn gh mt" onClick={() => setTab("b1")}>상담자 목록으로</button>
       </Shell>
     );
   }
 
   /* b1 · 진열대 */
   return (
-    <Shell screen="b1" title="진열대">
-      <button className="btn gh" onClick={() => router.push("/fortune")}>대운(십 년 단위 흐름)·세운(해마다의 흐름)·월운·궁합 상세 상품 보기</button>
+    <Shell screen="b1" title="상담자 목록">
+      {/* editorial95:b1 */}
+                  <p className="sm">20명은 같은 출생 정보를 서로 다른 질문으로 읽어요. 1개 질문을 먼저 살피고, 이미 구매한 이야기는 <b>「내 보관함」에서 다시 열어 주세요.</b> 같은 본문을 2번 살 필요는 없어요.</p>
+            <button className="btn gh" onClick={() => router.push("/fortune")}>시기별 풀이·궁합 상품 보기</button>
       <Scene id="shelf" />
       <p className="conversion-kicker">다시 마음에 남은 질문</p>
-      <h1 className="reading-title">오늘은 어떤 이야기가<br />궁금하오?</h1>
-      <p className="conversion-lead">다른 시선이 필요하다면 사람을 고르고, 이미 읽은 이야기는 내 첩에서 이어보시오.</p>
+      <h1 className="reading-title">아직 마음에 남은<br />질문이 있나요?</h1>
+      <p className="conversion-lead">새로운 관점이 필요하면 상담자를, 다시 붙잡고 싶은 문장이 있다면 보관함을 열어보세요.</p>
+      {suggestions}
       <div className="og">
         <button className="op" onClick={() => setTab("b2")}>
-          <span className="nm">스무 사람</span><span>불이 켜진 자리 {released.length} · 전체 {LENSES.length}</span>
+          <span className="nm">상담자 20명</span><span>지금 읽을 수 있는 상담자 {released.length} · 전체 {LENSES.length}</span>
         </button>
         <button className="op" onClick={() => setTab("b4")}>
-          <span className="nm">내 명식</span>
-          <span>{s.features ? "명식과 계산 근거" : "아직 세우지 않음"}</span>
+          <span className="nm">내 출생 정보와 사주</span>
+          <span>{s.features ? "계산한 사주와 계산 근거" : "출생 정보 입력 필요"}</span>
         </button>
         {/* ★ 「일진」 이 풀이 없이 지나가고 있었소. 여덟 글자를 아직
               한 번도 못 본 손님이 여기서 처음 만나는 말입니다. */}
         <button className="op" onClick={() => router.push("/daily")}>
-          <span className="nm">오늘의 일진</span><span>일진 (그날에 서는 두 글자) · 값 없이 매일</span>
+          <span className="nm">오늘의 사주 해석</span><span>오늘 날짜의 사주 글자 (그날에 서는 두 글자) · 무료로 매일</span>
         </button>
         <button className="op" onClick={() => router.push("/summary")}>
-          <span className="nm">분석지</span><span>한 장으로 받아보고 내보내기</span>
+          <span className="nm">풀이 요약</span><span>한 장으로 받아보고 내보내기</span>
         </button>
         <button className="op" onClick={() => router.push("/me")}>
-          <span className="nm">인장첩</span><span>모은 인장 {s.seals.length}</span>
+          <span className="nm">읽은 풀이</span><span>읽기 완료 {s.seals.length}</span>
         </button>
       </div>
-      <p className="conversion-note">{released.length}명의 질문을 살펴볼 수 있소. 짧은 분석부터 무료로 읽고, 마음에 남는 해석을 고르시오.</p>
-    </Shell>
+      <p className="conversion-note">{released.length}명의 질문을 살펴볼 수 있어요. 짧은 분석부터 무료로 읽고, 마음에 남는 해석을 골라 주세요.</p>
+                </Shell>
   );
 }
 
 export default function LobbyPage() {
-  useScreen("b1");
+
   return (
-    <Suspense fallback={<Shell title="진열대"><p className="sm">…</p></Shell>}>
+    <Suspense fallback={<Shell title="상담자 목록"><p className="sm">…</p></Shell>}>
       <LobbyInner />
     </Suspense>
   );

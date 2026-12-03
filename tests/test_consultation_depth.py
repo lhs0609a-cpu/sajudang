@@ -31,10 +31,10 @@ def test_each_character_has_a_distinct_complete_method(features, concern):
 def test_method_is_delivered_once_and_paid_body_does_not_leak(features, character):
     free = build_report(features, 'depth-test', character, 'free', 'work')
     paid = build_report(features, 'depth-test', character, 'all', 'work')
-    assert sum('consultation-method' in row['html'] for row in paid['cuts']) == 1
-    if character != 'dongja':
-        assert all('consultation-method' not in row['html'] for row in free['cuts'])
-        assert any('free-depth-essay' in row['html'] for row in free['cuts'])
+    assert sum(row['id']=='lens_bridge' for row in paid['cuts'])==1
+    assert any(row['id']=='spine_depth' and 'reading-insight' in row['html'] for row in free['cuts'])
+    assert all('html' not in row and 'reader_html' not in row for row in free['locked'])
+    assert {row['id'] for row in free['cuts']}<={row['id'] for row in paid['cuts']}
     assert all('여덟 글자' not in row['html'] for row in free['cuts'])
 
 

@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 import member_accounts as accounts
 import store
 from schemas.api import ChartRequest, ReportRequest, Concern, Tier
+from engine.authored_reading import VERSION as READING_VERSION
 
 router=APIRouter(prefix='/v1/account',tags=['account'])
 
@@ -82,6 +83,7 @@ def save(req:SaveReading,authorization:str|None=Header(default=None)):
     from routers.chart import post_chart
     from routers.report import post_report
     from engine.mbti_reading import valid
+    from engine.reading_context import validated_topic
     if req.axis4 and not valid(req.axis4):raise HTTPException(422,'MBTI를 다시 선택해 주세요.')
     chart=post_chart(req.birth)
     request=ReportRequest(chart_id=chart.chart_id,lens_id=req.lens_id,concern=req.concern,
@@ -94,7 +96,8 @@ def save(req:SaveReading,authorization:str|None=Header(default=None)):
     record={'id':rid,'chart_id':chart.chart_id,'birth':req.birth.model_dump(),'name':req.name,
             'lens_id':req.lens_id,'lens_name':report['lens']['name'],'concern':report['concern'],
             'axis4':req.axis4,'tier':report['tier'],'saved_at':time.time(),
-            'compare_profile':compare_profile,'report':report}
+            'compare_profile':compare_profile,'report':report,'reading_version':READING_VERSION,
+            'topic':validated_topic(req.concern,req.lens_id,req.topic)}
     try:
         with store.payment_lease('library:'+account['id']):
             index=rows(account)
@@ -133,6 +136,24 @@ def library(authorization:str|None=Header(default=None)):
     return {'user':accounts.public(account),'readings':records,'orders':orders}
 
 
+def saved_topic(record):
+    from engine.reading_context import validated_topic
+    if record.get('topic'):
+        return validated_topic(record['concern'],record['lens_id'],record['topic'])
+    # Older saves retained labels only. Recover an ID only for an unambiguous
+    # exact match; never choose a default for a missing or ambiguous answer.
+    from engine.topic import ask_spec
+    from engine.character_consultation import INTERVIEWS
+    spec=ask_spec(record['concern']);old=INTERVIEWS[record['lens_id']]
+    options={1:spec['options'],2:spec['options2'],3:spec['options3'],4:old[2],5:old[4]}
+    recovered={}
+    for label in (record.get('report',{}).get('reading_basis') or {}).get('answers',[]):
+        matches=[(slot,o['id']) for slot,rows in options.items() for o in rows if o['label']==label]
+        if len(matches)==1:
+            slot,value=matches[0];recovered['choice' if slot==1 else 'choice'+str(slot)]=value
+    return validated_topic(record['concern'],record['lens_id'],recovered)
+
+
 def visible_record(account,rid):
     record=store.get_json(key(account,rid))
     if not record:raise HTTPException(404,'보관한 풀이를 찾을 수 없습니다.')
@@ -146,11 +167,14 @@ def visible_record(account,rid):
     #   그 뒤로 손님이 「보관한 풀이 다시 읽기」 를 누르면 치른 값이
     #   아니라 무료판이 나왔습니다 — 자격은 멀쩡한데 화면에서만
     #   사라진 것이오. 여는 것은 손님이 누른 자리니 여기서 폅니다.
-    if allowed!=record['tier']:
+    if allowed!=record['tier'] or record.get('reading_version')!=READING_VERSION:
         from routers.chart import post_chart
         chart=post_chart(ChartRequest(**record['birth']))
-        record={**record,'report':post_report(ReportRequest(chart_id=chart.chart_id,lens_id=record['lens_id'],concern=record['concern'],
-                   axis4=record['axis4'],name=record['name'],tier='all',session_id=account['session_id'])).model_dump()}
+        topic=saved_topic(record)
+        current=post_report(ReportRequest(chart_id=chart.chart_id,lens_id=record['lens_id'],concern=record['concern'],
+                   axis4=record['axis4'],name=record['name'],tier='all',session_id=account['session_id'],
+                   extras={'topic':topic} if topic else None)).model_dump()
+        record={**record,'report':current,'tier':current['tier'],'chart_id':chart.chart_id,'reading_version':READING_VERSION,'topic':topic}
     elif record['tier']!='free':
         _mark_opened(account['session_id'],record['tier'],record['lens_id'])
     return record

@@ -11,6 +11,8 @@ import { api } from "@/lib/api";
 import { Say } from "@/components/Narration";
 import { ReadingSpeaker } from './ReadingVoice';
 import CharacterSpeech from './CharacterSpeech';
+import SelfKnowledgeReading from './SelfKnowledgeReading';
+import ReadingExposure from './ReadingExposure';
 import { LENS_BY_ID } from "@/lib/lenses";
 import { CONCERNS, useSession } from "@/lib/store";
 import { track } from "@/lib/track";
@@ -56,7 +58,7 @@ function Agreement({ statementId }: { statementId: string }) {
         <span className="dot" />
         {/* ★ 마침표를 답니다. 없으면 이 줄이 아래 버튼 글자와 한
             덩이로 읽혀, 막을 끊는 마지막 줄이 예순 자가 넘습니다. */}
-        <span>이 문장을 <b>{data.seen.toLocaleString()}명</b>이 받아 갔소.</span>
+        <span>이 문장을 <b>{data.seen.toLocaleString()}명</b>이 받아 갔어요.</span>
       </div>
     );
   }
@@ -82,7 +84,10 @@ export default function HookSegments({
   onMiss?: (misses: number) => void;
   onDone?: () => void;
 }) {
-  const edition = segments[0]?.statement_id.split(':')[0] ?? '';
+  const maskedPreview = segments.length > 0 && segments.every(seg => (seg.reader_html ?? seg.html).includes('first-reading-teaser'));
+  const completePreview = segments.some(seg => (seg.reader_html ?? seg.html).includes('data-complete-first-reading'));
+  // Restore only responses to this exact set of rendered statements.
+  const edition = segments.map(segment => segment.statement_id).join('|');
   const [restored] = useState(() => {
     const review = useSession.getState().hookReview;
     const answers = review?.chartId === chartId && review.concern === concern && review.lensId === lensId && review.edition === edition ? review.answers : {};
@@ -91,7 +96,7 @@ export default function HookSegments({
     for (const seg of segments) {
       if (!Object.prototype.hasOwnProperty.call(answers,seg.stage)) break;
       const answer=answers[seg.stage];
-      replies[count]=answer===null ? "그럴 수 있소. 판단은 미뤄 두고 계속 보시오." : answer ? seg.yes : seg.no;
+      replies[count]=answer===null ? (seg.response_kind === "continue" ? "다음 내용을 이어서 볼게요." : "이 예시는 판단하지 않고 넘어갈게요.") : answer ? seg.yes : seg.no;
       if (answer===false) misses++;
       count++;
     }
@@ -130,8 +135,6 @@ export default function HookSegments({
    *
    *   이제 **열린 것은 열린 채로** 둡니다. 접는 것은 손님이 하오.
    */
-  const [opened, setOpened] = useState<Set<number>>(
-    () => new Set([Math.min(restored.count, segments.length - 1)]));
   /*
    * ★ 옮겨 가는 자리는 **대꾸**입니다.
    *
@@ -167,9 +170,12 @@ export default function HookSegments({
    * 문장을 고칠지 순서를 고칠지 정할 수 있습니다.
    */
   useEffect(() => {
+    if (maskedPreview) {
+      return;
+    }
     const i = Math.min(open, segments.length) - 1;
     if (i >= 0) track("hook_shown", "a7", { stage: i });
-  }, [open, segments.length]);
+  }, [open, segments.length, maskedPreview]);
 
   /*
    * yes=true 그렇소 · yes=false 아니오 · yes=null **글쎄올시다**
@@ -189,13 +195,20 @@ export default function HookSegments({
     voted.current.add(i);
     const session = useSession.getState();
     const prev = session.hookReview;
-    const same = prev?.chartId === chartId && prev.concern === concern && prev.lensId === lensId && prev.edition === edition;
+    const same = prev?.chartId === chartId && prev.concern === concern && prev.lensId === lensId;
+    // A rejection can replace an unread action. Keep answers only to the
+    // unchanged statements; never discard them merely because a later one changed.
+    const previousIds = same ? (prev.edition ?? '').split('|') : [];
+    const retained = same ? Object.fromEntries(Object.entries(prev.answers).filter(([stage]) => {
+      const index = segments.findIndex(segment => segment.stage === stage);
+      return index >= 0 && previousIds[index] === segments[index].statement_id;
+    })) : {};
     session.set({ hookReview: { chartId, concern, lensId, edition,
-      answers: { ...(same ? prev.answers : {}), [segments[i].stage]: yes } } });
+      answers: { ...retained, [segments[i].stage]: yes } } });
     track("hook_answer", "a7", { stage: i, yes: yes === null ? 2 : yes ? 1 : 0 });
     const seg = segments[i];
     const say = yes === null
-      ? "그럴 수 있소. 판단은 미뤄 두고 계속 보시오."
+      ? (seg.response_kind === "continue" ? "다음 내용을 이어서 볼게요." : "이 예시는 판단하지 않고 넘어갈게요.")
       : yes ? seg.yes : seg.no;
     setReplies((r) => ({ ...r, [i]: say }));
 
@@ -206,12 +219,6 @@ export default function HookSegments({
     }
     // Recording feedback must not hold the next paragraph behind a slow request.
     advanceTimer.current = setTimeout(() => {
-      setOpened((prev) => {
-        const nx = new Set(prev);
-        nx.add(i);
-        if (i + 1 < segments.length) nx.add(i + 1);
-        return nx;
-      });
       setOpen((n) => Math.max(n, i + 2));
       setAnswered(i);
       if (i + 1 >= segments.length) onDone?.();
@@ -230,10 +237,27 @@ export default function HookSegments({
   const lens = LENS_BY_ID[lensId];
   const concernWord = CONCERNS.find((c) => c.id === concern)?.label ?? "";
 
+  // Partial insights are visible at once. The withheld condition is not in this
+  // response, the DOM or accessibility labels; the free report supplies it.
+  if (maskedPreview) {
+    return <CharacterSpeech lensId={lensId}>
+      <div className={`first-reading-preview${completePreview?' concern-first-preview':''}`} aria-label={`${concernWord} 첫 풀이`}>
+        {segments.map((seg,index)=><section className="first-reading-preview-card" key={seg.statement_id}
+          onClick={event=>{if ((event.target as HTMLElement).closest('a')) track('hook_skip','a7',{stage:index});}}>
+          <p className="conversion-kicker">{seg.label}</p>
+            <ReadingExposure screen="a7" stage={index+1} endStage={index+4} legacyHook={index} identity={seg.statement_id}><div dangerouslySetInnerHTML={{__html:seg.reader_html ?? seg.html}} /></ReadingExposure>
+        </section>)}
+        {completePreview&&<SelfKnowledgeReading mode="first" html={segments[0].reader_html??segments[0].html}/>}
+        <div className="teaser-free-promise"><strong>{completePreview?'내 상황에서 달라지는 답을 이어 읽으세요.':'여기서 끊은 답은, 다음 장에서 모두 풀어드립니다.'}</strong><p>{completePreview?'상황별 해석과 지금 해볼 한 가지까지 무료입니다. 답을 고르지 않고 먼저 읽어도 됩니다.':'내 사주의 해석과 이유 · 올해와 다음 대운 · 상세 사례 · 실제로 꺼낼 말까지.'}</p></div>
+          <a className="btn" href="/pay?step=d0#free-core" onClick={()=>{try{sessionStorage.setItem('sd.first-read:'+chartId,'1');}catch{}track('hook_skip','a7');}}>내 상황에 맞는 풀이 이어 읽기 · 무료</a>
+        <p className="entry-footnote">무료 풀이 0원 · 카드 등록 없이 읽어요.</p>
+      </div>
+    </CharacterSpeech>;
+  }
+
   return (
     <CharacterSpeech lensId={lensId}>
-      <div className="hook-progress" role="status">경험 확인 {Object.keys(replies).length} / {segments.length}<span>답한 내용은 다시 펼쳐 읽을 수 있소.</span></div>
-      {restored.count > 0 && <p className="conversion-note" role="status">앞서 답한 {restored.count}마디를 불러왔소. 읽던 책에 끼워 둔 쪽지를 다시 편 셈이오. {restored.count === segments.length ? "무료 요약으로 이어가시오." : "남은 이야기부터 이어가시오."}</p>}
+      {restored.count > 0 && <p className="conversion-note" role="status">앞서 읽은 {restored.count}개 내용을 불러왔어요. {restored.count === segments.length ? "무료 요약으로 이어서 봐 주세요." : "남은 이야기부터 이어서 봐 주세요."}</p>}
       {/*
         ★ 새로 열린 마디만 읽어 줍니다.
           이미 읽은 마디를 다시 읽으면 손님이 아래로 내릴 때마다
@@ -241,22 +265,11 @@ export default function HookSegments({
           **청하지도** 않습니다 — 만드는 데 값이 나가는 자리입니다.
       */}
       {segments.slice(0, open).map((seg, i) => (
-        <details className="hook-chapter" key={seg.statement_id}
-                 open={opened.has(i)}
-                 onToggle={(e) => {
-                   /* 접고 펴는 것은 손님 몫이오. 화면이 도로 뒤집지 않소. */
-                   const on = (e.currentTarget as HTMLDetailsElement).open;
-                   setOpened((prev) => {
-                     if (prev.has(i) === on) return prev;
-                     const nx = new Set(prev);
-                     if (on) nx.add(i); else nx.delete(i);
-                     return nx;
-                   });
-                 }}>
-          <summary tabIndex={0} ref={node => {if(i === Math.min(open,segments.length)-1) activeHeading.current=node;}}>
+        <section className="hook-chapter" key={seg.statement_id}>
+          <header className={i===0 ? "hook-initial-heading" : "hook-chapter-heading"} tabIndex={-1} ref={node => {if(i === Math.min(open,segments.length)-1) activeHeading.current=node;}}>
             {CONCERNS.some(c => c.id === concern) && <span className="hook-topic-thumb" aria-hidden="true"><ConcernArtwork concern={concern as (typeof CONCERNS)[number]["id"]} /></span>}
-            <span>{i+1}. {seg.label || "그대의 반복 패턴"}</span><small>{opened.has(i) ? "읽는 중 · 접기 −" : "펼쳐서 다시 읽기 +"}</small>
-          </summary>
+            <span>{i+1}. {seg.label || "입력한 반복 패턴"}</span>
+          </header>
         <div className="blk in">
           {/* ★ 몇 번째 마디인지. 0단은 label 이 비어 있어서 손님이
               어디쯤 왔는지 알 길이 없었습니다. */}
@@ -267,7 +280,7 @@ export default function HookSegments({
               말만 세고 얼굴이 평온하면 그 말이 안 꽂힙니다.
               마지막 단은 마무리라 누그러뜨립니다.
           */}
-          {lens && <ReadingSpeaker lensId={lensId} label="그대의 이야기를 듣고 있소" soft={i >= segments.length - 1} />}
+          {lens && <ReadingSpeaker lensId={lensId} label="고른 고민을 살펴보고 있어요" soft={i >= segments.length - 1} />}
           {/*
             ★ 몇 번째인지 옆에 **무엇에 대한 말인지**를 답니다.
 
@@ -294,30 +307,36 @@ export default function HookSegments({
               「상관<i class="gl">(하고 싶은 말을…)</i>이 둘」. */}
           <div dangerouslySetInnerHTML={{ __html: seg.reader_html ?? seg.html }} />
           {seg.source && (
-            <details className="hook-evidence"><summary>이 해석은 어디서 나왔소?</summary>
+            <details className="hook-evidence"><summary>이 해석은 어디서 나왔어요?</summary>
               <ServerText className="src" html={seg.source} />
             </details>
           )}
           {/* ★ 조건을 source 가 아니라 statement_id 로 바꿉니다.
               source 로 걸어 두면, 근거가 없는 단은 응답이 100건 쌓여도
               공감률이 **영영** 안 붙습니다. 실제로 0단이 그랬습니다. */}
-          {seg.statement_id && <Agreement statementId={seg.statement_id} />}
+          {seg.response_kind !== "continue" && seg.statement_id && <Agreement statementId={seg.statement_id} />}
 
-          {replies[i] === undefined ? (
+          {replies[i] === undefined && seg.response_kind === "continue" ? (
+            <div className="hook-next-actions">
+              <button className="btn" onClick={() => vote(i, null)}>{i + 1 === segments.length ? "이 내용까지 읽었어요" : `${segments[i+1].label || "다음 질문"} · 이어서 읽기`}</button>
+              {seg.stage === "portrait" && <a className="conversion-note" href="/?step=a5b">내 상황을 알려주고 읽기 · 선택</a>}
+              {seg.stage==='0'&&<details className="reading-feedback"><summary>내 상황과 맞지 않는 설명이 있나요? · 선택</summary><p>맞는 설명을 찾기 위해 다른 경험을 떠올릴 필요는 없어요. 이 설명을 보류하고 이어서 읽을 수 있어요.</p><button className="btn gh" onClick={()=>vote(i,false)}>이 설명은 내 상황과 달라요</button></details>}
+            </div>
+          ) : replies[i] === undefined ? (
             <>
               {/* ★ 막을 끊는 마지막 줄. 없으면 근거 줄과 버튼 글자가
                   한 덩이로 읽혀 끝이 무뎌집니다. 그리고 이건 참인
                   말입니다 — 「아니오」 둘이면 2단이 축을 바꿉니다
                   (bank.TURN_AT). 누르는 것이 다음 단을 정하오. */}
-              <p className="sm hookhint">그대의 경험과 맞소? 맞지 않는 대목은 따로 짚겠소.</p>
+              <p className="sm hookhint">{seg.question || "위 예시와 비슷한 일을 겪고 있나요?"}</p>
               <div className="vt">
-                <button onClick={() => vote(i, true)}>맞습니다</button>
-                <button onClick={() => vote(i, false)}>아닙니다</button>
+                <button onClick={() => vote(i, true)}>비슷한 일이 있어요</button>
+                <button onClick={() => vote(i, false)}>내 상황과 달라요</button>
               </div>
               {/* ★ 세 번째 길. 이게 없어서 애매한 사람이 거짓 '그렇소' 를
                   눌렀고, 아무것도 안 누르면 다음 단이 안 열렸습니다. */}
               <button className="lk vt3" onClick={() => vote(i, null)}>
-                잘 모르겠습니다
+                답하지 않고 계속 읽기
               </button>
             </>
           ) : (
@@ -350,11 +369,11 @@ export default function HookSegments({
                   있었는데 낫표를 안 둘러 자에도 안 걸리고 눈에도
                   덜 띄었습니다.
               */}
-              {i < segments.length - 1 && <p className="hook-next">다음 마디 · 「{segments[i+1].label || "그 선택 뒤의 다른 면"}」.</p>}
+              {i < segments.length - 1 && <p className="hook-next">다음 내용 · 「{segments[i+1].label || "그 선택 뒤의 다른 면"}」.</p>}
             </div>
           )}
         </div>
-        </details>
+        </section>
       ))}
     </CharacterSpeech>
   );

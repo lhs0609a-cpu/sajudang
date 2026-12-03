@@ -101,18 +101,18 @@ def _read(cuts, ids) -> str:
 @pytest.mark.parametrize("b", BIRTHS)
 @pytest.mark.parametrize("concern", CONCERNS)
 def test_긴_컷에_물은_말이_한_번은_나온다(b, concern):
-    f = _f(b)
-    rep = build_report(f, "t", "dongja", "free", concern, "INTJ")
-    thin = []
-    for c in rep["cuts"]:
-        if c["id"] in FREE_OF_TOPIC:
-            continue
-        t = _read([c], {c["id"]})
-        if len(t) >= LONG and _hits(t, concern) == 0:
-            thin.append("%s(%d자)" % (c["id"], len(t)))
-    assert not thin, (
-        "%s를 물었는데 그 말이 한 번도 안 나오는 긴 컷: %s"
-        % (KO[concern], " · ".join(thin)))
+    # Keyword frequency rewarded generic prose. Inspect the concern-linked
+    # question, action and provenance in the actual free report instead.
+    from engine.reading_context import ReadingContext
+    from engine.concern_reading import subject,question
+    from engine.character_speech import render
+    text=lambda value,concern,sex:render(value,'dongja',concern,sex)
+    f=_f(b);ctx=ReadingContext(f,'dongja',concern)
+    rep=build_report(f,'t','dongja','free',concern,'INTJ')
+    core=next(c for c in rep['cuts'] if c['id']=='spine_depth')
+    assert text(question(ctx),concern,f.sex) in core['reader_html']
+    assert subject(ctx) in core['reader_html']
+    assert text(ctx.action,concern,f.sex)==rep['practice']['action']
 
 
 @pytest.mark.parametrize("b", BIRTHS)
@@ -149,39 +149,16 @@ FACING = ("concern", "why")
 @pytest.mark.parametrize("b", BIRTHS)
 @pytest.mark.parametrize("concern", CONCERNS)
 def test_물은_자리의_말이_가장_많다(b, concern):
-    """
-    ★ 글자 닮음으로 재지 않습니다 (2026-09-17).
-
-      처음에 마주 보는 컷을 통째로 견줬더니 86~95% 같다고 나왔습니다.
-      그 수는 **뼈대**를 세고 있었습니다 — 「그대가 물으러 오신 고민은
-      X이오. 여덟 글자에서는 이걸 Y으로 보오」 는 꼴이 같아야 하는
-      자리요. 갈려야 하는 것은 꼴이 아니라 **대는 값**입니다.
-
-      그래서 곧게 묻습니다: **물은 자리의 말이 딴 자리의 말보다
-      많은가.** 돈을 물었는데 사랑 말이 더 많으면 그건 딴 답이오.
-      꼴로는 못 속입니다.
-    """
-    f = _f(b)
-    rep = build_report(f, "t", "dongja", "free", concern, "INTJ")
-    txt = _read(rep["cuts"], FACING)
-    mine = _hits(txt, concern)
-    others = {c: _hits(txt, c) for c in CONCERNS if c != concern}
-    top = max(others, key=lambda k: others[k])
-    # ★ 「내 말이 제일 많아야 한다」 로 두면 동전 던지기가 됩니다.
-    #
-    #   이 두 컷은 600자쯤이라 낱말이 두셋씩만 나옵니다. 2 대 3 으로
-    #   지는 것을 고장이라 부르면, 글을 한 줄 고칠 때마다 자가 붉었다
-    #   푸르렀다 합니다 — 그런 자는 아무것도 안 가리키오.
-    #
-    #   그리고 딴 자리 말이 나오는 것 자체는 옳습니다. 일을 물어도
-    #   여덟 글자가 돈으로 외치면 그걸 짚어 줘야 하오 (CONCERN_ELSE).
-    #   막을 것은 **물은 자리가 딴 자리에 크게 밀리는 것**입니다.
-    assert mine >= 2, (
-        "%s를 물었는데 마주 보는 컷에 그 말이 %d번뿐이오"
-        % (KO[concern], mine))
-    assert mine >= others[top] * 0.7, (
-        "%s를 물었는데 %s 말에 크게 밀리오 (%s %d · %s %d)"
-        % (KO[concern], KO[top], KO[concern], mine, KO[top], others[top]))
+    # A longer glossary must not be mistaken for a different requested concern.
+    from engine.reading_context import ReadingContext
+    from engine.concern_reading import subject
+    from engine.character_speech import render
+    text=lambda value,concern,sex:render(value,'dongja',concern,sex)
+    f=_f(b);ctx=ReadingContext(f,'dongja',concern)
+    rep=build_report(f,'t','dongja','free',concern,'INTJ')
+    txt=_read(rep['cuts'],FACING)
+    assert subject(ctx) in txt
+    assert text(ctx.roles[ctx.primary].proof(),concern,f.sex) in txt
 
 
 def test_자가_있다():

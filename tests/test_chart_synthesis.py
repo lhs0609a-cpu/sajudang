@@ -53,8 +53,9 @@ def test_balance_changes_recommendation_without_changing_top_role():
     assert analyze(weak)['priority']=='support'
     assert analyze(strong)['priority']=='deliver'
     assert weak.top_ten_god==strong.top_ten_god
-    assert '함께할 사람' in core(weak,'pungun','work')
-    assert '결과 하나' in core(strong,'pungun','work')
+    assert core(weak,'pungun','work') != core(strong,'pungun','work')
+    assert '마감과 담당 범위' in core(weak,'pungun','work')
+    assert '마감과 담당 범위' in core(strong,'pungun','work')
 
 
 def test_five_role_relations_match_element_direction():
@@ -105,9 +106,9 @@ def test_all_characters_deliver_composite_reading_and_keep_paywall(lens):
     report=build_report(f,'synthesis',lens,'all','work')
     for key in ('spine_depth','why','daeun_now','yongsin'):
         cut=next(c for c in report['cuts'] if c['id']==key)
-        assert 'chart-synthesis' in cut['reader_html'], (lens,key)
+        assert 'personal-reading' in cut['reader_html'], (lens,key)
     scene=next(c for c in report['cuts'] if c['id']=='spine_scene')
-    assert '올해 글자가 닿는 생활 자리' in scene['reader_html']
+    assert str(f.year_num)+'년의 사주 글자' in scene['reader_html']
     free=build_report(f,'synthesis',lens,'free','work')
     assert all('reader_html' not in c and 'html' not in c for c in free['locked'])
     assert free['reading_basis']['answers']==[]

@@ -10,13 +10,13 @@ class FortuneProduct:
     requires_partner: bool = False
 
 PRODUCTS = (
-    FortuneProduct('daeun_deep','대운 심층 분석',9900,'time','지금 대운의 핵심 사건과 다음 전환점'),
-    FortuneProduct('annual_flow','세운·연도별 분석',7900,'time','올해부터 5년의 변화와 기회'),
-    FortuneProduct('monthly_calendar','월운 캘린더',5900,'time','이번 해 월별로 움직일 때와 멈출 때'),
-    FortuneProduct('sinsal_detail','신살 전체 해석',5900,'detail','명식에 실제로 성립한 신살만 해석'),
-    FortuneProduct('compatibility','궁합 분석 1쌍',9900,'relationship','두 명식의 끌림·충돌·지속 조건',True),
-    FortuneProduct('couple_compatibility','연인·부부 심층 궁합',14900,'relationship','갈등 장면과 관계를 지키는 합의',True),
-    FortuneProduct('taekil','택일 분석',7900,'detail','목적에 맞는 날짜 후보 비교'),
+    FortuneProduct('daeun_deep','10년 단위 자세한 해석',9900,'time','시기별 글자와 내 사주를 비교해 읽는 생활의 질문'),
+    FortuneProduct('annual_flow','해마다 달라지는 사주 해석',7900,'time','올해부터 5년, 해마다 달라지는 글자와 준비할 조건'),
+    FortuneProduct('monthly_calendar','월별 사주 달력',5900,'time','월별 시작 날짜와 확인할 조건'),
+    FortuneProduct('sinsal_detail','특별한 글자 조합의 뜻',5900,'detail','출생 글자 조합에 붙는 전통적인 이름과 그 뜻'),
+    FortuneProduct('compatibility','궁합 분석 1쌍',9900,'relationship','두 사람의 출생 글자와 서로 확인할 약속',True),
+    FortuneProduct('couple_compatibility','연인·부부 심층 궁합',14900,'relationship','연락·생활비·시간을 서로 정하는 방법',True),
+    FortuneProduct('taekil','날짜 후보 비교',7900,'detail','날짜 후보와 내 사주의 글자 관계 비교 · 결과 보장 없음'),
 )
 BUNDLES = (
     {'id':'time_bundle','name':'시간 흐름 패키지','price':19900,'includes':['daeun_deep','annual_flow','monthly_calendar']},

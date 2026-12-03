@@ -147,14 +147,12 @@ def hook(f, concern: str, axis4=None, lens_id: str = "nopa",
             "no": "맞지 않는 그림이오. 억지로 끼워 맞추지 않겠소 — "
                   "아닌 줄은 빼고 읽으시오.",
         })
-    # ④ 말투·호칭 — **맨 끝**입니다. 이 층을 빼면 자가 하오체만 봅니다.
-    tone = (lens_mod.view(lens_id) or {}).get("voice")
-    if tone:
-        you = lens_mod.you_word(lens_id, name, getattr(f, "sex", None))
-        for s in segs:
-            for k in ("html", "question", "yes", "no", "source"):
-                if s.get(k):
-                    s[k] = voice_mod.speak(voice_mod.address(s[k], you), tone)
+    from engine.reading_context import ReadingContext
+    from engine.concern_reading import present_hook_segments
+    ctx=ReadingContext(f,lens_id or 'pungun',concern,topic)
+    if misses>=2:ctx.revise()
+    segs=present_hook_segments(ctx,segs,name)
+
     return segs
 
 

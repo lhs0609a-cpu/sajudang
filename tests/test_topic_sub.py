@@ -189,23 +189,11 @@ def test_먼저_볼_자리는_있는_칸과_있는_짜임만():
 
 # ⑥ ───────────────────────────────────────────────────────
 def test_대운_해는_양력_생년에_나이를_더한다():
-    """
-    1·2월생도 대운 칸이 드는 해가 맞아야 한다.
-
-    `saju_year`(입춘)에 `나이`(양력)를 더하면 1·2월생이 한 해 어긋납니다.
-    1995-01-10 생에게 「2062년에 드오」(바른 해 2063)가 나갔습니다.
-    """
-    for y, m, d in ((1995, 1, 10), (1988, 1, 31), (1995, 11, 2)):
-        ch = build_chart(y, m, d, 8, 10, "M", True, "서울")
-        f = build_features(ch, as_of=AS_OF)
-        assert f.birth_year == y
-        grp = bank_mod.concern_group("money", f.sex)
-        hit = next((x for x in f.daeun[f.daeun_now + 1:]
-                    if GROUP_OF.get(x["ten_god"]) == grp), None)
-        if hit:
-            said = re.findall(r"(\d{4})년", TAG.sub("", T.turn(f, "money")["say"]))
-            assert said and int(said[0]) == y + int(hit["start_age"]), (y, m, d)
-        r = build_report(f, "s", "pungun", "one", "money", None)
-        dn = TAG.sub("", next(c for c in r["cuts"] if c["id"] == "daeun_now")["html"])
-        m2 = re.search(r"(\d+)세—(\d{4})년", dn)
-        assert m2 and int(m2.group(2)) == y + int(m2.group(1)), (y, m, d)
+    for y,m,d in ((1995,1,10),(1988,1,31),(1995,11,2)):
+        f=build_features(build_chart(y,m,d,8,10,'M',True,'서울'),as_of=AS_OF)
+        assert f.birth_year==y
+        r=build_report(f,'s','pungun','one','money',None)
+        c=next(c for c in r['cuts'] if c['id']=='daeun_now')
+        if f.daeun_started:
+            p=f.daeun[f.daeun_now]
+            assert str(y+int(p['start_age']))+'년에 시작한 '+p['gz'] in c['html']

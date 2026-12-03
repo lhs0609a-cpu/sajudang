@@ -14,12 +14,12 @@ type Catalog = {
   image: PictureChoice[]; cards: PictureChoice[];
 };
 const SPECIAL: Record<string, string> = { myeonsang: "face", yakcho: "body", monghwa: "image", paeseon: "cards" };
-const TITLE: Record<string, string> = { face: "그림으로 나를 비춰 보오", body: "어디가 불편하시오?", image: "눈에 걸리는 그림 하나", cards: "마음이 가는 패 셋" };
+const TITLE: Record<string, string> = { face: "나와 닮은 그림을 골라 주세요", body: "어디가 불편하세요?", image: "마음에 남는 그림 하나", cards: "마음이 가는 카드 3장" };
 const WHY: Record<string, string> = {
-  face: "닮은 얼굴형을 고른 뒤 눈·눈썹·코·입·턱을 더 고를 수 있소. 성신당이 만든 그림과 상징으로 즐기는 관상 놀이요.",
-  body: "불편한 위치와 지금의 상태를 함께 정리하겠소. 몸 그림과 사주로 원인을 진단하는 자리는 아니오.",
-  image: "지금 유난히 눈에 남는 장면을 하나 고르시오.",
-  cards: "고른 순서대로 첫째·둘째·셋째 자리에 놓이오. 재미로 보는 패요.",
+  face: "닮은 얼굴형과 눈·눈썹·코·입·턱을 골라 볼 수 있어요. 그림을 고르는 놀이이며, 외모로 성격이나 미래를 판단하지 않아요.",
+  body: "불편한 위치와 지금의 상태를 함께 정리할게요. 몸 그림과 사주로 원인을 진단하는 자리는 아니에요.",
+  image: "지금 유난히 눈에 남는 장면을 하나 골라 주세요.",
+  cards: "고른 순서대로 첫째·둘째·셋째 자리에 놓여요. 재미로 보는 패요.",
 };
 
 function Chips({ options, selected, onPick, label, disabled }: { options: PictureChoice[]; selected: string; onPick: (id: string) => void; label: string; disabled?: boolean }) {
@@ -70,8 +70,8 @@ export default function VisualConsultation({ lensId, busy, onSubmit, saved, lock
   // If report validation rejected or cleared the answer, keep correction available.
   useEffect(() => { if (!saved?.[kind]) setEditing(true); }, [saved, kind]);
 
-  if (error) return <section className="visual-consultation"><p role="alert">고를 그림을 불러오지 못했소.</p><button className="btn gh" onClick={() => setRetry(n => n + 1)}>다시 불러오겠습니다</button></section>;
-  if (!catalog) return <p className="sm" role="status">고를 그림을 펴는 중이오…</p>;
+  if (error) return <section className="visual-consultation"><p role="alert">고를 그림을 불러오지 못했어요.</p><button className="btn gh" onClick={() => setRetry(n => n + 1)}>다시 불러오겠습니다</button></section>;
+  if (!catalog) return <p className="sm" role="status">고를 그림을 펴는 중이에요…</p>;
   if (kind === "scene" && !catalog.scene) return null;
 
   const options = kind === "image" ? catalog.image : kind === "cards" ? catalog.cards : catalog.scene?.options ?? [];
@@ -102,12 +102,12 @@ export default function VisualConsultation({ lensId, busy, onSubmit, saved, lock
   return <section className="visual-consultation noprint" aria-label="캐릭터별 그림 상담" data-visual-kind={kind}>
     <div className="visual-heading"><span className="lab">그림으로 건네는 이야기</span>
       <h3>{TITLE[kind] ?? catalog.scene?.title}</h3>
-      <p>{WHY[kind] ?? "지금 겪고 있는 상황에 가까운 장면을 고르시오. 고른 이야기에서 풀이를 이어가겠소."}</p>
+      <p>{WHY[kind] ?? "지금 겪고 있는 상황에 가까운 장면을 골라 주세요. 고른 이야기에서 풀이를 이어서 볼게요."}</p>
     </div>
     {!editing && saved?.[kind] ? <div className="visual-confirmation" aria-live="polite">
       <div className="visual-chosen">{chosen.map(x => <figure key={x.id}>{x.image && <ChoiceImage src={x.image} label={x.label} />}<figcaption>{x.label}</figcaption></figure>)}</div>
       {kind === "body" && <p>{catalog.body_regions.filter(r => regions.includes(r.id)).map(r => r.label).join(" · ")} · {catalog.body_duration.find(x => x.id === duration)?.label} · {catalog.body_impact.find(x => x.id === impact)?.label}</p>}
-      <p>{busy ? "고른 이야기로 풀이를 이어가는 중이오…" : locked ? "고른 내용은 리포트에 반영했소. 이 풀이는 이용권으로 열리는 자리에 있소." : "고른 내용의 풀이는 아래 본문에서 볼 수 있소."}</p>
+      <p>{busy ? "고른 이야기로 풀이를 이어가는 중이에요…" : locked ? "고른 내용은 리포트에 반영했어요. 이 풀이는 이용권으로 열리는 자리에 있어요." : "고른 내용의 풀이는 아래 본문에서 볼 수 있어요."}</p>
       {!locked && <button type="button" className="btn" disabled={busy} onClick={() => {
         const reading = document.getElementById(`reading-${kind}`);
         const fold = reading?.closest("details");
@@ -131,31 +131,31 @@ export default function VisualConsultation({ lensId, busy, onSubmit, saved, lock
           </div>)}
         </details>
         {selectedFeatures.length > 0 && <p className="sm" aria-live="polite">고른 특징: {selectedFeatures.map(x => x.label).join(" · ")}</p>}
-        <p className="sm">얼굴형은 도감의 비교 예시요. 실제 성격·건강·미래를 얼굴로 판정하지 않소.</p>
+        <p className="sm">얼굴형은 도감의 비교 예시요. 실제 성격·건강·미래를 얼굴로 판단하지 않아요.</p>
       </> : kind === "body" ? <>
         <h4>1. 불편한 곳</h4>
         <BodyMap regions={catalog.body_regions} selected={regions} onPick={toggleRegion} disabled={busy} />
         <h4>2. 지금의 상태</h4>
         <ChoiceGrid label="지금의 몸 상태" choices={catalog.body_states} selected={[pick]} onPick={setPick} disabled={busy} />
-        <h4>3. 언제부터 그러셨소?</h4>
+        <h4>3. 언제부터 그러셨군요?</h4>
         <Chips label="불편이 시작한 때" options={catalog.body_duration} selected={duration} onPick={setDuration} disabled={busy} />
-        <h4>4. 일상에는 어떠하오?</h4>
+        <h4>4. 일상에는 어떤가요?</h4>
         <Chips label="일상에 미치는 영향" options={catalog.body_impact} selected={impact} onPick={setImpact} disabled={busy} />
-        {(impact === "severe" || regions.includes("chest")) && <p className="body-care-note" role="status">갑작스럽고 지속되는 가슴 통증이나 숨쉬기 어려움은 풀이를 기다리지 말고 의료 도움을 받으시오. 위급하면 <a href="tel:119">119</a>에 연락하시오.</p>}
-        <p className="sm">고른 부위와 상태는 이 상담에서만 사용하오. 불편이 계속되면 의료진과 상의하시오.</p>
+        {(impact === "severe" || regions.includes("chest")) && <p className="body-care-note" role="status">갑작스럽고 지속되는 가슴 통증이나 숨쉬기 어려움은 풀이를 기다리지 말고 의료 도움을 받으세요. 위급하면 <a href="tel:119">119</a>에 연락하세요.</p>}
+        <p className="sm">고른 부위와 상태는 이 상담에서만 사용해요. 불편이 계속되면 의료진과 상의하세요.</p>
       </> : <>
         <ChoiceGrid label={kind === "cards" ? "패 석 장 선택" : "상황 그림 선택"} choices={options}
           selected={kind === "cards" ? picks : [pick]} disabled={busy}
           ordered={kind === "cards"} concealed={kind === "cards"} limit={kind === "cards" ? 3 : undefined}
           onPick={id => kind === "cards" ? setPicks(prev => prev.includes(id) ? prev.filter(x => x !== id) : prev.length < 3 ? [...prev, id] : prev) : setPick(id)} />
-        {kind === "cards" && <div className="card-order" aria-live="polite"><p>{picks.length} / 3장 · 고른 패를 다시 누르면 뺄 수 있소.</p>
+        {kind === "cards" && <div className="card-order" aria-live="polite"><p>{picks.length} / 3장 · 고른 패를 다시 누르면 뺄 수 있어요.</p>
           {picks.map((id, i) => <span key={id}>{i + 1}. {options.find(x => x.id === id)?.label}</span>)}
         </div>}
       </>}
       <button type="button" className="btn visual-submit" disabled={!ready || busy} onClick={submit}>
-        {busy ? "풀이를 이어가는 중이오…" : kind === "face" ? "이 특징으로 풀이를 보겠습니다" : kind === "body" ? "이 상태로 이야기하겠습니다" : "이 그림으로 풀이를 보겠습니다"}
+        {busy ? "풀이를 이어가는 중이에요…" : kind === "face" ? "이 특징으로 풀이를 보겠습니다" : kind === "body" ? "이 상태로 이야기하겠습니다" : "이 그림으로 풀이를 보겠습니다"}
       </button>
-      <p className="sm">고르지 않고 아래 풀이를 읽으셔도 되오.</p>
+      <p className="sm">고르지 않고 아래 풀이를 읽으셔도 돼요.</p>
     </>}
   </section>;
 }

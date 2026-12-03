@@ -111,7 +111,7 @@ def test_figure_copy_passes_guard(key):
 def test_figure_copy_uses_the_traditional_framing():
     """단정 대신 '옛사람들이 그렇게 그렸다' 는 어법이 실제로 쓰이는가."""
     joined = " ".join(v["beside"] for v in figures().values())
-    marks = ["그렸소", "했소", "읽는", "썼소", "보던", "라 했소"]
+    marks = ["그렸어요", "했어요", "읽는", "썼어요", "보던", "라 했어요", "그리던"]
     assert sum(joined.count(m) for m in marks) >= 8
 
 

@@ -1,0 +1,1 @@
+{"extends": "../../apps/web/tsconfig.json", "compilerOptions": {"incremental": false}, "include": ["../../apps/web/next-env.d.ts", "../../apps/web/app/**/*.ts", "../../apps/web/app/**/*.tsx", "../../apps/web/components/**/*.tsx", "../../apps/web/lib/**/*.ts", "../../apps/web/lib/**/*.tsx", "../../packages/shared-types/**/*.ts"], "exclude": ["../../apps/web/node_modules"]}

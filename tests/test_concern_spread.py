@@ -82,7 +82,7 @@ def test_the_spine_cuts_all_move_with_the_question(reports):
     ★ 이 검사가 손님이 짚은 그 자리입니다.
       척추 열 컷이 고민을 안 보면 여기서 터집니다.
     """
-    spine = ("lack", "rarity", "daeun_now", "yongsin", "daeun_map",
+    spine = ("lack", "daeun_now", "yongsin", "daeun_map",
              "sinsal", "helper", "ancestor", "week", "closing_cut")
     for f, rep in reports:
         for cid in spine:

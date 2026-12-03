@@ -22,7 +22,8 @@
  * ★ 버튼은 **손님의 말**로 적습니다 (합쇼체). 집의 말투로 적으면
  *   손님은 그게 자기 말인 줄 모릅니다. (.\dev.ps1 buttons)
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { track } from '@/lib/track';
 import { ConcernReminder } from "./ConcernArtwork";
 import { useSession } from "@/lib/store";
 
@@ -43,8 +44,10 @@ export type TopicAskSpec = {
 };
 
 export default function TopicAsk({
+  screen = 'c2',
   spec, onSubmit, onSkip, busy,
 }: {
+  screen?: 'c2' | 'd0';
   spec: TopicAskSpec;
   onSubmit: (extras: Record<string, unknown>) => void;
   /** 넘어가는 길. 없으면 이 자리가 막다른 칸이 되오. */
@@ -57,20 +60,18 @@ export default function TopicAsk({
   const [pick3, setPick3] = useState<string | null>(null);
   const [pick4, setPick4] = useState<string | null>(null);
   const [pick5, setPick5] = useState<string | null>(null);
+  const total = [spec.options,spec.options2,spec.options3,spec.options4,spec.options5].filter(Boolean).length;
+  useEffect(()=>{track('situation_view',screen,{n:total});},[screen,spec.id,total]);
 
-  /* 둘째 물음이 있으면 둘 다 고른 뒤에야 보냅니다 — 하나만 보내면
-     반쪽 컷이 서고, 손님은 나머지를 물어본 적도 없다고 여깁니다. */
-  const ready = !!pick && (!spec.options2 || !!pick2) && (!spec.options3 || !!pick3)
-    && (!spec.options4 || !!pick4) && (!spec.options5 || !!pick5);
+  const ready = [pick,pick2,pick3,pick4,pick5].some(Boolean);
 
   return (
     <section className="extraask noprint" aria-label="추가 질문에 답하면 아래 해석이 바뀝니다">
       <ConcernReminder concern={concern} />
-      <p className="ttl">2단계 · 추가 질문 · 여기에 답하면 아래 판정을 다시 계산합니다</p>
+      <p className="ttl">선택 · 내 상황에 맞춰 읽기</p>
       <h2 className="ask-heading">{spec.title}</h2>
       <p className="why">
-        지금 고르는 답은 해석 자체가 아니오. 그대의 상황을 좁혀서
-        <b> 아래 해석의 장면·판정·행동을 바꾸는 입력</b>이오. 적으신 것은 남기지 않소.
+        지금 상황과 가까운 답만 골라 주세요. <b>고른 상황에 맞춰 아래 풀이가 바뀌어요.</b> 답하지 않고 계속 읽어도 돼요.
       </p>
 
       <p className="q">{spec.q}</p>
@@ -79,7 +80,7 @@ export default function TopicAsk({
           <button key={o.id}
                   className={`op ${pick === o.id ? "on" : ""}`}
                   aria-pressed={pick === o.id}
-                  onClick={() => setPick(o.id)}>
+                  onClick={() => {setPick(pick===o.id?'':o.id);track('situation_answer',screen,{stage:1});}}>
             <b>{o.label}</b>
           </button>
         ))}
@@ -93,7 +94,7 @@ export default function TopicAsk({
               <button key={o.id}
                       className={`op ${pick2 === o.id ? "on" : ""}`}
                       aria-pressed={pick2 === o.id}
-                      onClick={() => setPick2(o.id)}>
+                      onClick={() => {setPick2(pick2===o.id?'':o.id);track('situation_answer',screen,{stage:2});}}>
                 <b>{o.label}</b>
               </button>
             ))}
@@ -109,7 +110,7 @@ export default function TopicAsk({
               <button key={o.id}
                       className={`op ${pick3 === o.id ? "on" : ""}`}
                       aria-pressed={pick3 === o.id}
-                      onClick={() => setPick3(o.id)}>
+                      onClick={() => {setPick3(pick3===o.id?'':o.id);track('situation_answer',screen,{stage:3});}}>
                 <b>{o.label}</b>
               </button>
             ))}
@@ -119,21 +120,21 @@ export default function TopicAsk({
 
       {spec.q4 && spec.options4 && (
         <><p className="ttl">이 상담자만의 관점 · {spec.character_axis}</p><p className="q">{spec.q4}</p>
-          <div className="og c2">{spec.options4.map(o => <button key={o.id} className={`op ${pick4===o.id?'on':''}`} aria-pressed={pick4===o.id} onClick={()=>setPick4(o.id)}><b>{o.label}</b></button>)}</div></>
+          <div className="og c2">{spec.options4.map(o => <button key={o.id} className={`op ${pick4===o.id?'on':''}`} aria-pressed={pick4===o.id} onClick={()=>{setPick4(pick4===o.id?'':o.id);track('situation_answer',screen,{stage:4});}}><b>{o.label}</b></button>)}</div></>
       )}
       {spec.q5 && spec.options5 && (
         <><p className="q">{spec.q5}</p>
-          <div className="og c2">{spec.options5.map(o => <button key={o.id} className={`op ${pick5===o.id?'on':''}`} aria-pressed={pick5===o.id} onClick={()=>setPick5(o.id)}><b>{o.label}</b></button>)}</div></>
+          <div className="og c2">{spec.options5.map(o => <button key={o.id} className={`op ${pick5===o.id?'on':''}`} aria-pressed={pick5===o.id} onClick={()=>{setPick5(pick5===o.id?'':o.id);track('situation_answer',screen,{stage:5});}}><b>{o.label}</b></button>)}</div></>
       )}
 
-      <p className="ask-status" role="status">{busy ? "고른 답을 반영해 해석을 다시 만드는 중이오." : ready ? "답을 모두 골랐소. 아래 버튼을 누르면 고른 상황에 맞춘 해석이 나옵니다." : "각 질문에서 하나씩 고르시오. 아직 해석 결과가 바뀐 것은 아니오."}</p>
+      <p className="ask-status" role="status">{busy ? "고른 답을 반영해 해석을 다시 만드는 중이에요." : ready ? "고른 답만 반영합니다. 답하지 않은 상황은 짐작하지 않습니다." : "아는 질문만 답해도 됩니다. 고른 답을 다시 누르면 취소됩니다."}</p>
       <button className="btn go" disabled={!ready || busy}
-              onClick={() => onSubmit({
-                topic: { choice: pick, ...(pick2 ? { choice2: pick2 } : {}),
+              onClick={() => {track('situation_complete',screen);onSubmit({
+                topic: { choice: pick ?? '', ...(pick2 ? { choice2: pick2 } : {}),
                          ...(pick3 ? { choice3: pick3 } : {}),
                          ...(pick4 ? { choice4: pick4 } : {}),
                          ...(pick5 ? { choice5: pick5 } : {}) },
-              })}>
+              });}}>
         {busy ? "이 답으로 해석 다시 만들기" : "답을 반영해 해석 보기"}
       </button>
 
@@ -150,7 +151,7 @@ export default function TopicAsk({
         ★ 버튼은 손님의 말(합쇼체)로 적습니다. 집의 말투로 적으면
           손님은 그게 자기 말인 줄 모릅니다.
       */}
-      <button className="btn gh lk" disabled={busy} onClick={() => onSkip?.()}>
+      <button className="btn gh lk" disabled={busy} onClick={() => {track('situation_skip',screen);onSkip?.();}}>
         잘 모르겠습니다 · 건너뛰겠습니다
       </button>
     </section>

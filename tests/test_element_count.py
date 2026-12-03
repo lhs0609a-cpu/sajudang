@@ -57,9 +57,9 @@ def test_screen_shows_a_countable_number_first():
     """손님이 직접 셀 수 있는 수를 먼저 낸다."""
     src = CHART.read_text(encoding="utf-8")
     assert "countPlain" in src, "글자 그대로 세는 자리가 없다"
-    assert "여덟 글자로 세면" in src, "셀 수 있는 수를 안 낸다"
-    i = src.index("여덟 글자로 세면")
-    j = src.index("숨은 글자", i)
+    assert "출생 글자만 세면" in src, "셀 수 있는 수를 안 낸다"
+    i = src.index("출생 글자만 세면")
+    j = src.index("지장간까지", i)
     assert i < j, "무게를 매긴 수가 먼저 나온다"
 
 

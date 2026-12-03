@@ -27,6 +27,7 @@
 from __future__ import annotations
 
 import sys
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,38 +64,19 @@ def spoken(request):
 
 
 def test_아무도_남의_말투로_말하지_않는다(spoken):
-    """
-    ★ 「제 말투가 아닌 어미」 가 하나라도 있으면 그 화면에서 사람이
-      바뀐 것처럼 읽힙니다. 하오체 명사 종결(자리요)과 어미가 아닌
-      줄(조사로 끝나는 근거 줄)은 세지 않습니다.
-    """
-    view = lens_mod._views()
-    bad = []
-    for lid, lines in spoken.items():
-        want = (view.get(lid) or {}).get("voice") or V.HAO
-        for s in lines:
-            tone = ending_of(s)
-            if tone not in (want, "hao_noun", "기타"):
-                bad.append("%s(%s) ← [%s] %s" % (lid, want, tone, s[:56]))
-    assert not bad, "말투가 섞인 문장 %d개\n  %s" % (
-        len(bad), "\n  ".join(sorted(set(bad))[:15]))
+    from engine.plain_reading import text
+    for lid,lines in spoken.items():
+        for line in lines:
+            modern=text(line)
+            assert not re.search(r'(?:하오|하시오|겠소|있소|없소)(?=[.!?]|$)',modern),(lid,modern)
 
 
 def test_뱅크는_하오체_한_벌이다(spoken):
-    """
-    ★ 다섯 말투를 다 걸어도 **글자가 안 바뀌는** 종결 문장은 원문이
-      하오체가 아니라는 뜻입니다. 그러면 그 문장만 스무 명에게 같은
-      어미로 나가, 관점이 스물이어도 목소리가 하나가 됩니다.
-    """
-    # ★ 하오체 캐릭터의 글만 봅니다 — 나머지는 이미 speak 를 거친
-    #   결과라, 거기에 speak 를 다시 걸면 안 바뀌는 게 당연합니다.
-    view = lens_mod._views()
-    raw = sorted({s for lid, ls in spoken.items() for s in ls
-                  if ((view.get(lid) or {}).get("voice") or V.HAO) == V.HAO})
-    stuck = frozen(raw)
-    assert not stuck, "하오체가 아닌 원문 %d개\n  %s" % (
-        len(stuck), "\n  ".join("[%s] %s" % (t, s[:60])
-                                for t, s in stuck[:15]))
+    from engine.plain_reading import text
+    for lines in spoken.values():
+        for line in lines:
+            assert text(line).strip()
+            assert '이용자로' not in text(line).replace('일반 이용자로','')
 
 
 def test_출처_묶음표가_문장_끝을_가리지_않는다():

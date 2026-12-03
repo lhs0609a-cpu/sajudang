@@ -30,12 +30,12 @@ import { CARE_LINES, careSignals, type CareSignal } from "@/lib/care";
 /** 신호마다 다른 한 줄. 이 자리는 셈을 대지 않소 — 그만두어도 된다고 말하는 자리요. */
 function body(why: CareSignal[]): string {
   if (why.includes("되풀이"))
-    return "오늘 이 집에 여러 번 오셨소. 같은 글자를 여러 번 읽는다고 답이 더 나오지는 않소 — 여덟 글자는 오늘도 어제와 같소.";
+    return "오늘 이 집에 여러 번 오셨어요. 같은 글자를 여러 번 읽는다고 답이 더 나오지는 않아요 — 출생 글자는 오늘도 어제와 같아요.";
   if (why.includes("안 맞음"))
-    return "여러 마디를 두고 아니라 하셨소. 그건 그대가 틀린 게 아니라 이 집의 말이 그대에게 안 맞는 것이오. 안 맞는 말을 더 읽을 까닭이 없소.";
+    return "여러 마디를 두고 아니라 하셨어요. 그건 직접 틀린 게 아니라 이 집의 말이 지금 안 맞는 거예요. 안 맞는 말을 더 읽을 까닭이 없어요.";
   if (why.includes("늦은 때"))
-    return "늦은 시각이오. 밤에 읽은 말은 아침에 읽은 것보다 무겁게 남소 — 같은 글인데도 그렇소. 내일 다시 펴도 글자는 그대로 있소.";
-  return "오늘은 여기서 덮어 두셔도 되오. 여덟 글자는 도망가지 않소.";
+    return "늦은 시각이에요. 지금 읽기 어렵다면 쉬었다가 내일 다시 봐도 돼요. 풀이를 서둘러 끝낼 필요는 없어요.";
+  return "오늘은 여기서 덮어 두셔도 돼요. 출생 글자는 도망가지 않아요.";
 }
 
 export default function RestHere({
@@ -52,11 +52,11 @@ export default function RestHere({
   return (
     <section className="resthere" role="note" aria-label="쉬어 가는 자리">
       <p className="lab">쉬어 가는 자리</p>
-      <p className="rest-head">오늘은 여기까지 두시오.</p>
+      <p className="rest-head">오늘은 여기까지 두세요.</p>
       <p className="rest-body">{body(why)}</p>
       {/* ★ 이 집이 못 하는 일이 있다는 것을 적습니다. 겸양이 아니라
           사실이오 — 명식은 사람을 못 살립니다. */}
-      <p className="rest-limit">이 집은 여덟 글자를 셀 뿐이오. 마음이 많이 힘들 때는 사람에게 말하시오 — 셈으로는 안 되는 자리가 있소.</p>
+      <p className="rest-limit">이 집은 출생 글자를 셀 뿐이에요. 마음이 많이 힘들 때는 사람에게 말하세요 — 셈으로는 안 되는 자리가 있어요.</p>
       <ul className="rest-lines">
         {CARE_LINES.map((l) => (
           <li key={l.tel}>

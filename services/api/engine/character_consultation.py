@@ -10,11 +10,15 @@ from copy import deepcopy
 from html import escape
 from .consultation_decisions import decide
 
-VERSION = 'answer-decisions-v4'
+VERSION = 'answer-decisions-v5-concern'
 
 
 def _options(*labels):
     return [{"id": chr(97 + i), "label": label} for i, label in enumerate(labels)]
+
+
+def _legacy_answers(topic):
+    return all(topic.get('choice'+str(n)) in ('a','b','c','d','e') for n in (4,5))
 
 
 # axis, question 4, choices, question 5, choices, sharp reading, next action, close
@@ -131,8 +135,12 @@ def enrich_spec(base, lens_id, concern):
     row = INTERVIEWS.get(lens_id)
     if not row:
         return spec
-    spec.update({"character_axis": row[0], "q4": row[1], "options4": row[2],
-                 "q5": row[3], "options5": row[4]})
+    from .concern_reading import questions
+    spec.update(questions(lens_id,concern))
+    from .character_speech import render
+    for key in ('q','q2','q3','q4','q5','title','intro'):
+        if isinstance(spec.get(key),str):spec[key]=render(spec[key],lens_id,concern)
+    spec['speech_version']='character-easy-v1'
     return spec
 
 
@@ -147,7 +155,12 @@ def _picked(row, topic, number):
 
 def render(lens_id, topic, *, name="이 상담자"):
     row = INTERVIEWS.get(lens_id)
-    if not row or not topic:
+    if row and topic and 'choice4' in topic and 'choice5' in topic:
+        for number, modern in ((4,('ready','unclear','shared','overloaded')),(5,('check','ask','compare','pause'))):
+            value=topic['choice'+str(number)]
+            if value not in modern:
+                _picked(row,topic,number)
+    if not row or not topic or not _legacy_answers(topic):
         return ""
     fourth, fifth = _picked(row, topic, 4), _picked(row, topic, 5)
     decision = decide(lens_id, topic['choice4'], topic['choice5'])
@@ -163,7 +176,7 @@ def render(lens_id, topic, *, name="이 상담자"):
 
 def brief(lens_id, topic, *, name="이 상담자"):
     row = INTERVIEWS.get(lens_id)
-    if not row or not topic or not topic.get("choice4") or not topic.get("choice5"):
+    if not row or not topic or not _legacy_answers(topic):
         return None
     fourth, fifth = _picked(row, topic, 4), _picked(row, topic, 5)
     decision = decide(lens_id, topic['choice4'], topic['choice5'])
@@ -183,7 +196,7 @@ def enrich_practice(practice, lens_id, topic, *, name="이 상담자"):
     characters that all feel like the same checklist.
     """
     row = INTERVIEWS.get(lens_id)
-    if not practice or not row or not topic or not topic.get("choice4") or not topic.get("choice5"):
+    if not practice or not row or not topic or not _legacy_answers(topic):
         return practice
     fourth, fifth = _picked(row, topic, 4), _picked(row, topic, 5)
     decision = decide(lens_id, topic['choice4'], topic['choice5'])
@@ -202,6 +215,9 @@ def enrich_practice(practice, lens_id, topic, *, name="이 상담자"):
         "steps": [f'먼저 답을 확인하시오. {fourth} / {fifth}. 상황이 달라졌다면 답을 고쳐도 되오.',
                   decision['action'], decision['review']],
         "decision": decision['reading'],
+        "scene": decision['reading'],
+        "action": decision['action'],
+        "source_kind": "selected_answers",
         "review": decision['review'],
         # Generic concern exercises can contradict the selected specialist
         # (e.g. no contact, rest first). Do not mix them into this action.

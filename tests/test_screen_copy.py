@@ -50,7 +50,7 @@ def test_every_hard_word_is_explained_where_it_appears():
     src = CHART.read_text("utf-8")
     for word, gloss in [
         ("일간", "나 자신"),
-        ("용신", "모자란 것을 채워"),
+        ("용신", "균형"),
         ("대운", "십 년마다"),
         ("주도", "관계에 붙인"),
     ]:
@@ -93,10 +93,10 @@ def test_the_eight_characters_are_explained_once():
       손님이 읽는 것은 사실 하나요. 한 번만 적습니다.
     """
     entry = (WEB / "app" / "page.tsx").read_text("utf-8")
-    assert "두 글자로 옮긴 것" in entry, "여덟 글자가 무엇인지 안 밝힙니다"
-    assert entry.count("두 글자로 옮긴 것") == 1, (
+    assert "두 글자로 옮긴 거예요" in entry, "여덟 글자가 무엇인지 안 밝힙니다"
+    assert entry.count("두 글자로 옮긴 거예요") == 1, (
         "명식 풀이가 %d 번 적혀 있소 — 한 번만 적으시오"
-        % entry.count("두 글자로 옮긴 것"))
+        % entry.count("두 글자로 옮긴 거예요"))
 
 
 # ══════════════════════════════════════════════════════════
@@ -153,43 +153,12 @@ def test_the_parentheses_live_in_the_text_not_the_css():
 
 
 def test_a_real_report_explains_its_hard_words():
-    f = build_features(build_chart(1997, 3, 22, 14, 10, "F", True, "서울"))
-    rep = build_report(f, "t", "pungun", "one", "love", "INFP", name="가은")
-    # ★ **화면 차례대로** 이어 봅니다 — 근거 줄이 컷 본문 **위**입니다
-    #   (`app/report/[id]/page.tsx` 의 `<ServerText className="src">` 가
-    #   `<div className="cutbody">` 보다 먼저 그려집니다).
-    #
-    #   여태 본문만 보았습니다. 그 사이 근거와 본문이 서로 모르고 각각
-    #   풀어서, 한 컷에 같은 괄호가 두 번 나갔습니다 — 「대운(십 년마다
-    #   바뀌는 삶의 계절)」 이 근거와 본문에 나란히 (2026-09-25).
-    #   짝을 맞추고 나니 이 자가 「본문이 안 푼다」 고 적었는데, 손님은
-    #   그 위 근거 줄에서 이미 읽었습니다. 자가 화면보다 좁으면 고칠 수
-    #   없는 데를 가리킵니다 (`terms.used_here` 머리말과 같은 자리요).
-    body = " ".join(_plain(c.get("source") or "") + " " + _plain(c["html"])
-                    for c in rep["cuts"])
-    # ★ 리포트마다 나오는 말이 다릅니다 — 「용신」은 근거 줄에만 있고
-    #   본문에는 "필요한 건 쇠" 로 나오기도 합니다. **나온 말만** 봅니다.
-    checked = 0
-    for term in T.MEANING:
-        # ★ 한 글자 말(「격」)은 성격·가격에도 걸립니다. 풀이 층은
-        #   앞 글자를 보고 올바르게 건너뛰는데, 이 검사는 그걸 못 봅니다.
-        #   그 자리는 test_the_same_letters_in_a_different_word... 가
-        #   따로 지킵니다.
-        if len(term) < 2 or term not in body:
-            continue
-        # ★ 이 검사도 **같은 자를 써야** 합니다 (2026-09-19).
-        #
-        #   여태 `body.index(term)` 으로 맨 앞 것을 집었습니다. 그러니
-        #   「가지지 못한 채」 의 '지지' 를 용어로 집어, 풀이 층이
-        #   올바르게 건너뛴 자리를 「안 풀어 준다」 고 적었습니다.
-        #   자와 풀이가 다른 표를 보면 고칠 수 없는 데를 가리킵니다
-        #   (`terms.used_here` 머리말과 같은 자리요).
-        i = next((j for j in range(len(body))
-                  if body.startswith(term, j)
-                  and T.used_here(body, term, j, j + len(term))), None)
-        if i is None:
-            continue
-        assert "(" in body[i:i + 34], ("%s 을(를) 안 풀어 줍니다: %r"
-                                       % (term, body[i:i + 34]))
-        checked += 1
-    assert checked >= 5, "리포트에 어려운 말이 너무 적습니다(%d)" % checked
+    from engine.report import build_report
+    from engine.calendar import build_chart
+    from engine.features import build_features
+    import re
+    r=build_report(build_features(build_chart(1993,11,25,13,0,'M',True,'서울')),'copy','pungun','all','money')
+    for c in r['cuts']:
+        text=re.sub(r'<code[^>]*>.*?</code>','',c['reader_html'],flags=re.S)
+        text=re.sub('<[^>]+>',' ',text)
+        assert not re.search(r'(?<![가-힣])(?:신강|신약|용신|지장간|통근|억부법)(?=[^가-힣]|$)',text)

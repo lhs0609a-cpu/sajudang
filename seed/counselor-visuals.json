@@ -1,0 +1,529 @@
+{
+  "pungun": {
+    "title": "새 일을 맡을 때 먼저 받을 것은?",
+    "options": [
+      {
+        "id": "pungun-job",
+        "label": "결정권",
+        "image": "/choices/job.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "pungun-lead",
+        "label": "팀원 지원",
+        "image": "/choices/lead.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "pungun-talk",
+        "label": "평가 약속",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "baegun": {
+    "title": "기운을 되찾고 싶은 장소는?",
+    "options": [
+      {
+        "id": "baegun-home",
+        "label": "조용한 집",
+        "image": "/choices/home.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "baegun-walk",
+        "label": "혼자 걷는 길",
+        "image": "/choices/walk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "baegun-meet",
+        "label": "편한 사람 곁",
+        "image": "/choices/meet.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "cheongam": {
+    "title": "새 직장에서 먼저 확인할 조건은?",
+    "options": [
+      {
+        "id": "cheongam-job",
+        "label": "맡을 일",
+        "image": "/choices/job.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "cheongam-lead",
+        "label": "함께 일할 팀장",
+        "image": "/choices/lead.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "cheongam-road",
+        "label": "출퇴근 거리",
+        "image": "/choices/road.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "sigye": {
+    "title": "지금 내 일의 시계는 어디쯤인가요?",
+    "options": [
+      {
+        "id": "sigye-start",
+        "label": "시작할 때",
+        "image": "/choices/start.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "sigye-move",
+        "label": "자리를 옮길 때",
+        "image": "/choices/move.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "sigye-lead",
+        "label": "결과를 보여줄 때",
+        "image": "/choices/lead.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "eunbyeol": {
+    "title": "누구 앞에서 내 반응이 달라지나요?",
+    "options": [
+      {
+        "id": "eunbyeol-meet",
+        "label": "새로 만난 사람",
+        "image": "/choices/meet.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "eunbyeol-lead",
+        "label": "결정권이 있는 사람",
+        "image": "/choices/lead.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "eunbyeol-home",
+        "label": "가까운 가족",
+        "image": "/choices/home.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "jeokhyeol": {
+    "title": "관계에서 나를 붙드는 장면은?",
+    "options": [
+      {
+        "id": "jeokhyeol-fire",
+        "label": "강한 첫 끌림",
+        "image": "/choices/fire.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "jeokhyeol-talk",
+        "label": "끊기지 않는 대화",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "jeokhyeol-stone",
+        "label": "묵묵히 지켜준 약속",
+        "image": "/choices/stone.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "monghwa": {
+    "title": "지금 마음이 가는 풍경은?",
+    "options": [
+      {
+        "id": "monghwa-water",
+        "label": "흐르는 물",
+        "image": "/choices/water.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "monghwa-fire",
+        "label": "타오르는 불",
+        "image": "/choices/fire.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "monghwa-stone",
+        "label": "움직이지 않는 돌",
+        "image": "/choices/stone.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "seoyeok": {
+    "title": "지금 따라가고 싶은 길은?",
+    "options": [
+      {
+        "id": "seoyeok-road",
+        "label": "먼저 간 사람의 길",
+        "image": "/choices/road.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "seoyeok-walk",
+        "label": "내 속도로 걷는 길",
+        "image": "/choices/walk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "seoyeok-start",
+        "label": "아직 아무도 안 간 길",
+        "image": "/choices/start.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "paeseon": {
+    "title": "하나를 고르면 무엇을 비워야 하나요?",
+    "options": [
+      {
+        "id": "paeseon-job",
+        "label": "이미 맡은 일",
+        "image": "/choices/job.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "paeseon-meet",
+        "label": "사람 만나는 시간",
+        "image": "/choices/meet.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "paeseon-home",
+        "label": "내가 쉴 자리",
+        "image": "/choices/home.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "myeonsang": {
+    "title": "거울 속 내 얼굴 윤곽과 가까운 그림은?",
+    "options": [
+      {
+        "id": "myeonsang-face-round",
+        "label": "볼과 턱이 둥근 편",
+        "image": "/choices/face-round.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "myeonsang-face-long",
+        "label": "세로로 긴 편",
+        "image": "/choices/face-long.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "myeonsang-face-square",
+        "label": "턱선이 각진 편",
+        "image": "/choices/face-square.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "myeonsang-face-oval",
+        "label": "아래로 완만하게 좁아지는 편",
+        "image": "/choices/face-oval.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "wolha": {
+    "title": "마음이 움직였던 순간은?",
+    "options": [
+      {
+        "id": "wolha-talk",
+        "label": "먼저 온 연락",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "wolha-meet",
+        "label": "먼저 잡은 약속",
+        "image": "/choices/meet.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "wolha-walk",
+        "label": "집까지 함께 걷던 길",
+        "image": "/choices/walk.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "hongmae": {
+    "title": "함께 살 때 먼저 맞추고 싶은 것은?",
+    "options": [
+      {
+        "id": "hongmae-home",
+        "label": "둘이 살 동네",
+        "image": "/choices/home.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "hongmae-job",
+        "label": "두 사람의 일과",
+        "image": "/choices/job.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "hongmae-talk",
+        "label": "가족과 지낼 거리",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "yeondam": {
+    "title": "연락창 앞에서 가장 궁금한 건?",
+    "options": [
+      {
+        "id": "yeondam-talk",
+        "label": "못 했던 말",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "yeondam-part",
+        "label": "헤어진 이유",
+        "image": "/choices/part.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "yeondam-meet",
+        "label": "다시 만날 조건",
+        "image": "/choices/meet.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "hwagyeong": {
+    "title": "다툰 뒤 가장 필요한 장면은?",
+    "options": [
+      {
+        "id": "hwagyeong-silence",
+        "label": "잠시 멈출 시간",
+        "image": "/choices/silence.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "hwagyeong-talk",
+        "label": "서로의 사과",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "hwagyeong-heal",
+        "label": "달라진 행동",
+        "image": "/choices/heal.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "haengsu": {
+    "title": "내 돈이 가장 오래 묶이는 곳은?",
+    "options": [
+      {
+        "id": "haengsu-home",
+        "label": "집과 고정비",
+        "image": "/choices/home.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "haengsu-job",
+        "label": "일과 거래 대금",
+        "image": "/choices/job.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "haengsu-start",
+        "label": "새로 시작한 일",
+        "image": "/choices/start.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "hunjang": {
+    "title": "마지막으로 막힌 공부 장면은?",
+    "options": [
+      {
+        "id": "hunjang-start",
+        "label": "첫 장을 펴는 순간",
+        "image": "/choices/start.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "hunjang-silence",
+        "label": "책을 덮고 떠올릴 때",
+        "image": "/choices/silence.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "hunjang-talk",
+        "label": "남에게 설명할 때",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "yakcho": {
+    "title": "하루 중 가장 회복이 필요한 순간은?",
+    "options": [
+      {
+        "id": "yakcho-tired",
+        "label": "일을 마친 직후",
+        "image": "/choices/tired.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "yakcho-sleep",
+        "label": "잠자리에 누울 때",
+        "image": "/choices/sleep.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "yakcho-walk",
+        "label": "다음 날 집을 나설 때",
+        "image": "/choices/walk.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "ilgwan": {
+    "title": "서로 맞물려야 하는 일정은?",
+    "options": [
+      {
+        "id": "ilgwan-home",
+        "label": "집 계약과 입주",
+        "image": "/choices/home.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "ilgwan-move",
+        "label": "퇴사와 새 출근",
+        "image": "/choices/move.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "ilgwan-job",
+        "label": "일 마감과 입금",
+        "image": "/choices/job.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  },
+  "nopa": {
+    "title": "손바닥에서 직접 찾아볼 선은?",
+    "options": [
+      {
+        "id": "nopa-heart",
+        "label": "감정선 · 손가락 아래 가로선",
+        "image": "/choices/palm-lines.png",
+        "panel": 0,
+        "observation": "새끼손가락 쪽에서 손가락 밑으로 가로지르는 선이에요. 관계에서 마음을 표현하는 방식과 연결해 이야기해요."
+      },
+      {
+        "id": "nopa-head",
+        "label": "두뇌선 · 손바닥 가운데 비스듬한 선",
+        "image": "/choices/palm-lines.png",
+        "panel": 1,
+        "observation": "엄지와 검지 사이 근처에서 손바닥 가운데로 뻗는 선이에요. 선택 앞에서 생각을 정리하는 방식을 함께 봐요."
+      },
+      {
+        "id": "nopa-life",
+        "label": "생명선 · 엄지 밑을 감싸는 선",
+        "image": "/choices/palm-lines.png",
+        "panel": 2,
+        "observation": "엄지 밑의 도톰한 부분을 둘러 손목 쪽으로 내려오는 선이에요. 일과 휴식의 리듬을 돌아보는 소재예요."
+      }
+    ]
+  },
+  "dongja": {
+    "title": "오늘 가장 작게 시험해 볼 행동은?",
+    "options": [
+      {
+        "id": "dongja-talk",
+        "label": "한 사람에게 물어보기",
+        "image": "/choices/talk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "dongja-walk",
+        "label": "직접 찾아가 보기",
+        "image": "/choices/walk.webp",
+        "panel": -1,
+        "observation": ""
+      },
+      {
+        "id": "dongja-start",
+        "label": "십 분만 해 보기",
+        "image": "/choices/start.webp",
+        "panel": -1,
+        "observation": ""
+      }
+    ]
+  }
+}

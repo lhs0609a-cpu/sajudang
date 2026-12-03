@@ -1,0 +1,7 @@
+{
+  "status": "not_completed",
+  "reason": "Next development servers on 3047 and 3048 did not complete initial page compilation; stopped only audit-owned processes.",
+  "application_browser_pass": false,
+  "report_html_browser_pass": true,
+  "production_touched": false
+}

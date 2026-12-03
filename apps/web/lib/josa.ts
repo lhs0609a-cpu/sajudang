@@ -44,4 +44,4 @@ export const eulreul = (w: string) => josa(w, "을", "를");
 export const gwawa = (w: string) => josa(w, "과", "와");
 export const euro = (w: string) => josa(w, "으로", "로");
 /** 서술격 — 「…이오 / …요」 */
-export const io = (w: string) => josa(w, "이오", "요");
+export const io = (w: string) => josa(w, "이에요", "요");

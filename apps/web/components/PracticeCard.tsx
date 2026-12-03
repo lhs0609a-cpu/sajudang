@@ -9,6 +9,7 @@ import { ReadingSpeaker } from './ReadingVoice';
 import CharacterSpeech from './CharacterSpeech';
 
 export interface Practice {
+  suggestion_available?: boolean;
   id: string; version: number; source_kind: string; source: string;
   title: string; scene: string; action: string;
   steps?: string[];
@@ -18,16 +19,18 @@ export interface Practice {
 }
 
 export default function PracticeCard({ practice, lensId }: { practice: Practice; lensId?: string }) {
+  const answered = practice.source_kind === 'selected_answers';
   const [status, setStatus] = useState("");
   const [saved, setSaved] = useState(false);
-  return <CharacterSpeech lensId={lensId}><section className="conversion-card" aria-label="해석을 현실에 적용하는 오늘 행동">
+  if(practice.suggestion_available===false)return null;
+  return <CharacterSpeech lensId={lensId}><details className="conversion-card reading-suggestion"><summary>방법도 궁금하다면 펼쳐 보기 · 선택</summary><section aria-label="원할 때 참고할 방법">
     <ArtImage art="action" className="practice-art" />
-    <ReadingSpeaker lensId={lensId} label="오늘은 이렇게 해보시오" soft />
-    <p className="conversion-kicker">4단계 · 내 상황에서 해볼 일</p>
-    <h2>{practice.specialist_axis ? '그래서 지금 무엇을 해볼까' : practice.title}</h2>
+    <ReadingSpeaker lensId={lensId} label="풀이를 읽은 뒤 참고할 방법" soft />
+    <p className="conversion-kicker">읽기만 하고 마쳐도 괜찮아요</p>
+    <h2>원할 때 참고할 방법</h2>
     {practice.case_summary && <p className="practice-case"><span>당신이 고른 실제 상황</span><strong>{practice.case_summary}</strong></p>}
     {practice.specialist_verdict ? <div className="practice-verdict">
-      <span>{practice.specialist_name ?? '이 상담자'}이 그대의 답에서 읽은 내용</span>
+      <span>{answered ? '직접 고른 상황에서 확인할 것' : '실제 상황과 비교할 질문'}</span>
       <p>{practice.specialist_verdict}</p>
     </div> : <p>{practice.scene}</p>}
     {/* ★ 시키는 일은 **하나**입니다 (2026-09-25).
@@ -45,22 +48,16 @@ export default function PracticeCard({ practice, lensId }: { practice: Practice;
      *   「QUEST 01」도 걷었습니다 — 영어 속말이고, 하오체 판정 바로 위에서
      *   말투가 튑니다. */}
     <div className="practice-mission">
-      <span>오늘 할 하나</span>
+      <span>상황에 맞을 때만 참고하세요</span>
       <h3>{practice.specialist_action ?? practice.action}</h3>
-      <p>{practice.specialist_action ? '답한 상황에 맞춰 고른 한 가지요. 쉬거나 멈추는 선택도 충분하오.' : '오늘 가능한 가장 작은 크기로 해보시오.'}</p>
+      <p>{practice.specialist_action ? "지금 상황과 맞을 때만 해보세요. 쉬거나 미루어도 괜찮아요." : "내 상황과 맞고, 지금 할 수 있을 때만 해보세요."}</p>
     </div>
     {practice.specialist_review && <div className="practice-decision"><h3>이 행동 뒤에 확인할 것</h3><p>{practice.specialist_review}</p></div>}
-    {!practice.specialist_action && practice.steps?.length ? <div className="practice-how">
-      <h3>그 하나를 이렇게 하시오</h3>
-      <ol className="practice-steps">{practice.steps.map((step, i) =>
-        <li key={i}><p>{step}</p></li>
-      )}</ol>
-    </div> : null}
-    {!practice.specialist_action && practice.decision && <div className="practice-decision"><h3>상황이 다르면 여기서 갈립니다</h3><p>{practice.decision}</p></div>}
+    {!practice.specialist_action && practice.review && <div className="practice-decision"><h3>이미 해봤거나 상황이 다르다면</h3><p>{practice.review}</p></div>}
     {!practice.specialist_action && (practice.focus || practice.mbti || practice.example || practice.trap || practice.review) && <details className="practice-deeper">
-      <summary>내 상황에 맞춘 실행 보정까지 보기</summary>
+      <summary>방법과 예시 더 보기</summary>
       <div className="practice-workbook">
-        {([['focus','먼저 살필 지점'],['mbti','내 MBTI에 맞춘 실행법'],['example','실제로 적는 예시'],['trap','여기까지 애쓰지는 마시오'],['review','오늘 행동이 끝났다는 기준']] as const).map(([key,title])=>practice[key]
+        {([['focus','먼저 살필 지점'],['mbti','내 MBTI에 맞춘 실행법'],['example','실제로 적는 예시'],['trap',"여기까지 애쓰지는 마세요"],['review','오늘 행동이 끝났다는 기준']] as const).map(([key,title])=>practice[key]
           ? <div key={key}><h3>{title}</h3><p>{practice[key]}</p></div> : null)}
       </div>
     </details>}
@@ -72,11 +69,11 @@ export default function PracticeCard({ practice, lensId }: { practice: Practice;
           ? [practice.specialist_axis, practice.case_summary, practice.specialist_verdict, practice.specialist_action, practice.specialist_review, practice.specialist_close, practice.source]
           : [practice.title, practice.action, ...(practice.steps ?? []).map((step, i) => `${i + 1}. ${step}`), practice.decision, practice.focus, practice.mbti, practice.example, practice.trap, practice.review, practice.source];
         await navigator.clipboard.writeText(lines.filter(Boolean).join('\n\n'));
-        setSaved(true); setStatus("행동 문장을 복사했소. 원하는 메모에 붙여넣어 보시오.");
+        setSaved(true); setStatus("행동 문장을 복사했어요. 원하는 메모에 붙여넣어 보세요.");
         track("practice_saved", "d0");
-      } catch { setStatus("자동으로 복사하지 못했소. 위 문장을 길게 눌러 복사해 주시오."); }
+      } catch { setStatus("자동으로 복사하지 못했어요. 위 문장을 길게 눌러 복사해 주세요."); }
     }}>행동 문장 복사하기</button>
     <CompanionCat state={saved ? "saved" : "rest"} message={saved ? "발도장 꾹! 작은 행동 하나면 충분하다냥." : "지금 필요한 행동부터 골라보자냥."} />
     <p className="conversion-note" role="status">{status}</p>
-  </section></CharacterSpeech>;
+  </section></details></CharacterSpeech>;
 }

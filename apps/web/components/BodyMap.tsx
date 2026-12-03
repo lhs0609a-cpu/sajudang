@@ -26,7 +26,7 @@ export default function BodyMap({ regions, selected, onPick, disabled }: {
       <button type="button" aria-pressed={view === "back"} onClick={() => setView("back")}>뒷모습</button>
     </div>
     <div className="body-map-panel">
-      <svg viewBox="0 0 240 460" className="body-map" role="group" aria-label={`${view === "front" ? "앞" : "뒤"}에서 본 몸. 불편한 부위를 고르시오.`}>
+      <svg viewBox="0 0 240 460" className="body-map" role="group" aria-label={`${view === "front" ? "앞" : "뒤"}에서 본 몸. 불편한 부위를 골라 주세요.`}>
         <title>불편한 부위 선택</title>
         {Object.entries(paths).map(([id, d]) => {
           const picked = selected.includes(id);
@@ -44,13 +44,13 @@ export default function BodyMap({ regions, selected, onPick, disabled }: {
           <path d="M104 49h6m20 0h6m-16 4v10m-7 10q7 4 14 0" />
         </g>}
       </svg>
-      <p>그림이나 아래 이름을 눌러<br />세 곳까지 고를 수 있소.</p>
+      <p>그림이나 아래 이름을 눌러<br />세 곳까지 고를 수 있어요.</p>
     </div>
     <div className="body-region-list" role="group" aria-label="신체 부위 목록">
       {regions.map(r => <button type="button" key={r.id} aria-pressed={selected.includes(r.id)}
         disabled={disabled || (!selected.includes(r.id) && r.id !== "whole" && selected.length >= 3)}
         onClick={() => onPick(r.id)}>{r.label}</button>)}
     </div>
-    <p className="sm" aria-live="polite">{selected.length ? `고른 곳: ${regions.filter(r => selected.includes(r.id)).map(r => r.label).join(" · ")}` : "아직 고른 부위가 없소."}</p>
+    <p className="sm" aria-live="polite">{selected.length ? `고른 곳: ${regions.filter(r => selected.includes(r.id)).map(r => r.label).join(" · ")}` : "아직 고른 부위가 없어요."}</p>
   </div>;
 }

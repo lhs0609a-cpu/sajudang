@@ -98,11 +98,11 @@ def _head(text: str) -> tuple[str, int]:
     return head, max(1, len(text) - len(head))
 
 
-def _reading_sample(body, concern, sex, total_chars=None):
+def _reading_sample(body, concern, sex, total_chars=None, preserve_speech=False):
     """A useful sentence within a strict partial-preview budget, not a full cut."""
     from .plain_reading import text
-    readable = text(body, concern, sex)
-    budget = min(100, (total_chars if total_chars is not None else len(readable))//3)
+    readable = body if preserve_speech else text(body, concern, sex)
+    budget = min(80, (total_chars if total_chars is not None else len(readable))//4)
     first = re.split(r'(?<=[.!?])\s+', readable, maxsplit=1)[0]
     if first and len(first) <= budget:
         return first, True
@@ -124,7 +124,7 @@ ASK = {
     "why": "왜 하필 지금 그대인가 하면",
     "rarity": "그대 사주와 같은 계산 특징은 비교 표본에서 얼마나 나왔을까?",
     "place": "그대의 돈과 사람이 오가는 곳은",
-    "axis": "그대가 적은 성향 네 글자와 사주가 어긋나는 점은",
+    "axis": "그대의 평소 성향과 지금의 조건을 어떻게 나눠 볼까요?",
     "sinsal": "그대 사주에 옛사람이 붙여 둔 이름들은",
     "helper": "그대를 돕는 사람이 나타나는 곳은",
     "ancestor": "그대가 집안에서 물려받은 것은",
@@ -145,13 +145,13 @@ ASK = {
     #   무료 구성을 바꾸면 이 표도 같이 봐야 하오.
     "concern": "그대가 물은 자리와 사주가 센 자리는",
     "concern_scale": "그대가 물은 자리를 저울에 올리면",
-    "concern_pattern": "그대가 물은 자리에 걸린 짜임은",
+    "concern_pattern": "그대가 고른 고민에서 먼저 확인할 조건은 무엇일까요?",
     "concern_turn": "그대가 물은 자리에서 판이 바뀌는 때는",
     "concern_face": "그대가 물은 자리에서 드러나는 얼굴은",
     "solace": "그대 탓이 아닌 자리는",
     "hope": "그대가 이미 쥐고 있는 것은",
-    "hindsight": "그대가 이미 지나온 자리는",
-    "counter": "이 말이 틀렸다면 어디서 틀렸겠소",
+    "hindsight": "그대의 과거 경험과 지금을 어떻게 비교할까요?",
+    "counter": "이 설명이 그대와 맞지 않으면 무엇을 다시 확인할까요?",
     "lens_bridge": "이 사람이 그대에게서 먼저 보는 것은",
     "spine_scene": "그대가 그 자리에 서면 벌어지는 일은",
 }
@@ -244,7 +244,7 @@ def _about_you(cut_id: str, body: str, you: str) -> str:
 
 
 def build_peek(f, chart_id: str, lens_ids: list, concern: str,
-               axis4: Optional[str] = None, limit: int = 6) -> list:
+               axis4: Optional[str] = None, limit: int = 6, extras: Optional[dict] = None) -> list:
     """
     이 목패가 여는 자리들 — 물음과 **가려진 답**.
 
@@ -262,7 +262,7 @@ def build_peek(f, chart_id: str, lens_ids: list, concern: str,
     """
     rows: list = []
     for lid in lens_ids:
-        rep = build_report(f, chart_id, lid, "free", concern, axis4)
+        rep = build_report(f, chart_id, lid, "free", concern, axis4, extras=extras)
         name = (rep.get("lens") or {}).get("name") or lid
         # ★ 앞머리는 **본문**에서 뽑습니다 (2026-09-04).
         #
@@ -273,7 +273,7 @@ def build_peek(f, chart_id: str, lens_ids: list, concern: str,
         #   본문은 **서버에서만** 봅니다. 나가는 것은 열여덟 자 앞머리와
         #   가린 글자 **수**뿐이라 잠금은 그대로입니다 — 이 집의 규칙은
         #   「본문을 안 내려보낸다」이지 「본문을 안 읽는다」가 아닙니다.
-        full = build_report(f, chart_id, lid, "all", concern, axis4)
+        full = build_report(f, chart_id, lid, "all", concern, axis4, extras=extras)
         body_of = {c.get("id"): c.get("html") for c in (full.get("cuts") or [])}
         reader_of = {c.get('id'): c.get('reader_html') for c in full.get('cuts', [])}
         you = lens_mod.you_of(lid, "", getattr(f, "sex", None))
@@ -313,7 +313,7 @@ def build_peek(f, chart_id: str, lens_ids: list, concern: str,
                 sample_body = _plain(paragraphs[0]) if paragraphs else body
             else:
                 sample_body = _about_you(cid, _plain(reading), you) or body
-            sample, complete = _reading_sample(sample_body, rep['concern'], f.sex, int(c.get('chars') or len(body)))
+            sample, complete = _reading_sample(sample_body, rep['concern'], f.sex, int(c.get('chars') or len(body)), preserve_speech=True)
             rows.append({
                 "lens_id": lid,
                 "cut_id": cid,
@@ -322,7 +322,7 @@ def build_peek(f, chart_id: str, lens_ids: list, concern: str,
                 #   「그대」 한 벌로 적어 두고 여기서 갈아 끼웁니다 —
                 #   물음은 「그대」인데 답은 「자네」면 한 상자 안에서
                 #   부르는 사람이 둘이 됩니다.
-                "ask": voice_mod.speak(voice_mod.address(ask_of(cid, c.get("title") or ""), you), lens_mod.view(lid).get('voice')),
+                "ask": (c.get('reader_question') if str(c.get('reader_question') or '').endswith('?') else None) or voice_mod.speak(voice_mod.address(ask_of(cid, c.get("title") or ""), you), lens_mod.view(lid).get('voice')),
                 "head": head,
                 "reader_head": sample,
                 "reader_complete": complete,
@@ -340,22 +340,29 @@ def build_peek(f, chart_id: str, lens_ids: list, concern: str,
     out: list = []
     seen: dict = {}
     asked: set = set()
+    heads: set = set()
     while rows and len(out) < limit:
         moved = False
         for lid in lens_ids:
             pool = [r for r in rows if r["lens_id"] == lid]
             i = seen.get(lid, 0)
-            while i < len(pool) and pool[i]["ask"] in asked:
+            while i < len(pool) and (pool[i]["ask"] in asked or pool[i]["head"] in heads):
                 i += 1
             if i < len(pool) and len(out) < limit:
                 out.append(pool[i])
                 asked.add(pool[i]["ask"])
+                heads.add(pool[i]["head"])
                 seen[lid] = i + 1
                 moved = True
             else:
                 seen[lid] = i
         if not moved:
             break
+    from .character_speech import render, VERSION
+    for row in out:
+        for key in ("ask", "source"):
+            if row.get(key): row[key] = render(row[key],row["lens_id"],concern,f.sex)
+        row["speech_version"] = VERSION
     return out
 
 
@@ -531,7 +538,7 @@ def build_wants(f, locked: list, limit: int = 4,
             "primary": want == want_now,
             "fact": voice_mod.speak(voice_mod.address(fact, you), voice),
             "reader_fact": reader_fact,
-            "ask": voice_mod.address(ask_of(cid, c.get("title") or ""), you),
+            "ask": c.get('reader_question') or c.get('reader_title') or c.get('title'),
             "head": head,
             "reader_head": readable_text(_head(_plain(c.get('reader_teaser') or c.get('teaser') or ''))[0], concern, f.sex),
             "mask": max(1, int(c.get("chars") or 0) - len(head)),

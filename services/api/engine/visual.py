@@ -186,8 +186,15 @@ def _public(o):
     return {k: v for k, v in o.items() if k != "reading"}
 
 
+CURRENT_SCENE = ("이번 고민에서 지금 어려운 점은 무엇인가요?", [
+    _scene("v2_unclear", "아직 모르는 조건이 있어요", "analyze", "확인하지 못한 조건과 알아볼 방법을 하나씩 적어 보세요."),
+    _scene("v2_shared", "함께 정할 사람과 생각이 달라요", "meet", "서로 중요하게 생각하는 조건을 먼저 확인해 보세요."),
+    _scene("v2_compare", "알아본 선택들을 비교하고 있어요", "road", "비교 중인 선택마다 확인한 조건과 아직 모르는 조건을 나누어 보세요."),
+])
+
+
 def choices(lens_id=None):
-    scene = SCENES.get(lens_id)
+    scene = CURRENT_SCENE if lens_id in SCENES else None
     return {
         "face": [_public(x) for x in FACE],
         "face_features": [dict(id=k, label=label, options=[
@@ -286,7 +293,7 @@ def scene_cut(lens_id, payload):
     scene = SCENES.get(lens_id)
     if not scene or p.get("lens_id") != lens_id:
         raise VisualInputError("이 캐릭터의 장면으로 다시 골라 주시오.")
-    picked = _one(scene[1], p.get("pick"))
+    picked = _one(scene[1]+CURRENT_SCENE[1], p.get("pick"))
     return _cut("scene", "고른 장면에서 이어지는 말", "직접 고른 상황 · " + picked["label"],
                 f'<p><b>{escape(picked["label"])}</b>라는 장면을 고르셨소.</p>'
                 f'<p>{picked["reading"]}</p><p class="sm">알려주신 상황에 관한 질문이오. 그림으로 속마음을 알아낸 것은 아니오.</p>',

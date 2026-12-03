@@ -25,7 +25,12 @@ def test_report_and_hook_use_known_pillars_and_actual_category_counts():
     assert all('여덟 자' not in (row.get('source') or '') for row in rows)
     place = next(c for c in report['cuts'] if c['id']=='place')
     assert f.sik == 3
-    assert '식상이 3개라' in re.sub(r'<[^>]+>', '', place['html'])
+    from engine.reading_context import ReadingContext
+    from engine.character_speech import render
+    ctx=ReadingContext(f,'dongja','money')
+    assert ctx.roles['식상'].counted==3
+    assert '말하거나 직접 만드는 일에 해당하는 글자 3개' in re.sub(r'<[^>]+>', '', place['html'])
     rarity = next(c for c in report['cuts'] if c['id']=='rarity')
-    assert '겉글자' in rarity['html'] and '숨은 기운' in rarity['html']
+    assert '비교 표본 40,000건' in rarity['html']
+    assert '성격이나 살아온 일이 같은 사람을 센 것은 아니' in rarity['html']
     assert all('여덟 글자' not in s['html'] for s in build_hook(f,'money'))

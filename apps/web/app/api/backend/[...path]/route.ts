@@ -7,7 +7,10 @@ const COOKIE=process.env.NODE_ENV==='production'?'__Host-sajudang-member':'sajud
 async function proxy(request:NextRequest,{params}:{params:{path:string[]}}){
   const pieces=params.path;
   if(pieces[0]!=='v1'||pieces.some(p=>p==='.'||p==='..'||! /^[a-zA-Z0-9_.-]+$/.test(p)))return NextResponse.json({detail:'잘못된 요청입니다.'},{status:400});
-  if(!['GET','HEAD'].includes(request.method) && request.headers.get('origin')!==new URL(request.url).origin)
+  // Next may normalize request.url to localhost in development. The browser
+  // sends the public Host; compare the Origin against that exact host instead.
+  const publicOrigin = `${new URL(request.url).protocol}//${request.headers.get('host')}`;
+  if(!['GET','HEAD'].includes(request.method) && request.headers.get('origin')!==publicOrigin)
     return NextResponse.json({detail:'같은 사이트에서 다시 시도해 주세요.'},{status:403});
   const base=process.env.API_BASE||process.env.NEXT_PUBLIC_API_BASE;
   if(!base)return NextResponse.json({detail:'서버 연결을 확인하고 있습니다.'},{status:503});

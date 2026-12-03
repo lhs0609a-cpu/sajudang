@@ -6,11 +6,10 @@ Original, calculated evidence is retained beside the reading edition.
 from html import escape
 from .pungun_timing import EASY
 from .constants import TEN_GOD_GROUP
-from .easy_specialists import INTRO
 from .character_consultation import INTERVIEWS
 from .consultation_decisions import decide
 
-VERSION = 'personal-reading-v3'
+VERSION = 'personal-reading-v8-answer-continuity'
 TITLES = {
  'chart':'입력한 생년월일로 계산한 사주', 'portrait':'사주에서 읽은 나의 특징',
  'spine':'이 풀이의 핵심', 'concern':'물어본 고민에서 먼저 볼 것',
@@ -36,7 +35,7 @@ TRAITS = {
  '편관': ('어려운 요구 앞에서 우선순위를 세우고 대응할 때', '급하다는 이유만으로 내 몫이 아닌 일까지 받아들일 때', '마감과 맡을 범위를 함께 정했는지, 급하다는 말만 들었는지 보시오.'),
  '정관': ('서로 지킬 기준과 맡을 역할이 분명할 때', '기준을 지키려다 내 사정이나 필요한 도움을 말하지 못할 때', '문제가 생겼을 때 약속을 다시 조정할 수 있는지 보시오.'),
  '편인': ('혼자 깊이 살피며 익숙한 설명을 다시 검토할 때', '생각과 자료가 늘어나는데 실제로 해본 일은 없을 때', '새로 알아본 정보가 다음 행동을 바꾸었는지 보시오.'),
- '정인': ('배우고 도움받으며 기초를 충분히 다질 때', '준비가 끝났다는 허락을 기다리느라 시작이 늦어질 때', '지금 아는 것만으로 안전하게 해볼 작은 일이 있는지 보시오.'),
+ '정인': ('배우고 도움받으며 기초를 충분히 다질 때', '준비가 충분하다는 허락을 기다리느라 시작이 늦어질 때', '지금 아는 것만으로 안전하게 해볼 작은 일이 있는지 보시오.'),
 }
 
 # The same calculated group has different practical meanings by concern.
@@ -95,9 +94,11 @@ def leaders(f):
     return [key for key,value in f.ten_gods.items() if value==highest]
 
 
-def build_depth(f, lens_id, concern):
-    from .chart_synthesis import core
-    return core(f,lens_id,concern)
+def build_depth(f, lens_id, concern, context=None):
+    from .reading_context import ReadingContext
+    from .free_narrative import build as opening
+    context=context or ReadingContext(f,lens_id,concern)
+    return '<div class="personal-reading chart-synthesis reading-insight">'+opening(context)+'</div>'
 
 
 def selected(lens_id, topic):
@@ -110,44 +111,99 @@ def selected(lens_id, topic):
     return choices,decide(lens_id,topic['choice4'],topic['choice5'])
 
 
-def build_scene(f, lens_id, concern, topic=None):
-    from .chart_synthesis import analyze, timing_text, contact_text, section, PRIORITY, year_fit
-    synthesis=analyze(f)
-    answer=selected(lens_id,topic)
-    parts=[_section('지금 함께 볼 이야기',INTRO[lens_id])]
-    if answer:
-        labels,decision=answer
-        parts.extend([_section('직접 고른 상황',f'“{labels[0]}”, “{labels[1]}”이라고 답했소. 이 부분은 생년월일로 짐작한 것이 아니라 직접 고른 답이오.'),
-                      _section('그 답에서 먼저 살필 점',decision['reading'])])
-    else:
-        parts.append(_section('실제 상황과 맞춰볼 곳',EXAMPLES.get(concern,EXAMPLES['dir'])[TEN_GOD_GROUP[f.top_ten_god]]+
-                              ' 아직 세부 상황을 듣지 못했으므로 실제로 겪었다고 단정하지 않겠소.'))
-    parts.append(section('왜 하필 지금 이 이야기를 하는가',*timing_text(f,synthesis)))
-    parts.append(year_fit(f,synthesis))
-    parts.append(section('올해 글자가 닿는 생활 자리',*contact_text(synthesis['year_contacts'],'올해')))
-    parts.append(_section('태어난 사주와 함께 정한 순서',PRIORITY[synthesis['priority']][1]))
-    if answer:
-        parts.extend([_section('지금 할 한 가지',answer[1]['action']),_section('그다음 확인할 것',answer[1]['review'])])
-    else:
-        parts.append(_section('생활에서 확인해 보려면',TRAITS[f.year_ten_god][2]))
-    parts.append(_section('해석과 실제 경험을 구분하시오','글자의 관계를 전통적인 뜻으로 읽은 것이며 실제 사건을 확인한 것은 아니오.'+
-                         (' 태어난 시간을 몰라 그 부분은 제외했소.' if not f.hour_known else '')))
-    return '<div class="personal-reading">'+''.join(parts)+'</div>'
-
+def build_scene(f, lens_id, concern, topic=None, context=None):
+    from .reading_context import ReadingContext
+    context=context or ReadingContext(f,lens_id,concern,topic)
+    if concern:
+        from .free_narrative import period
+        return '<div class="personal-reading">'+period(context)+'</div>'
 
 def evidence(original):
+    from .terms import gloss, glossed_in
+    # Each expandable calculation must be understandable on its own. The
+    # simplified main text no longer necessarily introduces these old names.
+    original = gloss(original, set(glossed_in(original)))
     return '<details class="reading-calculation"><summary>계산과 자세한 풀이 보기</summary>'+original+'</details>'
 
 
-def build_paid(cut_id, f, concern):
+def grounded_evidence(context):
+    """Evidence is calculated data, not a second set of unconfirmed biographies.
+
+    The source edition is retained as cut.html for compatibility. The current
+    reading edition must not reintroduce withdrawn claims inside its accordion.
+    """
+    from .interpretation_plan import build as interpretation
+    plan=interpretation(context)
+    body=_section('이번 설명에 실제로 사용한 해석',plan['primary']['title']+' · '+plan['secondary']['title'])
+    for group in (context.primary,context.secondary):
+        body+=_section('글자의 개수와 위치',context.roles[group].proof())
+    body+=_section('계절과 전체 구성을 함께 보면',' '.join(plan['support'][k] for k in ('evidence','meaning','counter')))
+    body+=_section('계산으로 확인하지 못하는 것','이 숫자는 실제 성격이나 경험을 측정한 값이 아니오. 실제로 고른 답과 계산에서 읽은 경향이 다르면 답을 우선하오.')
+    return evidence(body)
+
+
+def build_paid(cut_id, f, concern, lens_id=None, context=None):
     """Paid common chapters answer distinct questions, without invented events."""
     from . import chart_synthesis
+    from .reading_context import ReadingContext
+    from .easy_chapters import build as easy_chapter
+    context=context or ReadingContext(f,lens_id or 'pungun',concern)
+    easy=easy_chapter(cut_id,context)
+    if easy:
+        return '<div class="personal-reading">'+easy+'</div>'
+    if context and cut_id in ('why','daeun_now','yongsin'):
+        from .chart_synthesis import section
+        from .concern_reading import timing,question,action
+        if cut_id=='why':
+            return '<div class="personal-reading">'+section('이 질문을 고른 이유',context.roles[context.primary].proof(),*context.role_interpretation(context.primary))+'</div>'
+        if cut_id=='daeun_now':
+            return '<div class="personal-reading">'+timing(context)+'</div>'
+        from .topic import el_of_group
+        group=next(g for g in context.roles if el_of_group(f.day_gan,g)==f.yongsin)
+        return ('<div class="personal-reading">'+section('계산에서 고른 균형의 기준',
+                f'사주 글자 사이의 관계를 비교해 {f.yongsin} 글자를 균형의 기준으로 골랐어요. 실제로 부족한 능력이나 건강 상태를 측정한 결과는 아니에요.')
+                +section('이번 고민에서 확인할 질문',question(context,group))
+                +section('실제로 해볼 수 있는 일',action(context,group)[0])+'</div>')
+    if cut_id in ('portrait','spine'):
+        from .reading_context import ReadingContext
+        from .concern_reading import introduction,question,NAMES
+        if cut_id=='spine':
+            from .chart_synthesis import section
+            ctx=context or ReadingContext(f,lens_id or 'pungun',concern)
+            from .concrete_reading import SCENES as CONCRETE_SCENES
+            return ('<div class="personal-reading">'
+                    +section(NAMES[concern]+'에서 이런 경우라면',CONCRETE_SCENES[concern][ctx.secondary],question(ctx,ctx.secondary))
+                    +'<details class="reading-calculation"><summary>이 설명에 참고한 사주 글자</summary>'
+                    +section('계산에서 확인한 내용',ctx.roles[ctx.secondary].proof())+'</details></div>')
+        return '<div class="personal-reading">'+introduction(context or ReadingContext(f,lens_id or 'pungun',concern))+'</div>'
+    from .reading_chapters import build as chapter, TITLES as CHAPTER_TITLES
+    if lens_id and cut_id in CHAPTER_TITLES:
+        from .reading_context import ReadingContext
+        return chapter(cut_id,context or ReadingContext(f,lens_id,concern))
+    from .specialist_reading import decide as chart_decision
+    specialist=chart_decision(f,lens_id) if lens_id and cut_id in ('why','daeun_now','yongsin') else None
+    if specialist and context:
+        specialist={**specialist,'action':context.action,'counter':context.review}
     if cut_id=='why':
-        return chart_synthesis.why(f,concern)
+        value=chart_synthesis.why(f,concern,specialist)
+        if context:
+            from .reading_chapters import role_section
+            value=value.removesuffix('</div>')+role_section(context,context.primary,'같은 반응도 근거가 달라지는 부분')+'</div>'
+        return value
     if cut_id=='daeun_now':
-        return chart_synthesis.period(f,concern)
+        value=chart_synthesis.period(f,concern,specialist)
+        if context and f.daeun_started:
+            from .reading_chapters import role_section
+            value=value.removesuffix('</div>')+role_section(context,TEN_GOD_GROUP[f.daeun_ten_god],'현재 역할이 태어난 사주에 있던 방식')+'</div>'
+        return value
     if cut_id=='yongsin':
-        return chart_synthesis.balance(f,concern)
+        value=chart_synthesis.balance(f,concern,specialist)
+        if context:
+            from .reading_chapters import role_section
+            from .topic import el_of_group
+            candidate=next(g for g in context.roles if el_of_group(f.day_gan,g)==f.yongsin)
+            value=value.removesuffix('</div>')+role_section(context,candidate,'계산에서 고른 보완 역할의 현재 위치')+'</div>'
+        return value
     group=TEN_GOD_GROUP[f.top_ten_god]
     example=EXAMPLES.get(concern,EXAMPLES['dir'])[group]
     if cut_id=='lack':
@@ -169,7 +225,7 @@ def build_paid(cut_id, f, concern):
              '겉의 글자 수와 아래 글자 속 성분의 비중은 서로 다른 계산이오. 적은 글자만 채우면 된다는 결론으로 넘어가지 않소.')))
         synthesis=chart_synthesis.analyze(f)
         parts.insert(3,chart_synthesis.section('전체 균형에서는 이렇게 읽소',*chart_synthesis.support_text(f,synthesis)))
-        parts.append(_section('이번에 먼저 조정할 것',chart_synthesis.PRIORITY[synthesis['priority']][1]))
+        parts.append(_section('이번 고민에서 확인할 것',context.action if context else example))
     elif cut_id=='rarity':
         from .rarity import look
         row=look(f)
@@ -196,15 +252,26 @@ def paid_evidence(cut_id, f):
         detail=(f'현재 대운 {current["gz"]} · 시작 연 나이 {current["start_age"]} · {f.daeun_ten_god}. ' if current else '첫 대운 진입 전. ')
         detail+=f'세운 {f.year_num}년 {f.year_gz} · {f.year_ten_god}.'
     else:
-        detail='십신 글자 수: '+' · '.join(f'{k} {v}' for k,v in f.ten_gods.items())
-        detail+=f'. 강약 계산 {f.strength}. 행동이나 체력을 측정한 값은 아닙니다.'
+        rows = ''.join('<li>'+escape(f'{k}: {v}개')+'</li>' for k,v in f.ten_gods.items())
+        return evidence('<p>십신 글자 수</p><ul>'+rows+'</ul><p>'+
+                        escape(f'강약 계산 {f.strength}. 행동이나 체력을 측정한 값은 아닙니다.')+'</p>')
     return evidence('<p>'+escape(detail)+'</p>')
 
 
-def basis(f,lens_id,concern,topic):
+def basis(f,lens_id,concern,topic,context=None):
+    from .specialist_reading import decide as chart_decision, evidence
     answer=selected(lens_id,topic)
+    specialist=chart_decision(f,lens_id)
+    from .reading_context import ReadingContext
+    context=context or ReadingContext(f,lens_id,concern,topic)
+    from .interpretation_plan import build as interpretation
     return {'version':VERSION,'title':'이번 풀이에 반영한 정보',
+            'interpretation':{k:v for k,v in interpretation(context).items() if k in ('version','unit_ids','state','unknown_hour')},
             'birth':'태어난 연·월·일·시간' if f.hour_known else '태어난 연·월·일 · 시간은 제외',
             'timing':f'{f.year_num}년과 현재 10년 운' if f.daeun_started else f'{f.year_num}년 · 첫 10년 운 이전',
-            'answers':answer[0] if answer else [],
+            'answers':[a['label'] for a in context.answers],
+            'perspective':context.specialist['focus'], 'evidence':context.roles[context.primary].proof(),
+            'input_answers':context.answers, 'limitations':context.scope(),
+            'role_evidence':[context.roles[k].proof() for k in (context.primary,context.secondary)],
+            'action_source':{'answers':'직접 고른 상황','feedback':'앞선 해석과 다르다는 응답','chart':'사주에서 읽은 조건'}[context.action_source],
             'scope':'사주에서 읽은 특징과 직접 고른 답을 구분해 설명합니다. 실제 경험과 다르면 경험을 먼저 봅니다.'}

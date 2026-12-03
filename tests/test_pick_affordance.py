@@ -75,8 +75,8 @@ def test_every_choice_says_press_me():
     #   것」 이라고 말해 주었는데, 본길에 서면 그 단추가 없습니다.
     #   그러면 열여섯 칸이 읽는 것처럼 보이오 — 화면이 직접 말해야
     #   합니다. 검사는 **이름이 아니라 그 일**을 셉니다.
-    for prompt in ("하나를 골라주시오", "하나를 선택해 주시오",
-                   "열여섯 칸"):
+    for prompt in ("골라 주세요", "선택해 주세요",
+                   "16개 유형"):
         assert prompt in entry
     assert "aria-pressed" in entry
     assert "aria-pressed" in _src("app/pay/page.tsx")
@@ -88,7 +88,7 @@ def test_the_gate_says_what_is_missing():
     날짜만 들여다본다. 무엇이 비었는지 말해야 한다.
     """
     src = _src("app/page.tsx")
-    assert "여성·남성 중 하나를 선택해 주시오" in src, \
+    assert "여성·남성 중 하나를 선택해 주세요" in src, \
         "성별이 비었을 때 그 말을 안 하오"
 
 

@@ -33,15 +33,15 @@ import { track } from '@/lib/track';
  *   수를 대야 손님이 무엇이 걸렸는지 그 자리에서 잽니다.
  */
 const QUESTIONS: Record<string, string> = {
-  axis: '내가 아는 나와 사주가 읽는 나, 어디서 달라지오?',
-  hindsight: '여태 지나온 자리는 어떻게 읽는 자리였소?',
-  counter: '이 해석이 틀렸다면 어디서 틀렸겠소?',
-  daeun_map: '지금의 흐름은 몇 살을 지나며 달라지오?',
-  concern_pattern: '유독 이 고민이 반복되는 이유는 무엇이오?',
-  concern_turn: '지금의 고민은 다음 흐름에서 어떻게 달라져 보일까?',
-  spine_depth: '남들은 장점이라는데, 나는 왜 그 일로 지치는 것이오?',
-  ancestor: '이 성질은 어느 자리에서 왔소?',
-  spine_scene: '그 되풀이는 어떤 장면으로 나타나오?',
+  axis: "내가 아는 나와 사주가 읽는 나, 어디서 달라져요?",
+  hindsight: "지나온 시기의 해석을 내 경험과 비교하면 어떤가요?",
+  counter: "이 해석이 틀렸다면 어디서 틀렸네요?",
+  daeun_map: "나이에 따라 사주에서 살피는 주제가 어떻게 달라져요?",
+  concern_pattern: "유독 이 고민이 반복되는 이유는 무엇이에요?",
+  concern_turn: "다음 시기에는 이 고민의 어떤 점을 살펴보면 좋아요?",
+  spine_depth: "남들은 장점이라는데, 나는 왜 그 일로 지치는 거예요?",
+  ancestor: "태어난 해의 글자로 생활 배경을 어떻게 해석해요?",
+  spine_scene: "이 특징을 회사나 가까운 관계에서 어떻게 확인해요?",
 };
 
 export default function NextReading({ cuts, onOpen, lensId: readingLens }: { cuts: LockedCut[]; onOpen?: () => void; lensId?: string }) {
@@ -54,14 +54,14 @@ export default function NextReading({ cuts, onOpen, lensId: readingLens }: { cut
   const lensId = readingLens ?? currentLens;
   const rows = selectPreviewCuts(cuts, concern);
   const active = rows.find(c => c.id === selected) ?? rows[0];
-  const question = (cut: LockedCut) => CHAPTER_QUESTIONS[cut.id.replace(/^lc_/, '')] ?? QUESTIONS[cut.id] ?? cut.reader_title ?? cut.title;
+  const question = (cut: LockedCut) => cut.reader_question ?? cut.reader_title ?? cut.title;
   if (!rows.length) return null;
   const rest = cuts.length - rows.length;
   const chars = cuts.reduce((n, c) => n + (c.chars ?? 0), 0);
   return <CharacterSpeech lensId={lensId}><section className="next-reading" aria-label="결제 후 열리는 실제 질문과 첫 문장">
-    <p className="conversion-kicker">무료 판정 뒤에 남은 결정적 질문</p>
-    <h2>{CHARACTER_QUESTIONS[lensId] ?? '왜 같은 자리에서 다시 마음이 걸리는 것이오?'}</h2>
-    <p className="conversion-note">지금 가장 마음에 걸리는 질문을 골라보시오. 그대의 실제 풀이에서 첫 대목을 꺼내 두었소.</p>
+    <p className="conversion-kicker">여기서 더 알고 싶다면</p>
+    <h2>{question(active)}</h2>
+    <p className="conversion-note">무료 풀이에서 떠오른 질문을 골라보세요. 추가 풀이의 실제 첫 문장과 답하는 범위를 먼저 보여드려요.</p>
     <div className="preview-questions" role="group" aria-label="더 알아보고 싶은 질문">
       {rows.map((cut, i) => <button type="button" key={cut.id} aria-pressed={active.id === cut.id} aria-controls={panelId} onClick={() => setSelected(cut.id)}>
         <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{question(cut)}</span><span aria-hidden="true">{active.id === cut.id ? '✓' : '+'}</span>
@@ -76,15 +76,15 @@ export default function NextReading({ cuts, onOpen, lensId: readingLens }: { cut
         <LockedVeil />
         {/* ★ 어느 목패부터 열리는지 같이 적습니다. 이름은 서버가
             실어 보낸 것이오 — 화면이 지어내지 않습니다. */}
-        <p className="preview-answer">이 대목을 읽은 이유와 자세한 해석은 「{active.reader_title ?? active.title}」에서 이어지오.</p>
+        <p className="preview-answer">{active.reader_deliverable ?? `「${active.reader_title ?? active.title}」에서 계산 근거와 생활에서 비교할 해석을 이어서 읽을 수 있어요.`}</p>
         <small>{active.need_tier_name}부터 열림 · {active.chars.toLocaleString()}자</small>
       </div>
     </article>
-    <p className="conversion-note">전체 <b>{cuts.length}개 항목 · {chars.toLocaleString()}자</b>{rest > 0 ? ` · 이 밖에 ${rest}개 이야기가 더 이어지오.` : ''}</p>
+    <p className="conversion-note">전체 <b>{cuts.length}개 항목 · {chars.toLocaleString()}자</b>{rest > 0 ? ` · 이 밖에 ${rest}개 이야기가 더 이어져요.` : ''}</p>
     {onOpen && <button className="btn" onClick={()=>{
-      if(chartId)saveReadingIntent({chartId,lensId,concern,question:question(active),title:active.title,tier:active.need_tier_name,tierId:active.need_tier,chapterId:active.id});
+      if(chartId)saveReadingIntent({chartId,lensId,concern,question:question(active),title:active.title,tier:active.need_tier_name,tierId:active.need_tier,includedInSubscription:active.included_in_subscription,chapterId:active.id});
       useSession.getState().set({cur:lensId});track('price_view','d1');
       router.push(`/pay?step=d1&direct=1&tier=${encodeURIComponent(active.need_tier)}`);
-    }}>이 풀이 열기 · 결제하기</button>}
+    }}>이 질문의 풀이와 가격 확인하기</button>}
   </section></CharacterSpeech>;
 }

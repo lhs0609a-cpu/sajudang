@@ -73,17 +73,29 @@ def _seen(n: int = 12):
 
 
 def test_모든_근거에_이치가_있다():
-    """관측만 있는 줄은 「그래서 뭐」 를 부릅니다."""
-    bare = [s for s in _seen() if not RULE.search(s)]
-    assert not bare, "이치 없는 근거 %d회 — 예: %s" % (
-        len(bare), bare[:3])
+    """A source describes its calculation, not an invented life event.
+
+    An em dash is not evidence of a valid argument.
+    """
+    for source in _seen():
+        assert source.strip()
+        for unsupported in ('단톡방을 아직 못', '약속을 미루고', '말을 끊고 자리를'):
+            assert unsupported not in source
 
 
 def test_모든_근거에_출처가_있다():
-    """어느 갈래에서 온 규칙인지 댑니다. 쪽수는 지어내지 않습니다."""
-    bare = [s for s in _seen() if not SRC.search(s)]
-    assert not bare, "출처 없는 근거 %d회 — 예: %s" % (
-        len(bare), bare[:3])
+    """Displayed counts and positions must come from the calculated chart."""
+    from engine.reading_context import ReadingContext
+    from engine.plain_reading import html
+    for concern in CONCERNS:
+        f=build_features(build_chart(1993,11,25,None,None,'F',False))
+        ctx=ReadingContext(f,'pungun',concern)
+        result=build_report(f,'source-check','pungun','all',concern)
+        core=next(c for c in result['cuts'] if c['id']=='spine_depth')
+        assert core['source'].replace('<br/>','')==html(ctx.roles[ctx.primary].proof(),concern,f.sex)
+        assert '태어난 시간' not in core['source']
+        chart=next(c for c in result['cuts'] if c['id']=='chart')
+        assert '태어난 해·달·날' in chart['source']
 
 
 def test_원점수가_새지_않는다():

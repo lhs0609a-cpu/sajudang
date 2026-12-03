@@ -57,26 +57,26 @@ export interface LensInfo {
 }
 
 export const LENSES: LensInfo[] = [
-  { id: "pungun", name: "풍운도령", hanja: "風雲道令", group: "정통", epithet: "차가운 미남", archetype: "차가운 미남", specialty: "왜 하필 지금", topics: "지금 걸린 일 · 되풀이되는 문제", color: "#E5B87A", price: 19900, released: true, quote: "통근했는지부터 보오. 뿌리가 있으면 버티고, 없으면 흔들리오." },
-  { id: "baegun", name: "백운선사", hanja: "白雲禪師", group: "정통", epithet: "백발 미청년", archetype: "백발 미청년", specialty: "모자란 것 채우기", topics: "뭘 해야 할지 · 채울 것 하나", color: "#BFD3D6", price: 15900, released: true, quote: "나는 십신을 세지 않소. 계절과 온도만 보오. 이 명식은 덥고 마른 쪽인지 춥고 젖은 쪽인지, 그것부터요." },
-  { id: "cheongam", name: "청암거사", hanja: "靑巖居士", group: "정통", epithet: "무뚝뚝한 장년", archetype: "야성적인", specialty: "타고난 됨됨이", topics: "진로 · 적성 · 타고난 쪽", color: "#8FA6B8", price: 15900, released: true, quote: "격을 먼저 잡아야 하오. 그 다음이 용신이오. 순서를 건너뛰면 다 틀리오." },
-  { id: "sigye", name: "시계장이", hanja: "時計", group: "정통", epithet: "안경 미남", archetype: "지적인 안경", specialty: "때와 시기", topics: "언제 움직일까 · 이직 시기", color: "#C4B8A0", price: 15900, released: true, quote: "때가 궁금하시오? 대운에서 시기별 관점을 살펴보겠소." },
-  { id: "eunbyeol", name: "은별 무녀", hanja: "銀星", group: "검사", epithet: "은발 무녀", archetype: "차가운 분석가", specialty: "성격 검사와 안 맞는 부분", topics: "성격 · 넉 자와 어긋난 나", color: "#DCD6E2", price: 19900, released: true, quote: "그대의 넉 자와 여덟 글자가 어긋난 자리를 보겠소. 그 사이가 사람을 가장 지치게 하오." },
-  { id: "jeokhyeol", name: "적혈랑", hanja: "赤血娘", group: "검사", epithet: "붉은 눈", archetype: "위험한 매력", specialty: "끌림과 욕망", topics: "끌림 · 궁합 · 밀당", color: "#C9707A", price: 9900, released: true, quote: "나는 길게 말하지 않소. 기운이 어디로 도는지만 보오." },
-  { id: "monghwa", name: "몽화", hanja: "夢畵", group: "검사", epithet: "몽환 소녀", archetype: "서늘한 신비", specialty: "신살이 붙은 곳", topics: "신살 · 꿈 · 이름 붙은 자리", color: "#D98BA5", price: 15900, released: true, quote: "간밤 꿈이 무엇이었소? …아니, 대답 안 하셔도 되오. 이름 붙은 자리부터 보겠소." },
-  { id: "seoyeok", name: "서역 별지기", hanja: "西域", group: "술수", epithet: "이방인", archetype: "이국적 미남", specialty: "태어난 고을과 별", topics: "해외 · 이주 · 별자리 대조", color: "#7FA0C4", price: 19900, released: true, quote: "동쪽 여덟 글자와 서쪽 별자리를 겹쳐 보겠소. 두 셈법이 같은 자리를 짚을 때가 있소." },
-  { id: "paeseon", name: "패선생", hanja: "牌先生", group: "술수", epithet: "노름꾼", archetype: "능글맞은 미남", specialty: "패로 보는 빈자리", topics: "오늘 운 · 한 장 뽑기", color: "#D4C29A", price: 9900, released: true, quote: "한 장 뽑으시오. …재미로 보는 것이오. 헌데 글자는 재미로 안 놓았소." },
-  { id: "myeonsang", name: "면상선생", hanja: "面相先生", group: "술수", epithet: "관상가", archetype: "날카로운 미남", specialty: "얼굴빛과 사주", topics: "관상 · 지금의 기색", color: "#C9A87F", price: 9900, released: true, quote: "닮은 얼굴형과 눈매를 고르시오. 고른 그림으로 관상을 풀어 보겠소." },
-  { id: "wolha", name: "월하선녀", hanja: "月下仙女", group: "관계", epithet: "달빛 선녀", archetype: "인연을 매는 사람", specialty: "인연 맺기", topics: "사랑 · 인연 · 만남", color: "#A896D4", price: 15900, released: true, quote: "가까운 관계를 읽는 일지부터 살펴보겠소." },
-  { id: "hongmae", name: "홍매파", hanja: "紅媒婆", group: "관계", epithet: "능란한 중년", archetype: "압도적인 언니", specialty: "혼인과 중매", topics: "결혼 · 혼인 시기 · 궁합", color: "#D98BA5", price: 19900, released: true, quote: "관과 재가 놓인 자리를 함께 보겠소." },
-  { id: "yeondam", name: "연담", hanja: "戀曇", group: "관계", epithet: "다정한 청년", archetype: "상처 있는 미남", specialty: "재회", topics: "재회 · 이별 · 옛사람", color: "#E5A0B8", price: 9900, released: true, quote: "지난 사람 이야기를 하러 오셨소. …먼저 그대 자리부터 보겠소." },
-  { id: "hwagyeong", name: "화경", hanja: "和鏡", group: "관계", epithet: "거울 미인", archetype: "편들지 않는 판관", specialty: "다툼과 시비", topics: "다툼 · 시비 · 관계 정리", color: "#DCC0D0", price: 15900, released: true, quote: "그 사람이 아니라 그대를 비추겠소. 거울은 앞에 선 사람만 비추오." },
-  { id: "haengsu", name: "상단 행수", hanja: "商團行首", group: "맥락", epithet: "장사꾼", archetype: "우아한 귀공자", specialty: "돈과 장사", topics: "돈 · 장사 · 벌이", color: "#C4A87F", price: 12900, released: true, quote: "재성이 놓인 자리를 보겠소. 돈에 관한 선택을 돌아보는 관점이오." },
-  { id: "hunjang", name: "훈장", hanja: "訓長", group: "맥락", epithet: "엄한 스승", archetype: "엄격한 연상", specialty: "공부와 시험", topics: "시험 · 공부 · 자격증", color: "#A9B3C4", price: 12900, released: true, quote: "책임과 배움을 읽는 자리부터 보겠소." },
-  { id: "yakcho", name: "약초의원", hanja: "藥草醫員", group: "맥락", epithet: "온화한 의원", archetype: "다정한 연상", specialty: "몸과 건강", topics: "몸 · 피로 · 잠", color: "#7FB08A", price: 9900, released: true, quote: "나는 병을 보지 않소. 기운의 치우침을 보오. 모자란 것부터 채워 보시오." },
-  { id: "ilgwan", name: "일관", hanja: "日官", group: "맥락", epithet: "천문관", archetype: "무심한 미남", specialty: "날 잡기", topics: "날 잡기 · 이사 날 · 개업 날", color: "#7FC4BC", price: 9900, released: true, quote: "절기와 날을 보는 사람이오. 계산 근거부터 펴 보이겠소." },
-  { id: "nopa", name: "삼거리 노파", hanja: "三巨里", group: "정서", epithet: "노파", archetype: "원조 걸크러쉬", specialty: "갈림길", topics: "갈 곳 · 그만둘까 · 갈림길", color: "#B5ABBE", price: 9900, released: true, quote: "어서 앉으시오. 되풀이되는 선택부터 함께 살펴보겠소." },
-  { id: "dongja", name: "청동자", hanja: "靑童子", group: "정서", epithet: "동자", archetype: "청량한 소년", specialty: "첫걸음", topics: "처음 오신 분 · 가볍게 한 잔", color: "#7FC4BC", price: 0, released: true, quote: "차 한 잔 하고 가시오. 어려운 말보다 오늘의 작은 일부터 보겠소." },
+  { id: "pungun", name: "풍운도령", hanja: "風雲道令", group: "정통", epithet: "차가운 미남", archetype: "차가운 미남", specialty: "승진·새 업무의 인수 조건", topics: "맡을 책임과 내 결정권을 대조하기 · 도움을 요청할 상대와 시점 정하기", color: "#E5B87A", price: 19900, released: true, quote: "급한 일마다 그대 이름이 붙는다면, 그 집에서 제일 싼 게 그대 저녁이오." },
+  { id: "baegun", name: "백운선사", hanja: "白雲禪師", group: "정통", epithet: "백발 미청년", archetype: "백발 미청년", specialty: "환경이 바뀌면 달라지는 내 컨디션", topics: "같은 일을 수월하게 한 날과 막힌 날 비교하기 · 시간·공간·도움 중 부담을 만드는 조건 좁히기", color: "#BFD3D6", price: 15900, released: true, quote: "갈 곳이 셋이라면서 셋 다 남이 좋다는 곳이면, 그대 자리는 어디 있소?" },
+  { id: "cheongam", name: "청암거사", hanja: "靑巖居士", group: "정통", epithet: "무뚝뚝한 장년", archetype: "야성적인", specialty: "두 직장 사이에서 결정을 가르는 조건", topics: "두 선택에서 포기하기 어려운 조건 찾기 · 결론을 뒤집을 정보 한 가지 가려내기", color: "#8FA6B8", price: 15900, released: true, quote: "성실하다고? 그건 자네가 쓴 평이고. 자네 빠지면 어디서 일이 막히나?" },
+  { id: "sigye", name: "시계장이", hanja: "時計", group: "정통", epithet: "안경 미남", archetype: "지적인 안경", specialty: "대운과 올해로 보는 일의 준비 순서", topics: "현재 대운과 올해의 역할 겹침 읽기 · 다음 대운 시작 전후 바뀌는 준비 비교하기", color: "#C4B8A0", price: 15900, released: true, quote: "좋은 때 기다린다면서 접수 마감도 모르면, 시계는 대체 누구 손목에 있습니까?" },
+  { id: "eunbyeol", name: "은별 무녀", hanja: "銀星", group: "검사", epithet: "은발 무녀", archetype: "차가운 분석가", specialty: "사람에 따라 달라지는 내 반응", topics: "편한 상대와 평가하는 상대 앞의 반응 비교하기 · 평소 성격 설명이 빗나가는 장면 찾기", color: "#DCD6E2", price: 19900, released: true, quote: "네 글자가 대신 사과해 주던가요? 말실수한 자리에 유형표는 안 앉아 있었잖아요." },
+  { id: "jeokhyeol", name: "적혈랑", hanja: "赤血娘", group: "검사", epithet: "붉은 눈", archetype: "위험한 매력", specialty: "끌리는 사람과 지킬 수 있는 관계", topics: "당기는 순간과 부딪히는 순간 나란히 읽기 · 양보해도 되는 것과 반복되면 힘든 것 구분하기", color: "#C9707A", price: 9900, released: true, quote: "입으론 괜찮다 해놓고 눈치 시험을 보면, 채점표는 너 혼자 들고 있는 거야." },
+  { id: "monghwa", name: "몽화", hanja: "夢畵", group: "검사", epithet: "몽환 소녀", archetype: "서늘한 신비", specialty: "새 모임에 끌리는 이유", topics: "지금 모임에서 벗어나고 싶은 역할 찾기 · 새 무리에 실제로 기대하는 경험 짚기", color: "#D98BA5", price: 15900, released: true, quote: "꿈에서 날 외면한 사람한테 아침부터 벌을 주면, 그 사람은 밤새 무슨 재판을 받은 거예요?" },
+  { id: "seoyeok", name: "서역 별지기", hanja: "西域", group: "술수", epithet: "이방인", archetype: "이국적 미남", specialty: "태양 별자리와 사주로 읽는 나의 방향", topics: "부러웠던 선택 뒤에 붙은 지원 조건 살피기 · 내가 쓸 수 있는 시간과 결정권 대조하기", color: "#7FA0C4", price: 19900, released: true, quote: "여행지에서 찍은 노을로 이삿짐을 싸다니. 그 동네 월요일 아침도 사 보셨소?" },
+  { id: "paeseon", name: "패선생", hanja: "牌先生", group: "술수", epithet: "노름꾼", archetype: "능글맞은 미남", specialty: "사주와 세 장 타로로 읽는 선택", topics: "추가하려는 일이 밀어낼 기존 약속 찾기 · 끝내기·넘기기·미루기의 대가 비교하기", color: "#D4C29A", price: 9900, released: true, quote: "원하는 패 나올 때까지 뒤집을 거면 자네가 점쟁이를 해. 내 손은 왜 빌렸나?" },
+  { id: "myeonsang", name: "면상선생", hanja: "面相先生", group: "술수", epithet: "관상가", archetype: "날카로운 미남", specialty: "감정이 시작된 곳과 드러난 곳", topics: "불편함이 처음 생긴 상대와 상황 짚기 · 참았던 감정이 다른 자리로 옮겨가는 순간 읽기", color: "#C9A87F", price: 9900, released: true, quote: "눈썹 한 번 찌푸렸다고 속마음 판결까지 끝냈습니까? 증인은 어디 있습니까?" },
+  { id: "wolha", name: "월하선녀", hanja: "月下仙女", group: "관계", epithet: "달빛 선녀", archetype: "인연을 매는 사람", specialty: "썸과 연애에서 말하지 않은 기대", topics: "혼자 기대한 일과 함께 정한 일 구별하기 · 애매한 표현이 두 사람에게 달리 들리는 지점 읽기", color: "#A896D4", price: 15900, released: true, quote: "약속 세 번을 혼자 잡았다면 데이트 기획사는 차렸네요. 공동대표도 출근해요?" },
+  { id: "hongmae", name: "홍매파", hanja: "紅媒婆", group: "관계", epithet: "능란한 중년", archetype: "압도적인 언니", specialty: "동거·결혼의 생활 분담", topics: "돈·가사·가족 일정에서 보이지 않는 몫 찾기 · 금액 반반과 실제 부담 반반 비교하기", color: "#D98BA5", price: 19900, released: true, quote: "평생 같이 살자고? 그래, 이번 명절 설거지는 누가 한대? 평생보다 그날이 먼저 와." },
+  { id: "yeondam", name: "연담", hanja: "戀曇", group: "관계", epithet: "다정한 청년", archetype: "상처 있는 미남", specialty: "재연락의 목적과 멈출 선", topics: "사과·안부·답을 얻고 싶은 마음 구별하기 · 상대가 이미 표현한 거리와 내 기대 대조하기", color: "#E5A0B8", price: 9900, released: true, quote: "마지막 문자에 마침표가 찍혔는데, 혼자 다음 회차를 쓰고 있진 않아요?" },
+  { id: "hwagyeong", name: "화경", hanja: "和鏡", group: "관계", epithet: "거울 미인", archetype: "편들지 않는 판관", specialty: "다툼 뒤 달라져야 할 행동", topics: "다툰 뒤 한 말과 다음번 행동 대조하기 · 같은 사과가 반복되는 약속의 빈틈 찾기", color: "#DCC0D0", price: 15900, released: true, quote: "서운한 건 증거가 됩니다. 내가 서운했다는 증거요. 상대가 일부러 그랬다는 증거까지는 아닙니다." },
+  { id: "haengsu", name: "상단 행수", hanja: "商團行首", group: "맥락", epithet: "장사꾼", archetype: "우아한 귀공자", specialty: "일한 만큼 남는 돈과 거래 조건", topics: "받는 대가에서 시간·비용·뒷일 분리하기 · 추가 수정이나 유지비가 수지를 바꾸는 조건 찾기", color: "#C4A87F", price: 12900, released: true, quote: "매출 자랑은 잔칫상에서 하시오. 장부에는 설거지한 사람 품삯도 올라가오." },
+  { id: "hunjang", name: "훈장", hanja: "訓長", group: "맥락", epithet: "엄한 스승", archetype: "엄격한 연상", specialty: "공부를 더 할 때와 평가받을 때", topics: "실력의 빈칸과 제출을 미루는 이유 구별하기 · 지금 내놓을 수 있는 최소 결과물 고르기", color: "#A9B3C4", price: 12900, released: true, quote: "형광펜 뚜껑은 닳았는데 답안지는 왜 이렇게 깨끗한가?" },
+  { id: "yakcho", name: "약초의원", hanja: "藥草醫員", group: "맥락", epithet: "온화한 의원", archetype: "다정한 연상", specialty: "일이 끝나도 쉬지 못하는 생활 리듬", topics: "쉬는 시간에 다시 들어오는 요청 찾기 · 의무가 끝나는 시각과 실제로 손을 놓는 순간 비교하기", color: "#7FB08A", price: 9900, released: true, quote: "달력에 빈칸이 없는데 푹 쉬라는 소리만 백 번 들으면 잠이 생기오?" },
+  { id: "ilgwan", name: "일관", hanja: "日官", group: "맥락", epithet: "천문관", archetype: "무심한 미남", specialty: "계약·이사·실행 전 시기 점검", topics: "현재와 다음 대운에서 확인할 조건 나누기 · 지금 진행할 때와 미룰 때 남는 불확실성 비교하기", color: "#7FC4BC", price: 9900, released: true, quote: "길일에 이삿짐차가 안 오면 별이 장롱을 들어 줍니까?" },
+  { id: "nopa", name: "삼거리 노파", hanja: "三巨里", group: "정서", epithet: "노파", archetype: "원조 걸크러쉬", specialty: "계속할 이유와 떠날 때의 대가", topics: "처음 이 길을 택한 이유가 아직 남았는지 보기 · 이미 들인 수고와 앞으로 들일 수고 나누기", color: "#B5ABBE", price: 9900, released: true, quote: "그냥 두겠다고? 그냥에도 월세가 붙어. 이번 달엔 뭘로 냈니?" },
+  { id: "dongja", name: "청동자", hanja: "靑童子", group: "정서", epithet: "동자", archetype: "청량한 소년", specialty: "오늘 시험해 볼 작은 첫걸음", topics: "망설이는 선택에서 되돌릴 수 있는 부분 찾기 · 오늘 감당할 시간과 도움 안에서 작은 시도 설계하기", color: "#7FC4BC", price: 0, released: true, quote: "계획표에 색칠한 시간도 연습에 쳐주면 벌써 선수겠어요. 오늘 첫 판은 했어요?" },
 ];
 
 export const LENS_BY_ID: Record<string, LensInfo> =
@@ -138,10 +138,10 @@ export const ADDRESS: Record<string, Address> = {
 export function youOf(lensId?: string | null, name = "",
                       sex?: "M" | "F" | null): string {
   const a = ADDRESS[lensId ?? ""] ?? ADDRESS[DEFAULT_LENS];
-  if (a.you === "이름") return name.trim() || a.you_else || "그대";
+  if (a.you === "이름") return name.trim() || a.you_else || "이용자";
   if (a.you === "성별") {
-    if (sex !== "M" && sex !== "F") return a.you_else || "그대";
-    return (sex === "M" ? a.you_m : a.you_f) || a.you_else || "그대";
+    if (sex !== "M" && sex !== "F") return a.you_else || "이용자";
+    return (sex === "M" ? a.you_m : a.you_f) || a.you_else || "이용자";
   }
   return a.you;
 }

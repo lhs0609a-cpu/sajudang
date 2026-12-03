@@ -76,13 +76,14 @@ def test_끊긴_자리는_두_번_말하지_않는다():
 
 
 def test_넉_자를_적은_손님에게_안_적었다고_안_한다():
-    f = _f()
-    rep = build_report(f, "t", "baegun", "one", "work", "INTJ")
-    body = "".join(c["html"] for c in rep["cuts"])
-    assert "안 적으셨으니" not in body
-    rep = build_report(f, "t", "baegun", "one", "work", None)
-    body = "".join(c["html"] for c in rep["cuts"])
-    assert "안 적으셨으니" in body
+    f=_f()
+    with_type=build_report(f,'t','baegun','one','work','INTJ')
+    without=build_report(f,'t','baegun','one','work',None)
+    a=''.join(c['html'] for c in with_type['cuts'])
+    b=''.join(c['html'] for c in without['cuts'])
+    assert 'INTJ' in a
+    assert 'INTJ' not in b and 'ENTJ' not in b
+    assert a != b
 
 
 def test_庚은_한_가지로_부른다():

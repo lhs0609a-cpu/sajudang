@@ -69,6 +69,7 @@ class HookRequest(BaseModel):
 
 
 class HookSegment(BaseModel):
+    response_kind: Literal["continue", "experience"] = "experience"
     reader_html: Optional[str] = None
     stage: str
     label: str
@@ -84,6 +85,7 @@ class HookSegment(BaseModel):
 
 
 class HookResponse(BaseModel):
+    speech_version: str = "character-easy-v1"
     chart_id: str
     segments: list
     cached: bool
@@ -114,6 +116,11 @@ class ReportRequest(BaseModel):
 
 
 class ReportResponse(BaseModel):
+    self_response_applied: bool = False
+    free_workbench: Optional[dict] = None
+    decision_workbench: Optional[dict] = None
+    free_journey: Optional[dict] = None
+    speech_version: str = "character-easy-v1"
     reading_basis: Optional[dict] = None
     editorial: Optional[dict] = None
     practice: Optional[dict] = None
@@ -194,6 +201,7 @@ class FeedbackResponse(BaseModel):
 
 
 class DailyResponse(BaseModel):
+    reader_lines: list[str] = []
     date: str
     gz: str
     gan: str

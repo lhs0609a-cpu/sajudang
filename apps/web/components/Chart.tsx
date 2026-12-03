@@ -32,28 +32,28 @@ const EL_WORD: Record<string, string> = {
 const WHAT: Record<string, string> = {
   년주: "태어난 해",
   월주: "태어난 달",
-  일주: "태어난 날 — 여기가 나 자신이오",
+  일주: "태어난 날 — 여기가 나 자신이에요",
   시주: "태어난 시각",
 };
 
 /** 십신 열 — 여덟 글자 사이의 관계에 붙인 이름 */
 const TEN_GOD: Record<string, string> = {
-  비견: "나와 같은 힘 — 고집·자립",
-  겁재: "나와 겨루는 힘 — 경쟁·나눔",
-  식신: "밖으로 내놓는 힘 — 표현·먹는 복",
-  상관: "밖으로 내지르는 힘 — 재주·거침",
-  편재: "굴리는 재물 — 벌이·씀씀이",
-  정재: "쌓는 재물 — 성실·저축",
-  편관: "나를 누르는 힘 — 압박·책임",
-  정관: "나를 잡아 주는 힘 — 규율·자리",
-  편인: "받아들이는 힘 — 직관·비주류 공부",
-  정인: "기대는 힘 — 배움·보살핌",
+  비견: "나와 같은 성분을 자립의 상징으로 읽는 이름",
+  겁재: "경쟁과 몫을 나누는 일의 상징",
+  식신: "표현과 꾸준한 활동의 상징",
+  상관: "표현과 변화의 상징",
+  편재: "큰 거래와 돈의 이동을 읽는 이름",
+  정재: "돈을 꾸준히 관리하는 일의 상징",
+  편관: "요구와 책임의 상징",
+  정관: "규칙과 맡은 역할의 상징",
+  편인: "새롭게 배우는 일의 상징",
+  정인: "배움과 도움을 받는 일의 상징",
 };
 
 const STRENGTH: Record<string, string> = {
-  신강: "기운이 넉넉한 쪽",
-  중화: "한쪽으로 크게 안 기운 쪽",
-  신약: "기운이 모자란 쪽",
+  신강: "나를 돕는 글자의 비중이 큰 편",
+  중화: "글자의 비중이 비교적 균형을 이룬 편",
+  신약: "나를 돕는 글자의 비중이 작은 편",
 };
 
 export function Pillars({ f }: { f: Features }) {
@@ -85,11 +85,11 @@ export function Pillars({ f }: { f: Features }) {
       {!f.hour_known && (
         <div className={"pil lk" + (flip ? " flip" : "")}
              style={{ animationDelay: `${cells.length * 0.33}s` }}
-             title="시각을 모르므로 세우지 않았소">
+             title="시각을 모르므로 세우지 않았어요">
           <div className="p">시주</div>
           <div className="g">◇</div>
           <div className="j">◇</div>
-          <div className="what">때를 모르셔서 안 세웠소</div>
+          <div className="what">때를 모르셔서 안 세웠어요</div>
         </div>
       )}
     </div>
@@ -104,8 +104,8 @@ export function ElementBar({ f }: { f: Features }) {
       {/* ★ 목·화·토·금·수 다섯 글자와 숫자만 있었습니다. 손님은
           이게 무엇을 센 것인지 모릅니다. */}
       <p className="barhead">
-        <b>다섯 기운(오행)</b> — {f.hour_known ? "여덟" : "여섯"} 글자와 지지 속에 숨은 글자까지 반영한 기운의 무게요.
-        그림으로 이름을 익히고, 막대와 수치로 <b>치우친 자리</b>를 보오. 많고 적음이 좋고 나쁨을 뜻하지는 않소.
+        <b>나무·불·흙·금속·물의 비중</b> — {f.hour_known ? "여덟" : "여섯"} 글자와 아래 글자 속 성분에 정해진 값을 더해 계산했어요.
+        막대는 계산한 비중을 보여 줘요. 실제 능력이나 몸 상태를 측정한 값은 아니에요.
       </p>
     <div className="element-visuals" aria-label="오행별 기운의 무게 비교">
       {entries.map(([k, v]) => (
@@ -232,12 +232,12 @@ export function ManseTable({ f }: { f: Features }) {
       */}
       <p className="sm dim">
         아랫줄은 <b>지장간</b> — 지지(아래에 오는 글자) 속에 숨은
-        천간(위에 오는 글자)이오. 글자로는 안
-        보이지만 셈에는 드오.
+        천간(위에 오는 글자)이에요. 글자로는 안
+        보이지만 셈에는 들어요.
         {hiddenOnly && (
           <> <b>{EL_KO[hiddenOnly.el]}</b>{batchim(EL_KO[hiddenOnly.el]) ? "이" : "가"}{" "}
-          여덟 글자에는 없는데 셈에는 <b>{hiddenOnly.weight}</b>만큼 드는
-          까닭이 여기 있소.</>
+          출생 글자에는 없는데 셈에는 <b>{hiddenOnly.weight}</b>만큼 드는
+          까닭이 여기 있어요.</>
         )}
       </p>
 
@@ -250,8 +250,8 @@ export function ManseTable({ f }: { f: Features }) {
         ))}
       </div>
       <p className="sm dim">
-        여덟 글자만 세면 이렇소. 지장간까지 넣어 무게를 매긴 값은 위의
-        막대에 있소.
+        출생 글자만 세면 이래요. 지장간까지 넣어 무게를 매긴 값은 위의
+        막대에 있어요.
       </p>
     </div>
   );
@@ -306,14 +306,14 @@ export function CalcPanel({ f }: { f: Features }) {
           그게 이 화면에서 가장 안심되는 한 줄입니다.
       */}
       <p className="sm dim" style={{ marginTop: 9 }}>
-        위 둘(<b>절기</b><i className="gl">(계절이 바뀌는 마디)</i> 기준 · <b>자시</b>)은 집마다 다르게 정하오.
+        위 둘(<b>절기</b><i className="gl">(계절이 바뀌는 마디)</i> 기준 · <b>자시</b>)은 집마다 다르게 정해요.
         이 집은 <b>진태양시</b><i className="gl">(해가 남중하는 때)</i><b>로 고친 시각</b>과 견주고, 밤 11시는
-        <b> 다음 날</b>로 보오. 다르게 정한 집도 정식이오 —
-        틀린 게 아니라 <b>고른 것이 다른</b> 것이오.
+        <b> 다음 날</b>로 봐요. 다르게 정한 집도 정식이에요 —
+        틀린 게 아니라 <b>고른 것이 다른</b> 거예요.
         {" "}
         {c.boundary_note
-          ? <b style={{ color: "var(--gold)" }}>그대는 그 자리에 걸리오.</b>
-          : <b>그대는 그 자리에 안 걸리니, 어느 집에서 보아도 같소.</b>}
+          ? <b style={{ color: "var(--gold)" }}>입력한 시각은 계산 기준에 따라 결과가 달라질 수 있는 경계에 있어요.</b>
+          : <b>이번 계산에서는 이 경계에 해당하지 않아요.</b>}
       </p>
     </div>
   );
@@ -394,20 +394,18 @@ export function Summary({ f }: { f: Features }) {
       */}
       <div className="term">
         <span className="k">{f.day_gan} 일간</span>
-        <span className="v">여덟 글자 중 <b>나 자신</b>을 나타내는 글자요.
-          태어난 날의 윗 글자를 보오.</span>
+        <span className="v">출생 글자 중 <b>나 자신</b>을 나타내는 글자예요.
+          태어난 날의 윗 글자를 봐요.</span>
       </div>
 
       <div className="term">
         <span className="k">{f.strength}</span>
-        <span className="v">{STRENGTH[f.strength] ?? ""} —
-          내 편을 드는 기운과 나를 누르는 기운을 견줘 보오.</span>
+        <span className="v">{STRENGTH[f.strength] ?? ""}. 실제 체력이나 의지의 강약을 뜻하지 않아요.</span>
       </div>
 
       <div className="term">
         <span className="k">용신 {yong}</span>
-        <span className="v"><b>모자란 것을 채워 줄 기운</b>이오.
-          이걸 어디서 얻을지가 이 집이 보는 자리요.</span>
+        <span className="v">글자 사이의 균형을 살피기 위해 고른 성분이에요. 필요한 능력이나 치료를 뜻하지 않아요.</span>
       </div>
 
       {/*
@@ -429,12 +427,12 @@ export function Summary({ f }: { f: Features }) {
       <div className="term">
         <span className="k">기운 세기</span>
         <span className="v">
-          <b>여덟 글자로 세면</b> {plainWords}.
+          <b>출생 글자로 세면</b> {plainWords}.
           <br />
           <span className="dim">
-            지지(아랫글자) 속에 <b>숨은 글자</b>가 더 있소. 그것까지 넣어
+            지지(아랫글자) 속에 <b>숨은 글자</b>가 더 있어요. 그것까지 넣어
             무게를 매기면 {weightWords}. 그래서 글자로는 없는 기운이
-            0.3 처럼 나오오 — 戌 안에 辛이 든 것 같은 자리요.
+            0.3 처럼 나와요 — 戌 안에 辛이 든 것 같은 자리예요.
           </span>
         </span>
       </div>
@@ -442,18 +440,18 @@ export function Summary({ f }: { f: Features }) {
       <div className="term">
         <span className="k">주도 {f.top_ten_god}</span>
         <span className="v">
-          {TEN_GOD[f.top_ten_god] ?? ""} — 여덟 글자 사이의 관계에 붙인
-          이름 열 가지 중 그대에게 가장 많은 것이오.
+          {TEN_GOD[f.top_ten_god] ?? ""} — 출생 글자 사이의 관계에 붙인
+          이름 열 가지 중 지금 가장 많은 거예요.
         </span>
       </div>
 
       <div className="term">
         <span className="k">대운 {turn}살부터</span>
         <span className="v">
-          십 년마다 <b>읽는 자리가 바뀌는</b> 것을 대운이라 하오.
-          그대는 {turn}살에 첫 칸이 들고,
-          {f.forward ? " 앞으로 나아가며" : " 거꾸로 거슬러"} 도오.
-          {f.daeun_started === false && " 아직 그 나이가 안 됐소."}
+          십 년마다 <b>읽는 자리가 바뀌는</b> 것을 대운이라 해요.
+          이용자는 {turn}살에 첫 칸이 들고,
+          {f.forward ? " 앞으로 나아가며" : " 거꾸로 거슬러"} 돌아요.
+          {f.daeun_started === false && " 아직 그 나이가 안 됐어요."}
         </span>
       </div>
 
@@ -463,13 +461,13 @@ export function Summary({ f }: { f: Features }) {
       */}
       {f.top_ten_god_tied && (
         <p className="sm note">
-          ※ 주도로 잡은 <b>{f.top_ten_god}</b> 은 다른 것과 개수가 같소.
-          태어난 달에 뿌리를 둔 쪽으로 골랐소 — 갈릴 수 있는 자리라 적어 두오.
+          ※ 주도로 잡은 <b>{f.top_ten_god}</b> 은 다른 것과 개수가 같아요.
+          태어난 달에 뿌리를 둔 쪽으로 골랐어요 — 갈릴 수 있는 자리라 적어 두어요.
         </p>
       )}
       {(f.weak_els?.length ?? 1) > 1 && (
         <p className="sm" style={{ color: "var(--gold)" }}>
-          ※ {weakWords.join(" 과 ")} 이 똑같이 바닥이오. 둘 다 없는 자리요.
+          ※ {weakWords.join(" · ")}: 계산한 비중이 가장 작고 서로 같아요. 모두 없다는 뜻은 아니에요.
         </p>
       )}
     </div>

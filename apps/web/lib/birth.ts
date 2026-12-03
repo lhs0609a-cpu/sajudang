@@ -39,10 +39,10 @@ export function birthProblem(
   year: number | null, month: number | null, day: number | null,
 ): string | null {
   if (year === null || month === null || day === null) {
-    return "아직 다 적지 않았소.";
+    return "아직 다 적지 않았어요.";
   }
   if (year < YEAR_MIN || year > YEAR_MAX) {
-    return `${YEAR_MIN}년부터 ${YEAR_MAX}년까지만 보오. 절기를 셀 수 있는 데까지요.`;
+    return `${YEAR_MIN}년부터 ${YEAR_MAX}년까지만 봐요. 절기를 셀 수 있는 데까지요.`;
   }
   if (month < 1 || month > 12) {
     return "달은 1에서 12 사이요.";
@@ -56,7 +56,7 @@ export function birthProblem(
   const now = new Date();
   const born = new Date(year, month - 1, day);
   if (born.getTime() > now.getTime()) {
-    return "아직 오지 않은 날이오. 다시 보시오.";
+    return "아직 오지 않은 날이에요. 다시 보세요.";
   }
   return null;
 }
@@ -65,11 +65,11 @@ export function birthProblem(
 export function birthMessageFrom(detail: unknown): string | null {
   const text = typeof detail === "string" ? detail : JSON.stringify(detail ?? "");
   if (/year/.test(text) && /greater|less/.test(text)) {
-    return `${YEAR_MIN}년부터 ${YEAR_MAX}년까지만 보오.`;
+    return `${YEAR_MIN}년부터 ${YEAR_MAX}년까지만 봐요.`;
   }
   if (/month/.test(text)) return "달은 1에서 12 사이요.";
-  if (/day is out of range|day/.test(text)) return "그 달에 없는 날이오.";
-  if (/hour/.test(text)) return "때가 잘못 적혔소.";
+  if (/day is out of range|day/.test(text)) return "그 달에 없는 날이에요.";
+  if (/hour/.test(text)) return "때가 잘못 적혔어요.";
   return null;
 }
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse, Response
@@ -22,6 +23,12 @@ log = logging.getLogger("guard.middleware")
 
 class GuardMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next) -> Response:
+        display_name=None
+        if request.method=='POST' and re.match(r'^/v1/(?:report|hook|summary|share)(?:/|$)',request.url.path):
+            try:
+                entered=json.loads(await request.body())
+                if isinstance(entered,dict) and isinstance(entered.get('name'),str):display_name=entered['name']
+            except (ValueError,UnicodeDecodeError):pass
         response = await call_next(request)
 
         ctype = response.headers.get("content-type", "")
@@ -39,14 +46,26 @@ class GuardMiddleware(BaseHTTPMiddleware):
                             headers=dict(response.headers),
                             media_type=response.media_type)
 
+        original=payload
+        # Account and payment notices are authored messages. Never rewrite
+        # stored reviews, user names, order identifiers or payment amounts.
+        if isinstance(payload,dict) and isinstance(payload.get('say'),str):
+            from engine.plain_reading import text
+            payload={**payload,'say':text(payload['say'])}
+        if response.status_code>=400 and isinstance(payload,dict) and isinstance(payload.get('detail'),str):
+            from engine.plain_reading import text
+            payload={**payload,'detail':text(payload['detail'])}
+        if re.match(r'^/v1/(?:report|hook|summary|share|daily|fortune|relay)(?:/|$)',request.url.path):
+            from engine.display_copy import present
+            payload=present(payload,name=display_name)
         hits = guard.scan(payload)
-        if not hits:
+        if not hits and payload==original:
             return Response(content=body, status_code=response.status_code,
                             headers=dict(response.headers),
                             media_type=response.media_type)
 
-        log.error("guard: %s 위반 %d건 %s", request.url.path, len(hits), hits)
-        cleaned = guard.enforce_deep(payload, {"path": str(request.url.path)})
+        if hits:log.error("guard: %s 위반 %d건 %s", request.url.path, len(hits), hits)
+        cleaned = guard.enforce_deep(payload, {"path": str(request.url.path)}) if hits else payload
         out = JSONResponse(content=cleaned, status_code=response.status_code)
         # content-length 가 바뀌므로 원본 헤더를 그대로 쓰면 안 된다
         for k, v in response.headers.items():

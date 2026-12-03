@@ -151,6 +151,6 @@
     "you_else": "그쪽",
     "you_m": "아저씨",
     "you_f": "아주머니",
-    "concerns": []
+    "concerns": ["dir"]
   }
 }

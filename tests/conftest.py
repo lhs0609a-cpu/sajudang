@@ -14,7 +14,7 @@ def restore_reloaded_api_modules():
     the registry afterwards so later tests patch the same provider their app uses.
     """
     def isolated(name):
-        return name in ("store", "payments", "db", "main", "analytics") or name == "routers" or name.startswith("routers.")
+        return name in ("store", "payments", "db", "main", "analytics", "keyguard", "adminauth") or name == "routers" or name.startswith("routers.")
     original = {name: module for name, module in sys.modules.items() if isolated(name)}
     yield
     for name in list(sys.modules):

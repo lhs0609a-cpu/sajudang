@@ -1,0 +1,53 @@
+{
+  "error": "Error: Timeout document.querySelector('[data-screen=\"a7\"]')",
+  "errors": [
+    {
+      "exceptionId": 1,
+      "text": "Uncaught",
+      "lineNumber": 0,
+      "columnNumber": 0,
+      "scriptId": "3",
+      "url": "chrome-error://chromewebdata/",
+      "exception": {
+        "type": "object",
+        "subtype": "error",
+        "className": "DOMException",
+        "description": "SecurityError: Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.",
+        "objectId": "3152590488523304355.1.1",
+        "preview": {
+          "type": "object",
+          "subtype": "error",
+          "description": "SecurityError: Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.",
+          "overflow": false,
+          "properties": [
+            {
+              "name": "stack",
+              "type": "string",
+              "value": "SecurityError: Failed to read the 'sessionStorage'…rom 'Window': Access is denied for this document."
+            },
+            {
+              "name": "code",
+              "type": "number",
+              "value": "18"
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "value": "SecurityError"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document."
+            }
+          ]
+        }
+      },
+      "executionContextId": 1
+    }
+  ],
+  "state": {
+    "url": "chrome-error://chromewebdata/",
+    "text": "흠… 이 페이지에 연결할 수 없습니다.\n\nlocalhost 연결을 거부했습니다.\n\n다음을 시도해 보세요.\n\n웹에서 localhost 검색\n연결을 확인하는 중\n프록시 및 방화벽 점검 중\nERR_CONNECTION_REFUSED\n새로 고침"
+  }
+}

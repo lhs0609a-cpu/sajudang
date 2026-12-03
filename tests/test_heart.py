@@ -138,21 +138,12 @@ def test_looking_back_never_invents_an_event():
 # ③ 위로가 셈에서 나오는가
 # ══════════════════════════════════════════════════════════
 def test_comfort_is_counted_not_soothed():
-    """
-    ★ "괜찮아요, 다 잘될 거예요" 는 이 집이 하지 않는 말입니다.
-      아무것도 금지하지 않아 어떤 관찰에서도 살아남습니다.
-
-      위로에도 **센 것**이 들어 있어야 합니다 — 없는 기운, 희소도.
-    """
-    for spec in ((1993, 11, 25, 15, 55, "M"), (2001, 7, 19, 8, 5, "F")):
-        rep = build_report(_f(spec), "t", "pungun", "one", "work", "INFP")
-        cut = next(c for c in rep["cuts"] if c["id"] == "solace")
-        body = TAG.sub("", cut["html"])
-        assert "여덟 글자에서" in body, body[:60]
-        assert "배치" in body, body[:60]
-        # 근거 줄이 이치와 출처를 달고 있어야 합니다.
-        assert "—" in (cut["source"] or ""), cut["source"]
-        assert "〔" in (cut["source"] or ""), cut["source"]
+    for spec in ((1993,11,25,15,55,'M'),(2001,7,19,8,5,'F')):
+        rep=build_report(_f(spec),'t','pungun','one','work','INFP')
+        c=next(c for c in rep['cuts'] if c['id']=='solace')
+        assert '계산표에서 뜻이' in c['html']
+        assert '실제 성격이나 경험을 측정한 값이 아니' in c['html']
+        assert '글자' in c['source']
 
 
 def test_hope_never_promises():
@@ -179,22 +170,14 @@ def test_hope_never_promises():
 # ④ 스무 사람의 온도가 다른가
 # ══════════════════════════════════════════════════════════
 def test_twenty_people_comfort_differently():
-    """
-    ★ 스무 사람이 **같은 위로**를 하면 그건 위로가 아니라 안내문입니다.
-      삼거리 노파는 웃기고 연담은 울려야 합니다. 본문은 셈에서 나오니
-      한 벌로 두고, 온도만 곁말로 스물을 갈랐습니다 (flavor.SIDE).
-    """
-    f = _f()
-    tails = {}
+    f=_f()
     for lens in lens_mod.released():
-        tier = "one" if lens.get("price") else "free"
-        rep = build_report(f, "t", lens["id"], tier, "work", "INFP")
-        cut = next(c for c in rep["cuts"] if c["id"] == "solace")
-        side = re.findall(r'<p class="side">(.*?)</p>', cut["html"], re.S)
-        assert side, "%s 가 제 온도로 위로하지 않소" % lens["id"]
-        tails[lens["id"]] = TAG.sub("", side[-1]).strip()
-    assert len(set(tails.values())) == len(tails), \
-        "같은 말로 위로하는 캐릭터가 있소"
+        r=build_report(f,'t',lens['id'],'one' if lens.get('price') else 'free','work','INFP')
+        c=next(c for c in r['cuts'] if c['id']=='solace')
+        assert '계산으로 확인하지 못하는 것' in c['html']
+        from engine.character_speech import render
+        assert render('실제 성격이나 경험을 측정한 값이 아니오.',lens['id'],'work',f.sex) in c['html']
+        assert c['html']==c['reader_html']
 
 
 def test_the_two_new_cuts_pass_the_guard():

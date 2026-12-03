@@ -1,26 +1,9 @@
 /** Editorial invitations, not claims of a calculated personal outcome. */
-export const CHARACTER_QUESTIONS: Record<string, string> = {
-  pungun: '버틸 힘은 있는데, 왜 같은 자리에서 다시 막힐까?',
-  baegun: '더 노력하기 전에, 내게 먼저 필요한 조건은?',
-  cheongam: '신중한 성격일까, 결정을 늦추는 습관일까?',
-  sigye: '예전에는 통하던 방식이 지금도 통할까?',
-  eunbyeol: '내가 아는 나와 사주가 읽는 나는 어디서 다를까?',
-  jeokhyeol: '끌리는 마음과 감당할 수 있는 관계는 같을까?',
-  monghwa: '새로운 것이 좋은 걸까, 지금을 벗어나고 싶은 걸까?',
-  seoyeok: '남에게 좋은 선택이 나에게도 좋은 선택일까?',
-  paeseon: '더 얻어야 풀릴까, 하나를 내려놓아야 풀릴까?',
-  myeonsang: '밖에서는 괜찮은데 가까운 사람 앞에서는 왜 달라질까?',
-  wolha: '가까워지고 싶은데, 왜 먼저 거리를 두게 될까?',
-  hongmae: '관계를 지키려다 내가 원하는 조건을 놓친 건 아닐까?',
-  yeondam: '다시 연락하고 싶은 마음에서, 내가 먼저 볼 것은?',
-  hwagyeong: '말로 설명하는 나와 행동으로 드러나는 나는 같을까?',
-  haengsu: '분명 열심히 버는데, 왜 내 몫은 남지 않을까?',
-  hunjang: '아는 것이 많은데, 왜 시작 앞에서는 망설일까?',
-  yakcho: '쉬고 있어도 마음이 일을 놓지 못하는 까닭은?',
-  ilgwan: '상황은 바뀌었는데, 나는 같은 기준을 붙들고 있을까?',
-  nopa: '오래 해온 선택이 지금의 나에게도 맞을까?',
-  dongja: '답을 더 찾기 전에, 오늘은 무엇을 내려놓을까?',
-};
+import paidQuestions from '../../../seed/character-paid-questions.json';
+
+export const CHARACTER_QUESTIONS: Record<string, string> = Object.fromEntries(
+  Object.entries(paidQuestions).map(([id, questions]) => [id, questions[0].question]),
+);
 
 /** Questions describe the existing chapter; they do not add new predictions. */
 export const CHAPTER_QUESTIONS: Record<string, string> = {
@@ -39,7 +22,7 @@ export const CHAPTER_QUESTIONS: Record<string, string> = {
   baegun_johu: '지금 나에게 필요한 것은 속도일까, 여유일까?',
   baegun_seupjo: '내 기운의 균형은 어느 쪽으로 기울어 있을까?',
   baegun_cure: '더 채울 것과 덜어낼 것은 어떻게 다를까?',
-  cheongam_gyeok: '여러 재주 중 내 명식의 중심에 놓인 것은?',
+  cheongam_gyeok: "여러 재주 중 내 계산한 사주의 중심에 놓인 것은?",
   cheongam_paint: '내 성향을 한 장면으로 그리면 무엇이 보일까?',
   cheongam_bone: '선택이 바뀌어도 남는 내 성향의 뼈대는?',
   sigye_now: '나는 지금 어떤 흐름의 한가운데에 있을까?',
@@ -51,7 +34,7 @@ export const CHAPTER_QUESTIONS: Record<string, string> = {
   wolha_seat: '가까운 사람 앞에서 드러나는 내 모습은?',
   wolha_thread: '내 사주에서 관계를 잇는 실마리는 무엇일까?',
   wolha_far: '거리를 두는 관계와 가까이 두는 관계는 어떻게 다를까?',
-  hwagyeong_mirror: '내가 보는 나와 명식에 비친 나는 같을까?',
+  hwagyeong_mirror: "내가 보는 나와 계산한 사주에 비친 나는 같을까?",
   hwagyeong_seat: '가까운 관계에서 유독 달라지는 모습은?',
   hwagyeong_edge: '나도 모르게 한쪽으로 기우는 힘은 무엇일까?',
   myeonsang_palace: '각 자리에 놓인 글자는 내 삶의 무엇을 비출까?',
@@ -66,15 +49,15 @@ export const CHAPTER_QUESTIONS: Record<string, string> = {
   haengsu_flow: '애쓴 힘이 내 몫으로 돌아오는 흐름일까?',
   haengsu_hold: '버는 것과 쥐고 있는 것, 내 사주에서는 어떻게 다를까?',
   haengsu_book: '때가 바뀌면 돈을 읽는 관점도 달라질까?',
-  ilgwan_term: '태어난 절기의 경계가 내 명식에 남긴 것은?',
-  ilgwan_count: '내 명식의 해석을 가르는 계산의 기준은?',
+  ilgwan_term: "태어난 절기의 경계가 내 계산한 사주에 남긴 것은?",
+  ilgwan_count: "내 계산한 사주의 해석을 가르는 계산의 기준은?",
   ilgwan_map: '내 대운의 시작과 경계는 어떻게 정해졌을까?',
   yakcho_lean: '한쪽으로 쏠린 생활을 돌아볼 단서는 무엇일까?',
   yakcho_fill: '나에게 부족한 여유는 어떤 관점으로 읽힐까?',
   yakcho_pace: '내 속도를 다시 살펴볼 자리는 어디일까?',
   yeondam_trace: '관계를 돌아볼 때 내 글자에서 먼저 볼 것은?',
   yeondam_lack: '사람에게서 채우려 했던 내 몫은 무엇일까?',
-  yeondam_ask: '지금 묻는 관계는 내 명식의 어디와 이어질까?',
+  yeondam_ask: "지금 묻는 관계는 내 계산한 사주의 어디와 이어질까?",
   jeokhyeol_spin: '내 마음이 강하게 쏠리는 쪽은 어떻게 읽힐까?',
   jeokhyeol_ask: '이 고민에 유독 힘을 쓰는 이유는 무엇일까?',
   jeokhyeol_ask2: '끌리는 대로 움직일 때 함께 살펴야 할 것은?',

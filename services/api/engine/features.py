@@ -105,6 +105,7 @@ class Features:
 
     # ── 투명성 ──
     correction: dict
+    sun_signs: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -340,7 +341,7 @@ def build_features(chart: Chart, as_of: Optional[date] = None) -> Features:
         sinsal=sinsal_mod.find(chart),
         gongmang=sinsal_mod.gongmang(day_gan, day_ji),
         helpers=[], ancestor={}, palaces=sinsal_mod.palaces(chart),
-        correction=_correction_dict(chart),
+        correction=_correction_dict(chart), sun_signs=_st.sun_signs(chart.birth_year,chart.birth_instant_utc,chart.hour_known),
     )
     # 조상 해석은 용신을 쓰므로 Features 가 다 채워진 뒤에 붙인다
     feats.helpers = sinsal_mod.helpers(chart, feats)

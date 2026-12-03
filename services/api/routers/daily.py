@@ -30,7 +30,8 @@ def get_daily(chart_id: str, concern: str | None = None) -> DailyResponse:
       읽은 것을 덮지 않습니다.
     """
     today = korea_today()
-    key = "daily:%s:%s:%s" % (chart_id, today.isoformat(), concern or "-")
+    from engine.concern_reading import VERSION
+    key = "daily:%s:%s:%s:%s" % (VERSION,chart_id, today.isoformat(), concern or "-")
     cached = store.get_json(key)
     if cached is not None:
         return DailyResponse(**cached)

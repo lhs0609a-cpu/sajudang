@@ -54,7 +54,7 @@ export default function Voyage({
     return (
       <section className="voyage" aria-labelledby="voyage-h">
         <h2 id="voyage-h">내 항해</h2>
-        <p className="vsay" role="alert">지금 어디까지 왔는지 세지 못했소.</p>
+        <p className="vsay" role="alert">지금 어디까지 왔는지 세지 못했어요.</p>
         <button className="btn gh" onClick={() => setRetry((n) => n + 1)}>
           다시 세어 보기
         </button>
@@ -65,7 +65,7 @@ export default function Voyage({
     return (
       <section className="voyage" aria-labelledby="voyage-h">
         <h2 id="voyage-h">내 항해</h2>
-        <p className="vsay" role="status">세는 중이오…</p>
+        <p className="vsay" role="status">세는 중이에요…</p>
       </section>
     );
   }
@@ -74,7 +74,7 @@ export default function Voyage({
     <section className="voyage" aria-labelledby="voyage-h">
       <h2 id="voyage-h">내 항해</h2>
       <p className="vsay">
-        일곱 자리 가운데 <b>{j.done}</b>자리를 지나오셨소.
+        일곱 자리 가운데 <b>{j.done}</b>자리를 지나오셨어요.
       </p>
 
       <div className="vbar" role="img"
@@ -88,7 +88,7 @@ export default function Voyage({
             <i className="vmark" aria-hidden="true">{MARK[s.state]}</i>
             <b>{s.title}</b>
             <small>
-              {s.state === "done" ? "지났소" : s.state === "now" ? "지금 여기" : "아직"}
+              {s.state === "done" ? "지났어요" : s.state === "now" ? "지금 여기" : "아직"}
             </small>
           </li>
         ))}
@@ -102,8 +102,8 @@ export default function Voyage({
         </div>
       ) : (
         <div className="vnext">
-          <b>다 지나오셨소</b>
-          <p>이제는 때를 두고 다시 보는 자리요.</p>
+          <b>다 지나오셨어요</b>
+          <p>이제는 때를 두고 다시 보는 자리예요.</p>
         </div>
       )}
     </section>

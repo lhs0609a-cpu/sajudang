@@ -66,7 +66,7 @@ export default function ActOut({
       <CharacterSpeech><p>{children}</p></CharacterSpeech>
       {next && (
         <p className="nextname">
-          다음 자리 — <b>「{next}」</b>
+          다음 화면 — <b>「{next}」</b>
         </p>
       )}
     </div>

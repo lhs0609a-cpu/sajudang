@@ -1,0 +1,98 @@
+[
+  {
+    "id": "study",
+    "label": "공부 습관",
+    "lens": "hunjang",
+    "concern": "work",
+    "question": "공부해도 성적이 안 오르는 이유는 뭘까?",
+    "focus": "공부 시간과 실제로 떠올릴 수 있는 내용, 복습 간격을 구분한다"
+  },
+  {
+    "id": "exam",
+    "label": "시험 준비",
+    "lens": "hunjang",
+    "concern": "work",
+    "question": "이번 시험에 합격할 수 있을까?",
+    "focus": "시간 배분, 오답의 원인, 실전 연습을 구분한다"
+  },
+  {
+    "id": "license",
+    "label": "자격증",
+    "lens": "hunjang",
+    "concern": "work",
+    "question": "이 자격증을 따면 취업에 도움이 될까?",
+    "focus": "응시 준비와 취득 후 활용처, 준비에 쓸 시간을 구별한다"
+  },
+  {
+    "id": "home",
+    "label": "내 집 마련",
+    "lens": "haengsu",
+    "concern": "real_estate",
+    "question": "지금 집을 살까, 더 기다릴까?",
+    "focus": "거주 기간, 고정 지출, 계약 뒤 유지비를 비교한다"
+  },
+  {
+    "id": "rent",
+    "label": "전월세·이사",
+    "lens": "ilgwan",
+    "concern": "real_estate",
+    "question": "이번에 이사할까, 계약을 연장할까?",
+    "focus": "만기·입주·보증금 반환 일정과 확인되지 않은 조건을 구별한다"
+  },
+  {
+    "id": "stock",
+    "label": "주식",
+    "lens": "haengsu",
+    "concern": "money",
+    "question": "지금 가진 주식, 더 오를까 떨어질까?",
+    "focus": "보유 이유, 자금 사용 기한, 한 곳에 몰린 위험을 분리한다"
+  },
+  {
+    "id": "coin",
+    "label": "코인",
+    "lens": "ilgwan",
+    "concern": "money",
+    "question": "지금 가진 코인, 오를까 떨어질까?",
+    "focus": "변동성에 노출된 생활비, 급한 판단의 계기, 확인하지 않은 정보를 구별한다"
+  },
+  {
+    "id": "business",
+    "label": "창업·장사",
+    "lens": "haengsu",
+    "concern": "work",
+    "question": "이 사업으로 돈을 벌 수 있을까?",
+    "focus": "매출과 순수익, 원가, 노동시간, 반복 주문을 대조한다"
+  },
+  {
+    "id": "job",
+    "label": "이직",
+    "lens": "cheongam",
+    "concern": "work",
+    "question": "지금 회사를 그만두고 옮겨도 될까?",
+    "focus": "두 직장의 역할, 결정권과 선택을 뒤집을 정보를 비교한다"
+  },
+  {
+    "id": "crush",
+    "label": "썸·짝사랑",
+    "lens": "wolha",
+    "concern": "love",
+    "question": "그 사람도 나를 좋아할까?",
+    "focus": "직접 주고받은 표현과 혼자 기대한 반응을 구별한다"
+  },
+  {
+    "id": "marry",
+    "label": "결혼·동거",
+    "lens": "hongmae",
+    "concern": "love",
+    "question": "이 사람과 결혼해도 될까?",
+    "focus": "생활비와 가사, 가족 일정을 실제 시간 부담으로 비교한다"
+  },
+  {
+    "id": "reunion",
+    "label": "재회·연락",
+    "lens": "yeondam",
+    "concern": "love",
+    "question": "헤어진 사람과 다시 만날 수 있을까?",
+    "focus": "안부·사과·응답 기대를 구별하고 상대가 밝힌 경계를 존중한다"
+  }
+]

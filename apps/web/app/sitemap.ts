@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { PUBLIC_PAGES, SITE } from "@/lib/site";
+import { journalPosts, journalStamp } from "@/lib/journal";
+import { dreamPosts } from "@/lib/dream";
 
 /**
  * 크롤러가 걸어 다닐 길 (§26).
@@ -20,10 +22,27 @@ import { PUBLIC_PAGES, SITE } from "@/lib/site";
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const at = new Date();
-  return PUBLIC_PAGES.filter((p) => p.inSitemap).map((p) => ({
+  const pages: MetadataRoute.Sitemap = PUBLIC_PAGES.filter((p) => p.inSitemap).map((p) => ({
     url: `${SITE}${p.path}`,
     lastModified: at,
     changeFrequency: p.changeFrequency,
     priority: p.priority,
   }));
+  // 읽을거리 글 — 날짜는 **글머리에 적힌 날**(고친 날 · 없으면 쓴 날)입니다.
+  // 빌드 시각이 아니오 — 배포할 때마다 전 글이 「바뀌었다」고 하면 lastmod 를
+  // 아무도 안 믿습니다 (docs/15 §8).
+  const posts: MetadataRoute.Sitemap = journalPosts().map((p) => ({
+    url: `${SITE}/journal/${p.slug}`,
+    lastModified: journalStamp(p),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+  // 꿈 글 — 사주와 나뉜 자리. 목록은 PUBLIC_PAGES 의 /dream 한 줄이 맡습니다.
+  const dreams: MetadataRoute.Sitemap = dreamPosts().map((p) => ({
+    url: `${SITE}/dream/${p.slug}`,
+    lastModified: new Date(p.date + "T00:00:00+09:00"),
+    changeFrequency: "monthly",
+    priority: 0.5,
+  }));
+  return [...pages, ...posts, ...dreams];
 }

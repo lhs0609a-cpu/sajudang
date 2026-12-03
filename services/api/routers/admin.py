@@ -43,6 +43,32 @@ import store
 
 router = APIRouter(prefix="/v1/admin", tags=["admin"])
 
+from content_review import Review as ContentReview
+
+
+@router.get("/content-review")
+def get_content_review(x_funnel_key: str | None = Header(default=None),
+                       x_admin_token: str | None = Header(default=None)):
+    _guard(x_funnel_key, x_admin_token)
+    from content_review import dashboard
+    return dashboard()
+
+
+@router.post("/content-review")
+def save_content_review(req: ContentReview, x_funnel_key: str | None = Header(default=None),
+                        x_admin_token: str | None = Header(default=None)):
+    actor = _guard(x_funnel_key, x_admin_token)
+    from content_review import save
+    return save(req, actor)
+
+
+@router.get("/quality")
+def quality_scores(x_funnel_key: str | None = Header(default=None),
+                   x_admin_token: str | None = Header(default=None)):
+    _guard(x_funnel_key, x_admin_token)
+    from quality_dashboard import dashboard
+    return dashboard()
+
 
 @router.get("/refund-reviews")
 def refund_reviews(x_funnel_key: str | None = Header(default=None),
@@ -301,22 +327,25 @@ def screens(x_funnel_key: str | None = Header(default=None),
       화면은 표본 하나를 진짜로 돌리고, 코드에 박힌 화면은 그 글을
       그대로 읽습니다. 그러니 문장을 고치면 이 숫자가 바로 움직입니다.
 
-    ★ 캐시를 안 겁니다
-
-      고치고 새로 고쳤는데 옛 점수가 나오면 도구를 안 믿게 됩니다.
-      스무 화면 재는 데 1초가 안 걸립니다.
+    개발 중에는 매번 재고, 배포본에서는 최대 60초 동안 결과를 공유합니다.
+    여러 관리자 화면이 동시에 열려도 같은 표본을 중복 계산하지 않습니다.
+    응답의 at은 실제 측정 시각입니다.
     """
     _guard(x_funnel_key, x_admin_token)
     from engine import screenscan
 
-    # 코드를 고치면 바로 다시 읽어야 합니다. lru_cache 를 비웁니다.
-    screenscan._screens.cache_clear()
-    rows = screenscan.scan_all()
-    return {
-        "at": datetime.now().isoformat(timespec="seconds"),
-        "summary": screenscan.summary(rows),
-        "screens": rows,
-    }
+    from admin_measurements import measure
+    def calculate():
+        screenscan._screens.cache_clear()
+        rows = screenscan.scan_all()
+        return {
+            "at": datetime.now().isoformat(timespec="seconds"),
+            "summary": screenscan.summary(rows),
+            "screens": rows,
+        }
+    # Development reads current source on every request. Immutable deployed
+    # snapshots share one result for up to 60 seconds, with its measured time.
+    return calculate() if screenscan.source_mode() == 'source' else measure('screens', calculate)
 
 
 @router.get("/worth")
@@ -336,16 +365,18 @@ def worth(x_funnel_key: str | None = Header(default=None),
       연출 점수와 같은 규칙입니다 — 표본 명식을 **진짜로 돌려**
       리포트를 짓고 그 글을 셉니다. 뱅크를 고치면 숫자가 바로 움직입니다.
 
-    ★ 캐시를 안 겁니다
-
-      고치고 새로 고쳤는데 옛 점수가 나오면 도구를 안 믿게 됩니다.
-      표본 여섯 사람 × 고민 여섯이라 한두 초입니다.
+    개발 중에는 매번 재고, 배포본에서는 최대 60초 동안 결과를 공유합니다.
+    점수를 바꾸지 않고 동일한 표본의 중복 계산만 합칩니다.
     """
     _guard(x_funnel_key, x_admin_token)
     from engine import worth as worth_mod
 
-    worth_mod.clear()
-    return worth_mod.score()
+    from admin_measurements import measure
+    from engine import screenscan
+    def calculate():
+        worth_mod.clear()
+        return worth_mod.score()
+    return calculate() if screenscan.source_mode() == 'source' else measure('worth', calculate)
 
 
 @router.get("/ping")

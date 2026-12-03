@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('population_audit', ROOT/'tools/audit-reading-population.py')
 a = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(a)
-FOCUS = ['spine_depth', 'spine_scene', 'why', 'lack', 'daeun_now']
+from engine.reading_chapters import TITLES as CHAPTER_TITLES
+FOCUS = list(dict.fromkeys(['spine_depth', 'spine_scene', 'why', 'lack', 'daeun_now', 'yongsin', *CHAPTER_TITLES]))
 
 def normalize(s):
     # Do not give credit for changed dates, counts, Han characters, or spacing.
@@ -77,7 +78,7 @@ def main():
                 print(f'{opts.label}: {len(rows)}/{len(entries)} ({time.monotonic()-start:.0f}s)', flush=True)
     summary = {'commit': subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
                'count': len(rows), 'as_of': '2026-09-29',
-               'controls': 'Same character, concern and all five selected answers within each 500-person group; only birth inputs vary.',
+               'controls': f'Same character, concern and all five selected answers within each character group ({opts.count // 20} samples per character); only birth inputs vary.',
                'normalization': 'Remove Arabic numbers, Han characters and whitespace; exclude chart, collapsed evidence and tables.',
                'full': stats(r['full'] for r in rows), 'normalized_full': stats(r['normalized'] for r in rows),
                'characters': {}, 'elapsed_seconds': round(time.monotonic()-start, 1)}

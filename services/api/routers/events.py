@@ -12,7 +12,7 @@ GET  /v1/funnel — 퍼널 조회 (열쇠 필요).
 from __future__ import annotations
 
 
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Header, Query
 from keyguard import require_key as _guard
 from pydantic import BaseModel, Field
 
@@ -63,7 +63,7 @@ def clear_events(x_funnel_key: str | None = Header(default=None)) -> dict:
 
 
 @router.get("/funnel")
-def get_funnel(x_funnel_key: str | None = Header(default=None)) -> dict:
+def get_funnel(x_funnel_key: str | None = Header(default=None), version: int = Query(default=3, ge=2, le=3)) -> dict:
     """
     ★ 열쇠가 없으면 막습니다.
 
@@ -72,7 +72,7 @@ def get_funnel(x_funnel_key: str | None = Header(default=None)) -> dict:
     쪽이 기본이면 언젠가 그대로 배포됩니다.
     """
     _guard(x_funnel_key)
-    return analytics.funnel()
+    return analytics.funnel(version=version)
 
 
 @router.get("/experiments")
@@ -83,3 +83,24 @@ def get_experiments(x_funnel_key: str | None = Header(default=None),
     import experiments
     import store
     return experiments.summary(analytics._rows(), [o for _,o in store.scan("order:") if o])
+
+
+@router.get('/experiments/free-reading')
+def free_reading_experiment(x_funnel_key: str | None = Header(default=None),
+                            x_admin_token: str | None = Header(default=None)) -> dict:
+    from keyguard import require_admin
+    import free_conversion,store
+    require_admin(x_funnel_key,x_admin_token)
+    orders=[o for _,o in store.scan('order:',limit=100000) if o]
+    return free_conversion.summary(analytics._rows(),orders,scan_capped=len(orders)>=100000)
+
+
+@router.get('/reading-retention')
+def reading_retention(x_funnel_key: str | None = Header(default=None),
+                      x_admin_token: str | None = Header(default=None)) -> dict:
+    from keyguard import require_admin
+    from reading_retention import summary
+    import store
+    require_admin(x_funnel_key,x_admin_token)
+    orders=[o for _,o in store.scan('order:',limit=100000) if o]
+    return summary(analytics._rows(),orders=orders,scan_capped=len(orders)>=100000)

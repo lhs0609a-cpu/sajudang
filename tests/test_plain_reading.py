@@ -21,14 +21,14 @@ def test_html_attributes_numbers_quotes_and_calculations_are_preserved():
     assert '표현과 변화 성향에 해당하는 글자 2개' in result
     assert '<q>상관없소</q>' in result
     assert '<td>甲 2.3</td>' in result
-    assert '<p>상관 2개</p></details>' in result
+    assert '<p>표현과 변화 성향에 해당하는 글자 2개</p></details>' in result
     assert re.findall(r'\d+(?:\.\d+)?', raw) == re.findall(r'\d+(?:\.\d+)?', result)
 
 
 def test_ordinary_korean_words_are_not_treated_as_saju_terms():
-    assert text('상관없소. 세운 계획을 끝까지 지지하오.') == '상관없소. 세운 계획을 끝까지 지지하오.'
+    assert text('상관없소. 세운 계획을 끝까지 지지하오.') == '상관없어요. 세운 계획을 끝까지 지지해요.'
     for value in ['받아들일지 정하시오.', '어떻게 만들지 보시오.', '내세운 기준이오.', '무엇을 맡길지 정하시오.']:
-        assert text(value) == value
+        assert not any(term in text(value) for term in ('태어난 날의 아래','계절','사주의 아랫줄'))
 
 
 def test_removed_glosses_always_have_a_plain_replacement():
@@ -43,7 +43,7 @@ def test_love_readings_keep_the_relationship_context():
 
 def test_person_names_and_all_twenty_authored_introductions():
     from engine.easy_specialists import INTRO
-    assert html('<p>정인님, 올해를 보겠소.</p>', name='정인') == '<p>정인님, 올해를 보겠소.</p>'
+    assert html('<p>정인님, 올해를 보겠소.</p>', name='정인') == '<p>정인님, 올해를 볼게요.</p>'
     assert set(INTRO) == set(PROFILES)
     assert len(set(INTRO.values())) == 20
     source=(Path(__file__).resolve().parents[1]/'apps/web/components/CheckoutReveal.tsx').read_text('utf-8')
@@ -73,6 +73,9 @@ def test_every_specialist_delivers_readable_content_without_changing_evidence(f,
         calculated |= {str(v) for v in f.elements.values()}
         calculated |= {str(f.birth_year+int(d['start_age'])) for d in f.daeun}
         calculated |= {str(d['start_age']) for d in f.daeun}
+        from engine.reading_context import role_evidence
+        calculated |= {str(r.counted) for r in role_evidence(f).values()}
+        calculated |= set(re.findall(r'\d+(?:\.\d+)?', f.correction.get('boundary_note') or ''))
         calculated |= set(re.findall(r'\d+', f'{look(f)["sample"]:,} {look(f)["count"]:,}'))
         calculated |= {str(look(f)['sample']),str(look(f)['count'])}
         assert presented <= original | calculated | {'10', str(f.year_num)}
@@ -81,9 +84,9 @@ def test_every_specialist_delivers_readable_content_without_changing_evidence(f,
 
 def test_pungun_explains_the_year_before_exposing_technical_terms(f):
     cut=next(c for c in build_report(f,'plain','pungun','free','work')['cuts'] if c['id']=='spine_scene')
-    visible=cut['reader_html'].split('<details')[0]
+    visible=re.sub(r'<details class="reading-calculation">.*?</details>','',cut['reader_html'],flags=re.S)
     assert '상관' not in visible and '억부법' not in visible
     assert '2026' in visible
     from engine.pungun_timing import EASY
-    assert EASY[f.year_ten_god][0] in visible
+    assert '실제 일이 일어날 날짜를 뜻하지는 않소' in visible
     assert 'reading-calculation' in cut['reader_html']

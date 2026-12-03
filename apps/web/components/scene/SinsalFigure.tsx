@@ -376,7 +376,7 @@ export default function SinsalFigure({
       <figcaption>
         <b className="t">{f.title}</b>
         <span className="w">{f.who}</span>
-        {at && at.length > 0 && <span className="at">{at.join(" · ")}에 앉았소</span>}
+        {at && at.length > 0 && <span className="at">{at.join(" · ")}에 앉았어요</span>}
         <p className="b">{f.beside}</p>
       </figcaption>
     </figure>

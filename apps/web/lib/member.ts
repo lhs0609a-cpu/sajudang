@@ -1,36 +1,48 @@
 "use client";
 import {create} from 'zustand';
 import {useSession} from './store';
+import {topicAnswers} from './topic-answers';
+import {clearReadingIntent} from './reading-intent';
 import type {ReportResponse} from '@shared/chart';
 
 export type Member={id:string;username:string;session_id:string};
-export const useMember=create<{user:Member|null;ready:boolean;saveError:string|null}>(()=>({user:null,ready:false,saveError:null}));
+export const useMember=create<{user:Member|null;ready:boolean;saveError:string|null;authError:string|null}>(()=>({user:null,ready:false,saveError:null,authError:null}));
 const BASE='/api/backend/v1/account';
 let hydratePromise:Promise<void>|null=null;
 export async function memberCall<T=any>(path:string,body?:unknown,method?:string):Promise<T>{
-  const response=await fetch(BASE+path,{method:method??(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),20000);
+  try {
+  const response=await fetch(BASE+path,{method:method??(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:controller.signal});
   const data=await response.json();
-  if(!response.ok)throw new Error(data.detail||'보관함을 불러오지 못했습니다.');
+  if(!response.ok)throw Object.assign(new Error(data.detail||'보관함을 불러오지 못했습니다.'),{status:response.status});
   return data;
+  } catch(error) {
+    if(controller.signal.aborted)throw new Error(body?'응답 확인이 늦어졌습니다. 요청이 처리됐을 수 있으니 보관함이나 로그인 상태를 먼저 확인해 주세요.':'연결이 오래 걸립니다. 입력은 유지되니 다시 불러와 주세요.');
+    throw error;
+  } finally {clearTimeout(timeout);}
 }
 export function acceptMember(user:Member){
-  const previous=localStorage.getItem('sd.member-id');
-  if(previous && previous!==user.id)useSession.getState().reset();
-  localStorage.setItem('sd.member-id',user.id);
+  let previous=useMember.getState().user?.id,unavailable=false;
+  try{previous=previous??localStorage.getItem('sd.member-id')??undefined;}catch{unavailable=true;}
+  if((previous && previous!==user.id)||(!previous&&unavailable)){useSession.getState().reset();saved.clear();clearReadingIntent();}
+  try{localStorage.setItem('sd.member-id',user.id);}catch{/* Authentication remains valid in memory. */}
   useSession.getState().set({sessionId:user.session_id});
-  useMember.setState({user,ready:true,saveError:null});
+  useMember.setState({user,ready:true,saveError:null,authError:null});
 }
 export function clearMember(){
-  localStorage.removeItem('sd.member-id');sessionStorage.removeItem('sd.reading-intent');
-  Object.keys(sessionStorage).filter(key=>key.startsWith('sd.checkout')).forEach(key=>sessionStorage.removeItem(key));
-  useSession.getState().reset();useMember.setState({user:null,ready:true,saveError:null});
+  clearReadingIntent();
+  try{localStorage.removeItem('sd.member-id');}catch{}
+  try{sessionStorage.removeItem('sd.reading-intent');Object.keys(sessionStorage).filter(key=>key.startsWith('sd.checkout')).forEach(key=>sessionStorage.removeItem(key));}catch{}
+  useSession.getState().reset();useMember.setState({user:null,ready:true,saveError:null,authError:null});
   saved.clear();
 }
 export function hydrateMember(){
   if (hydratePromise) return hydratePromise;
+  useMember.setState({authError:null});
   hydratePromise=memberCall<{user:Member}>('/me')
     .then(data=>acceptMember(data.user))
-    .catch(()=>useMember.setState({ready:true}))
+    .catch(error=>useMember.setState({ready:true,authError:error.status===401?null:error.message}))
     .finally(()=>{hydratePromise=null;});
   return hydratePromise;
 }
@@ -41,11 +53,11 @@ export async function saveCurrentReading(report?:ReportResponse){
   if(report && report.chart_id!==s.chartId)return;
   // Account linking must not silently open a paid report before the reader does.
   const lens=report?.lens.id??s.cur,concern=report?.concern??s.concern,tier=report?.tier??'free';
-  const key=[member.id,s.chartId,lens,concern,s.axis4,tier,new Date().toDateString()].join(':');
-  if(saved.has(key))return saved.get(key);
-  const topic=s.topicPick?.concern===concern&&s.topicPick.choice
-    ? {choice:s.topicPick.choice,...(s.topicPick.choice2?{choice2:s.topicPick.choice2}:{}),...(s.topicPick.choice3?{choice3:s.topicPick.choice3}:{}),...(s.topicPick.choice4?{choice4:s.topicPick.choice4}:{}),...(s.topicPick.choice5?{choice5:s.topicPick.choice5}:{})}
+  const topic=s.topicPick?.concern===concern&&s.topicPick?.lensId===lens
+    ? topicAnswers(s.topicPick)
     : undefined;
+  const key=[member.id,s.chartId,lens,concern,s.axis4,s.name,tier,JSON.stringify(topic??{}),new Date().toDateString()].join(':');
+  if(saved.has(key))return saved.get(key);
   const task=memberCall('/save',{birth:{year:s.year,month:s.month,day:s.day,hour:s.hourKnown?s.hour:null,minute:s.hourKnown?s.minute:null,hour_known:s.hourKnown,sex:s.sex,birth_city:s.city},lens_id:lens,concern,axis4:s.axis4,name:s.name,tier,topic})
     .then(result=>{useMember.setState({saveError:null});window.dispatchEvent(new Event('sd:reading-saved'));return result;})
     .catch(error=>{saved.delete(key);useMember.setState({saveError:error.message});throw error;});

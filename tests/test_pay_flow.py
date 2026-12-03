@@ -54,13 +54,14 @@ def _prepare(app, sid="sess-pay-0001", tier="all"):
 
 
 def test_returning_reader_maximum_request_preserves_server_entitlements(app):
+    from engine.lens import view
     import store
     chart_id = _chart(app)
     sid = 'returning-reader-test'
     store.set_json('orders:' + sid, ['returning-order'])
     store.set_json('order:returning-order', {'session_id':sid, 'lens_id':'baegun', 'tier':'one', 'status':'paid'})
     for lens_id, expected in [('baegun','one'),('cheongam','free'),('baegun','one')]:
-        response = app.post('/v1/report', json={'chart_id':chart_id,'session_id':sid,'lens_id':lens_id,'tier':'all','concern':'work'})
+        response = app.post('/v1/report', json={'chart_id':chart_id,'session_id':sid,'lens_id':lens_id,'tier':'all','concern':view(lens_id)['concerns'][0]})
         assert response.status_code == 200, response.text
         assert response.json()['tier'] == expected
 
@@ -482,9 +483,10 @@ def test_health_says_why_payments_are_off(app):
 #   라고 적어 두었는데 실제로는 11~12컷 · 6탭이었습니다. 19,900원짜리
 #   디지털 콘텐츠이고 같은 화면에 청약철회 제한 고지가 붙습니다.
 def _tiers(app, lens_id="yeondam"):
+    from engine.lens import view
     r = app.post("/v1/pay/tiers", json={
         "chart_id": _chart(app), "lens_id": lens_id,
-        "concern": "love", "axis4": "INFP",
+        "concern": view(lens_id)["concerns"][0], "axis4": "INFP",
     })
     assert r.status_code == 200, r.text
     return r.json()["tiers"]
@@ -515,7 +517,7 @@ def test_tiers_report_the_real_cut_count():
             "concern": "love", "axis4": "INFP"})
         assert r.status_code == 200, r.text
         f = Features(**load_features(cid))
-        released = [l["id"] for l in lens_mod.released()]
+        released = [l["id"] for l in lens_mod.released() if lens_mod.covers(l["id"], "love")]
         for t in r.json()["tiers"]:
             if t["id"] == "one":
                 rep = build_report(f, cid, "yeondam", "one", "love", "INFP")
@@ -733,7 +735,7 @@ def test_paying_only_the_monthly_does_not_unlock_the_price_ladder(app):
 
     r = app.post("/v1/report", json={
         "chart_id": _chart(app), "lens_id": "pungun", "tier": "one",
-        "session_id": "t-sub-only", "concern": "love"}).json()
+        "session_id": "t-sub-only", "concern": "work"}).json()
     ids = {c["id"] for c in r["cuts"]}
     assert r["tier"] == "sub", "달삯이 「이 자리 하나」로 올라섰습니다"
     assert "daeun_map" not in ids and "axis" not in ids, (

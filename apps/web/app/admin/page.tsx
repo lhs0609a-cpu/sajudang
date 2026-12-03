@@ -26,7 +26,9 @@ import AssetBoard from "@/components/AssetBoard";
 
 import ExperimentPanel from '@/components/ExperimentPanel';
 import RefundReviews from '@/components/RefundReviews';
-const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+import QualityDashboard from '@/components/QualityDashboard';
+import ContentReview from '@/components/ContentReview';
+import { API_BASE as BASE } from '@/lib/api';
 const KEY = "sd.adminkey";
 const TOK = "sd.admintoken";
 /*
@@ -50,7 +52,7 @@ type Overview = {
     by_tier: Record<string, number>; by_lens: Record<string, number>;
   };
   /*
-   * 지금 막힌 자리. 주인이 가장 먼저 묻는 것은 「뭐 터진 거 없소?」 입니다.
+   * 지금 오류 현황. 주인이 가장 먼저 묻는 것은 「뭐 터진 거 없소?」 입니다.
    * (services/api/routers/admin._trouble)
    */
   trouble?: {
@@ -66,6 +68,10 @@ type Overview = {
   };
   live: { sessions_seen: number; active_15m: number };
   funnel: {
+    version?: number;
+    qa_browsers?: number;
+    comparisons?: {dimension:string;value:number;visitors:number;mature:number;buyers:number;first_reading:number;conversion:number|null}[];
+    journey_events?: {name:string;stage:number|null;n:number|null;browsers:number;mature_browsers:number}[];
     sessions?: number;
     immature_sessions?: number;
     context_missing?: number;
@@ -82,7 +88,7 @@ type Overview = {
 };
 
 /*
- * 연출 점수 — 화면마다 「다음 화가 보고 싶어지는가」.
+ * 연출 점수 — 화면마다 「화면 문구 자동 검사」.
  *
  * ★ 서버가 **실제로 나가는 글을 그 자리에서 재서** 냅니다.
  *   지어낸 숫자가 아니라, 문장을 고치면 바로 움직이는 값입니다.
@@ -216,7 +222,7 @@ export default function AdminPage() {
    *
    * ★ 손님이 시킨 것 (2026-09-03)
    *
-   *   "성신당 연출감사표는 항상 관리자페이지에서 실시간으로 연동되어
+   *   "사주당 연출감사표는 항상 관리자페이지에서 실시간으로 연동되어
    *   있는 점수표 볼 수 있게해줘. 수정하면 또 수정한거 파악해서
    *   점수가 매번 실시간으로 연동되어야해."
    *
@@ -255,9 +261,13 @@ export default function AdminPage() {
      *   것**이라 열쇠 칸으로 물러섭니다 — 옛 서버에서도 열쇠는 됩니다.
      */
     fetch(BASE + "/v1/admin/gate")
-      .then((r) => (r.ok ? r.json() : { login: false, key: true }))
+      .then((r) => {
+        if (r.status === 404) return {login:false,key:true};
+        if (!r.ok) throw new Error();
+        return r.json();
+      })
       .then(setGate)
-      .catch(() => setGate({ login: false, key: true }));
+      .catch(() => setErr("관리자 로그인 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."));
   }, []);
 
   const load = useCallback(async (k: string, t: string, quiet = false) => {
@@ -272,10 +282,10 @@ export default function AdminPage() {
       if (r.status === 401) {
         // 쪽지가 삭았을 수 있소. 지우고 로그인 칸으로 돌려보냅니다.
         if (t) { try { localStorage.removeItem(TOK); } catch { /* */ } setToken(""); }
-        throw new Error("문이 안 열리오. 다시 들어오시오.");
+        throw new Error("관리자 인증을 확인해 주세요. 다시 로그인해 주세요.");
       }
-      if (r.status === 503) throw new Error("주인 문이 아직 안 걸렸소.");
-      if (!r.ok) throw new Error("가져오지 못했소 (" + r.status + ")");
+      if (r.status === 503) throw new Error("관리자 로그인 설정이 아직 준비되지 않았어요.");
+      if (!r.ok) throw new Error("가져오지 못했어요 (" + r.status + ")");
       setData(await r.json());
       /*
        * ★ 연출 점수는 **매출과 함께** 받아 옵니다.
@@ -304,7 +314,7 @@ export default function AdminPage() {
         setWorth(null);
       }
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "가져오지 못했소.");
+      setErr(e instanceof Error ? e.message : "가져오지 못했어요.");
       // ★ 되풀이해 묻다 한 번 실패했다고 표를 지우지 않소.
       //   서버를 다시 띄우는 몇 초 동안 화면이 비면, 보던 자리를
       //   잃습니다. 이미 받아 둔 것은 그대로 두고 오류만 적습니다.
@@ -350,13 +360,13 @@ export default function AdminPage() {
         body: JSON.stringify({ email, password: pw }),
       });
       const got = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(got.detail ?? "들어가지 못했소.");
+      if (!r.ok) throw new Error(got.detail ?? "들어가지 못했어요.");
       // ★ 비밀번호는 여기서 버립니다. 브라우저에도 안 남깁니다.
       setPw("");
       try { localStorage.setItem(TOK, got.token); } catch { /* */ }
       setToken(got.token);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "들어가지 못했소.");
+      setErr(e instanceof Error ? e.message : "들어가지 못했어요.");
     } finally {
       setLogging(false);
     }
@@ -365,10 +375,10 @@ export default function AdminPage() {
   if ((!key && !token) || (err && !data)) {
     return (
       <main className="adm">
-        <h1>성신당 · 주인 자리</h1>
+        <h1>사주당 · 관리자</h1>
         <p className="sm">
-          매출과 이탈은 영업 정보라 문을 거오. 들어온 표는 이 기기에만
-          남소.
+          매출과 이탈은 영업 정보라 로그인이 필요해요. 로그인 정보는 이 기기에만
+          남아요.
         </p>
         {err && <p className="admerr">{err}</p>}
 
@@ -379,16 +389,18 @@ export default function AdminPage() {
         */}
         {gate?.login !== false && (
           <>
-            <input className="fld" type="email" autoComplete="username"
+            <label htmlFor="admin-email">아이디 (이메일)</label>
+            <input id="admin-email" className="fld" type="email" autoComplete="username"
                    placeholder="아이디 (이메일)"
                    value={email} onChange={(e) => setEmail(e.target.value)} />
-            <input className="fld mt" type="password"
+            <label htmlFor="admin-password">비밀번호</label>
+            <input id="admin-password" className="fld mt" type="password"
                    autoComplete="current-password" placeholder="비밀번호"
                    value={pw} onChange={(e) => setPw(e.target.value)}
                    onKeyDown={(e) => { if (e.key === "Enter") void signIn(); }} />
             <button className="btn mt" disabled={logging || !email || !pw}
                     onClick={() => void signIn()}>
-              {logging ? "여는 중이오" : "들어가겠소"}
+              {logging ? "여는 중이에요" : "들어갈게요"}
             </button>
           </>
         )}
@@ -399,8 +411,9 @@ export default function AdminPage() {
             접어 두되 없애지는 않소.
         */}
         <details className="admalt" open={gate?.login === false}>
-          <summary>열쇠로 열겠소 (도구용)</summary>
-          <input className="fld mt" type="password" placeholder="FUNNEL_KEY"
+          <summary>관리자 도구 키로 로그인</summary>
+          <label htmlFor="admin-tool-key">관리자 도구 키</label>
+          <input id="admin-tool-key" className="fld mt" type="password" placeholder="FUNNEL_KEY"
                  value={typed} onChange={(e) => setTyped(e.target.value)}
                  onKeyDown={(e) => {
                    if (e.key === "Enter") {
@@ -418,11 +431,11 @@ export default function AdminPage() {
 
         {gate && !gate.login && !gate.key && (
           <p className="admbad">
-            서버에 문이 하나도 안 걸렸소.
-            {" "}<code>.\dev.ps1 admin-pass</code> 로 아이디를 세우시오.
+            관리자 로그인 설정이 없어요.
+            {" "}<code>.\dev.ps1 admin-pass</code> 로 아이디를 만들어 주세요.
           </p>
         )}
-        <Link className="admlink" href="/">손님 화면으로</Link>
+        <Link className="admlink" href="/">이용자 화면으로</Link>
       </main>
     );
   }
@@ -439,7 +452,7 @@ export default function AdminPage() {
   return (
     <main className="adm">
       <div className="admtop">
-        <h1>성신당 · 주인 자리</h1>
+        <h1>사주당 · 관리자</h1>
         <div className="admmode">
           <span className="on">관리자</span>
           {/*
@@ -447,7 +460,8 @@ export default function AdminPage() {
               현황판은 **오늘 가게가 어떤가**를 보고, 관제탑은
               **무엇이 아직 안 됐는가**를 봅니다. 다른 물음입니다.
           */}
-          <Link className="admlink" href="/admin/tower">항해 관제탑</Link>
+          <Link className="admlink" href="/admin/tower">기능 준비 현황</Link>
+          <a className="admlink" href="#quality-dashboard">자동 검사와 미확인 항목</a>
           <button onClick={() => {
             s.set({ admin: true, adminSet: true });
             router.push("/?step=a1");
@@ -482,19 +496,19 @@ export default function AdminPage() {
               else localStorage.removeItem(GUEST);
             } catch { /* 막힌 브라우저 */ }
           }}>
-            {guest ? "잠긴 자리 다 열기" : "손님처럼 보기"}
+            {guest ? "잠긴 자리 다 열기" : "일반 이용자로 보기"}
           </button>
         </div>
       </div>
 
       <p className="sm">
         {guest
-          ? "지금은 손님처럼 보고 있소 — 값으로 잠긴 자리는 잠긴 대로 보이오."
-          : "주인으로 들어와 있는 동안은 값으로 잠긴 자리가 다 열리오. 손님에게는 그대로 잠겨 있소."}
+          ? "지금은 일반 이용자로 보고 있어요 — 유료 풀이는 잠긴 대로 보여요."
+          : "관리자로 들어와 있는 동안은 유료 풀이가 다 열려요. 손님에게는 그대로 잠겨 있어요."}
       </p>
 
       <p className="sm">
-        {busy ? "세는 중이오…" : data ? `기준 ${data.at}` : ""}
+        {busy ? "세는 중이에요…" : data ? `기준 ${data.at}` : ""}
         {" · "}
         {/*
           ★ 실시간인지 아닌지를 화면이 말해야 합니다. 안 적어 두면
@@ -504,7 +518,7 @@ export default function AdminPage() {
           {live ? "실시간 · 5초마다 (멈추기)" : "멈춤 (실시간으로)"}
         </button>
         {" · "}
-        <button className="lnk" onClick={() => void load(key, token)}>지금 다시 세기</button>
+        <button className="lnk" onClick={() => void load(key, token)}>지금 상태 새로고침</button>
         {" · "}
         <button className="lnk" onClick={() => {
           // 쪽지는 서버에서도 지웁니다 — 브라우저에서만 지우면
@@ -523,24 +537,25 @@ export default function AdminPage() {
         }}>나가기</button>
       </p>
 
+      <ContentReview accessKey={key} token={token} />
       {/* ── 값값 ─────────────────────────────────────────
           ★ 「돈」 위에 둡니다. 매출은 어제 일이고 이건 **지금 파는
             물건의 상태**라, 주인이 열자마자 봐야 하는 것이 이쪽입니다. */}
       {worth && (
         <section>
           <h2>자동 문장 검사 · v2</h2>
-          <p className="sm">문장 중복·출처 표기·분량을 검사하는 내부 지표이오. 실제 고객 만족도, 사주 정확도, 결제율을 뜻하지 않소.</p>
-          <p className="sm">문장 표본: 고정 명식 6개 × 고민 6개, 월하 렌즈. 가격·분량 축은 같은 명식의 유료 캐릭터를 비교하오. 전체 사용자나 모든 해석의 품질을 대표하지 않소.</p>
+          <p className="sm">문장 중복·내용을 가져온 곳 표기·분량을 검사하는 내부 확인할 수치예요. 실제 고객 만족도, 사주 정확도, 결제율을 뜻하지 않아요.</p>
+          <p className="sm">문장 표본: 고정 계산한 사주 6개 × 고민 6개, 월하 렌즈. 가격·분량 축은 같은 계산한 사주의 유료 캐릭터를 비교해요. 전체 사용자나 모든 해석의 품질을 대표하지 않아요.</p>
           <div className="worthtop">
             <div className={"worthbig g" + Math.min(4, Math.floor(worth.total / 20))}>
               <b>{worth.total}</b><span>/ 100</span>
             </div>
             <div className="worthsay">
-              <p className="grade">내부 검사 {worth.total}점</p>
-              <p className="sm">점수보다 조건에 맞는 해석과 실제 사용자 평가를 함께 확인하시오.</p>
+              <p className="grade">문구 규칙 검사 {worth.total}점</p>
+              <p className="sm">점수보다 조건에 맞는 해석과 실제 사용자 평가를 함께 확인해 주세요.</p>
               {worth.weakest.length > 0 && (
                 <p className="sm">
-                  먼저 볼 자리 —{" "}
+                  먼저 확인할 항목 —{" "}
                   {worth.weakest.map((w) => `${w.name}(${w.score})`).join(" · ")}
                 </p>
               )}
@@ -577,7 +592,7 @@ export default function AdminPage() {
           </table>
           <p className="sm">
             표본 여섯 사람 × 고민 여섯을 <b>그 자리에서 진짜로 돌려</b> 잰
-            값이오. 지어낸 숫자가 아니니, 뱅크를 고치면 여기가 바로 움직이오.
+            값이에요. 지어낸 숫자가 아니니, 풀이 문장 모음을 고치면 여기가 바로 달라져요.
             잰 때 {worth.at.replace("T", " ")}.
           </p>
         </section>
@@ -589,15 +604,15 @@ export default function AdminPage() {
         <div className="kpi">
           <div><b>{sales ? won(sales.revenue) : "—"}</b><span>총 매출</span></div>
           <div><b>{sales ? won(sales.revenue_today) : "—"}</b><span>오늘</span></div>
-          <div><b>{sales?.paid ?? "—"}</b><span>치른 건</span></div>
-          <div><b>{sales?.paid_today ?? "—"}</b><span>오늘 치른 건</span></div>
-          {/* ★ 없는 값은 0원으로 적지 않습니다. 치른 건이 없으면
+          <div><b>{sales?.paid ?? "—"}</b><span>결제 완료 건</span></div>
+          <div><b>{sales?.paid_today ?? "—"}</b><span>오늘 결제 완료 건</span></div>
+          {/* ★ 없는 값은 0원으로 적지 않습니다. 결제 완료 건이 없으면
               평균도 없습니다 — 시주를 열두 시로 채우지 않는 것과 같소. */}
           <div><b>{sales?.avg_order == null ? "—" : won(sales.avg_order)}</b>
                <span>건당 평균</span></div>
           <div><b>{sales?.close_rate == null ? "—" : sales.close_rate + "%"}</b>
                <span>주문 → 결제</span></div>
-          <div><b>{sales?.pending ?? "—"}</b><span>값만 매기고 안 치른 건</span></div>
+          <div><b>{sales?.pending ?? "—"}</b><span>값만 매기고 안 결제 완료 건</span></div>
           <div><b>{sales?.refunded ?? "—"}</b><span>환불</span></div>
         </div>
         {/*
@@ -620,13 +635,13 @@ export default function AdminPage() {
         )}
         {sales && sales.paid === 0 && (
           <p className="sm">
-            아직 치른 건이 없소. 실거래를 한 번도 안 돌려 봤다면
-            4,900원짜리로 한 번 해 보시오 — 결제 · 리포트 · 환불까지.
+            아직 결제 완료 건이 없어요. 실거래를 한 번도 안 돌려 봤다면
+            4,900원짜리로 한 번 해 보세요 — 결제 · 리포트 · 환불까지.
           </p>
         )}
       </section>
 
-      {/* ── 막힌 자리 ────────────────────────────────── */}
+      {/* ── 오류 현황 ────────────────────────────────── */}
       {/*
         ★ 주인이 화면을 열고 가장 먼저 묻는 것은 「지금 뭐 터진 거
           없소?」 입니다. 그런데 여기엔 매출과 이탈만 있었고 **막힌
@@ -635,36 +650,36 @@ export default function AdminPage() {
           이상하면 곧바로 여기를 봐야 하니까요.
       */}
       <section>
-        <h2>막힌 자리</h2>
+        <h2>오류 현황</h2>
         {!trouble ? (
-          <p className="sm">서버가 아직 이 자리를 안 내주오.</p>
+          <p className="sm">서버가 아직 이 자리를 안 내줘요.</p>
         ) : (
           <>
             <p className={trouble.enabled ? "sm" : "admbad"}>
-              <b>결제 문</b> — {trouble.gate}
+              <b>결제 서비스 상태</b> — {trouble.gate}
             </p>
             <div className="kpi">
               <div><b>{trouble.pay_start ?? "—"}</b><span>결제창까지 간 수</span></div>
-              <div><b>{trouble.pay_fail ?? "—"}</b><span>깨진 수</span></div>
+              <div><b>{trouble.pay_fail ?? "—"}</b><span>실패 수</span></div>
               <div><b>{trouble.fail_rate == null ? "—" : trouble.fail_rate + "%"}</b>
-                   <span>깨진 비율</span></div>
+                   <span>실패 비율</span></div>
               <div><b>{trouble.stale_pending_all}</b><span>안 치른 주문</span></div>
-              <div><b>{trouble.canceled_all}</b><span>물린 주문</span></div>
+              <div><b>{trouble.canceled_all}</b><span>취소된 주문</span></div>
             </div>
 
             {trouble.fail_rate != null && trouble.fail_rate >= 10 && (
               <p className="admbad">
-                <b>결제가 {trouble.fail_rate}% 깨지고 있소.</b> 열에 하나가
-                넘으면 손님 탓이 아니오 — PG 키 · 승인 주소(successUrl) ·
-                금액 불일치를 먼저 보시오.
+                <b>결제가 {trouble.fail_rate}% 깨지고 있어요.</b> 열에 하나가
+                넘으면 손님 탓이 아니에요 — PG 키 · 승인 주소(successUrl) ·
+                금액 불일치를 먼저 보세요.
               </p>
             )}
 
             {trouble.stale_pending.length > 0 && (
               <>
                 <p className="sm">
-                  값만 매겨 놓고 안 치른 주문. 결제창에서 물러선 자리요 —
-                  오래 묵은 것부터 보이오.
+                  값만 매겨 놓고 안 치른 주문. 결제창에서 물러선 자리예요 —
+                  오래 묵은 것부터 보여요.
                 </p>
                 <table className="admt">
                   <thead>
@@ -678,7 +693,7 @@ export default function AdminPage() {
                         <td>{o.tier ?? "—"} · {o.lens_id ?? "—"}</td>
                         <td className="n">{won(o.amount)}</td>
                         <td className="n">
-                          {o.age_min == null ? "모르오"
+                          {o.age_min == null ? "몰라요"
                             : o.age_min < 60 ? `${o.age_min}분`
                             : `${Math.floor(o.age_min / 60)}시간`}
                         </td>
@@ -691,7 +706,7 @@ export default function AdminPage() {
 
             {trouble.canceled.length > 0 && (
               <>
-                <p className="sm">물린 주문 — 환불하거나 PG 에서 취소된 것.</p>
+                <p className="sm">취소된 주문 — 환불하거나 PG 에서 취소된 것.</p>
                 <table className="admt">
                   <tbody>
                     {trouble.canceled.map((o) => (
@@ -709,7 +724,7 @@ export default function AdminPage() {
 
             {trouble.stale_pending_all === 0 && trouble.canceled_all === 0
               && (trouble.pay_fail ?? 0) === 0 && (
-              <p className="sm">막힌 자리가 없소.</p>
+              <p className="sm">오류 현황가 없어요.</p>
             )}
           </>
         )}
@@ -719,14 +734,14 @@ export default function AdminPage() {
       <section>
         <h2>사람</h2>
         <div className="kpi">
-          <div><b>{data?.live.active_15m ?? "—"}</b><span>지금 도는 사람</span></div>
+          <div><b>{data?.live.active_15m ?? "—"}</b><span>최근 15분 이용 기록</span></div>
           <div><b>{data?.funnel?.sessions ?? "—"}</b><span>입장 브라우저</span></div>
         </div>
       </section>
 
       {/* ── 연출 점수 ────────────────────────────────── */}
       <section>
-        <h2>다음 화가 보고 싶어지는가</h2>
+        <h2>화면 문구 자동 검사</h2>
         {!drama ? (
           /*
             ★ 「못 가져왔소」 한 줄은 **네트워크 실패**로 읽힙니다.
@@ -734,9 +749,8 @@ export default function AdminPage() {
               것이라, 무엇을 해야 하는지까지 적소.
           */
           <p className="sm">
-            점수를 못 가져왔소. 열쇠가 맞는지 보시고, 그래도 안 오면
-            그 서버에 <b>화면 소스가 없는 것</b>이오 —
-            {" "}<code>.\dev.ps1 api</code> 로 띄운 로컬에서 보시오.
+            검사 결과를 불러오지 못했어요. 관리자 인증과 서버 연결을 확인해 주세요.
+            문제가 계속되면 서버의 검사 기록을 확인해 주세요.
           </p>
         ) : drama.summary.source === "none" || !drama.summary.has_source ? (
           /*
@@ -752,19 +766,19 @@ export default function AdminPage() {
           */
           <div className="admbad">
             <p>
-              <b>이 서버에서는 연출 점수를 못 재오.</b>
+              <b>이 서버에서는 연출 점수를 못 재요.</b>
             </p>
             <p className="sm">
-              점수는 화면 글을 <b>소스째 읽어서</b> 세오. 배포
+              점수는 화면 글을 <b>소스째 읽어서</b> 세요. 배포
               이미지에는 <code>apps/web</code> 이 안 들어가서, 스물일곱
-              화면 중 엔진이 짓는 {drama.summary.screens}개만 잡히오.
+              화면 중 엔진이 짓는 {drama.summary.screens}개만 잡혀요.
               반쪽으로 낸 숫자는 멀쩡한 점수처럼 보여 더 나쁘니
-              안 내오.
+              안 드려요.
             </p>
             <p className="sm">
-              로컬에서 보시오 — <code>.\dev.ps1 api</code> 로 띄우고
-              열쇠를 넣거나, <code>.\dev.ps1 drama --why</code> 를
-              돌리면 같은 숫자가 나오오.
+              로컬에서 보세요 — <code>.\dev.ps1 api</code> 로 띄우고
+              관리자 인증 키를 넣거나, <code>.\dev.ps1 drama --why</code> 를
+              돌리면 같은 숫자가 나와요.
             </p>
           </div>
         ) : (
@@ -777,12 +791,12 @@ export default function AdminPage() {
             */}
             {drama.summary.source === "snapshot" && (
               <p className="sm">
-                이 서버에는 화면 소스가 없어 <b>찍어 둔 글</b>로 쟀소
+                이 서버에는 화면 소스가 없어 <b>찍어 둔 글</b>로 확인했어요
                 {drama.summary.snapshot_at
                   ? ` (${drama.summary.snapshot_at.replace("T", " ")} 에 찍음)`
                   : ""}.
                 글을 고쳤으면 <code>.\dev.ps1 drama</code> 를 돌려 다시 찍고
-                배포하시오.
+                배포하세요.
               </p>
             )}
             <div className="kpi">
@@ -799,9 +813,7 @@ export default function AdminPage() {
             </div>
             {(drama.summary.pull ?? 100) < 60 && (
               <p className="admbad">
-                <b>당김이 {drama.summary.pull}점.</b> 미드는 막마다 끊소 —
-                밝힘 · 뒤집기 · 딜레마 · 끊긴 동작 · 남긴 물음 중 하나로.
-                끝이 그냥 끝나는 화면은 다음으로 안 데려가오.
+                <b>당김이 {drama.summary.pull}점.</b> 다음 화면에서 무엇을 볼 수 있는지 안내하는 문구를 확인합니다. 이 점수는 실제 사용자가 다음 화면으로 이동한 비율이 아닙니다.
               </p>
             )}
             {/*
@@ -816,7 +828,7 @@ export default function AdminPage() {
                   <th className="n">쉬움</th><th className="n">비유</th>
                   <th className="n">줄길이</th><th className="n">읽기속도</th>
                   <th className="n">강조</th>
-                  <th className="n">합</th><th>액트아웃</th>
+                  <th className="n">합계</th><th>다음 화면 안내</th>
                 </tr>
               </thead>
               <tbody>
@@ -833,7 +845,7 @@ export default function AdminPage() {
                         </ul>
                       )}
                       {openRow === r.id && r.missing.length === 0 && (
-                        <p className="sm">모자란 데가 없소.</p>
+                        <p className="sm">이 자동 검사에서 찾은 항목은 없어요. 내용이 정확한지는 별도 확인이 필요해요.</p>
                       )}
                     </td>
                     <td className="n">{r.pull}</td>
@@ -856,38 +868,52 @@ export default function AdminPage() {
               </tbody>
             </table>
             <p className="sm">
-              줄을 누르면 <b>무엇이 모자란지</b> 나오오.
-              점수는 지어낸 값이 아니라 <b>지금 나가는 글</b>을 그 자리에서
-              잰 것이오 — 문장을 고치면 바로 움직이오.
+              줄을 누르면 <b>자동 검사에서 찾은 항목</b>이 나와요.
+              문구와 화면 구조를 검사한 숫자예요. 고민에 맞는 풀이인지,
+              설명이 정확한지, 읽기 쉬운지는 이 점수만으로 확인할 수 없어요.
+              저장된 문구로 검사한 경우에는 위에 표시된 저장 시점을 확인해 주세요.
             </p>
           </>
         )}
       </section>
 
       {/* ── 어디서 나가는가 ──────────────────────────── */}
+      <QualityDashboard accessKey={key} token={token} />
       <ExperimentPanel accessKey={key} token={token} />
       <RefundReviews accessKey={key} token={token} />
       <section>
-        <h2>어디서 나가는가 · 진입 동선 v2</h2>
+        <h2>어디서 나가는가 · 진입 동선 v{data?.funnel?.version ?? 3}</h2>
         {data?.funnel?.goal && <div className="conversion-card">
           <h3>구매율 목표 {data.funnel.goal.target_percent}% · 1만 유입당 500구매</h3>
-          <p>{data.funnel.goal.conversion === null ? "7일 관찰이 끝난 방문이 아직 없소." : `관찰 완료 ${data.funnel.goal.visitors.toLocaleString()}개 · 서버 승인 ${data.funnel.goal.buyers.toLocaleString()}개 · 실제 전환 ${data.funnel.goal.conversion}%`}</p>
-          {data.funnel.goal.conversion !== null && <p className="sm">이 관찰 집단에서 목표까지 {data.funnel.goal.additional_buyers_needed.toLocaleString()}개 구매가 더 필요하오. 미래 구매율 예측이나 달성 보장은 아니오.</p>}
-          <p className="sm">중간 화면 이벤트가 누락돼도 서버 승인이 확인되면 목표 집계에는 포함하오. 아래 순차 동선 표와 구매 수가 다를 수 있소. 익명 브라우저 기준이며 같은 사람의 여러 기기는 구분되오.</p>
+          <p>{data.funnel.goal.conversion === null ? "7일 관찰이 끝난 방문이 아직 없어요." : `관찰 완료 ${data.funnel.goal.visitors.toLocaleString()}개 · 서버 승인 ${data.funnel.goal.buyers.toLocaleString()}개 · 실제 전환 ${data.funnel.goal.conversion}%`}</p>
+          {data.funnel.goal.conversion !== null && <p className="sm">이 관찰 집단에서 목표까지 {data.funnel.goal.additional_buyers_needed.toLocaleString()}개 구매가 더 필요해요. 미래 구매율 예측이나 달성 보장은 아니에요.</p>}
+          <p className="sm">중간 화면의 기록이 없어도 서버에서 결제가 확인되면 구매 수에 포함합니다. 따라서 아래 단계별 이동 기록과 구매 수가 다를 수 있어요. 같은 사람이라도 다른 기기로 접속하면 따로 셉니다.</p>
         </div>}
-        <p className="sm">7일 관찰 미완료 {data?.funnel?.immature_sessions ?? 0}개 · 유입 분류 미수집 {data?.funnel?.context_missing ?? 0}개. QA 방문은 제외하며, 미도달만으로 이탈 이유를 단정하지 않소.</p>
-        {!!data?.funnel?.segments?.length && <details className="conversion-details"><summary>기기·유입·재방문별 7일 결제 전환</summary><div style={{overflowX:"auto"}}><table className="admt"><thead><tr><th>구분</th><th>입장</th><th>관찰 완료</th><th>서버 승인</th><th>전환</th></tr></thead><tbody>{data.funnel.segments.map(row => <tr key={row.dimension+row.label}><td>{row.label}</td><td>{row.visitors}</td><td>{row.mature}</td><td>{row.buyers}</td><td>{row.conversion === null ? "관찰 중" : `${row.conversion}%`}</td></tr>)}</tbody></table></div><p className="sm">전환은 관찰 기간이 끝난 브라우저만 분모로 삼소. 세 분류의 방문 수를 서로 더하지 마시오. 추천 출처는 브라우저가 알려준 범위에서만 구분하오.</p></details>}
-          {!!data?.funnel?.inline_offers?.length && <details className="conversion-details"><summary>무료 본문 중간 질문 · 노출과 가격 확인</summary><div style={{overflowX:'auto'}}><table className="admt"><thead><tr><th>위치</th><th>읽은 브라우저</th><th>가격 확인</th><th>노출 후 클릭률</th></tr></thead><tbody>{data.funnel.inline_offers.map(row => <tr key={row.position}><td>{row.position}번째</td><td>{row.viewers}</td><td>{row.clickers}</td><td>{row.click_rate === null ? '수집 중' : `${row.click_rate}%`}</td></tr>)}</tbody></table></div><p className="sm">최근 30일, 카드의 절반 이상이 1초 보이면 노출로 세오. 반복 노출·클릭은 브라우저별로 한 번만 세며, 클릭률은 노출이 확인된 브라우저 기준이오. 실제 결제율과는 다르오.</p></details>}
-          <p className="sm">최근 30일 개편 첫 화면 진입 브라우저를 기준으로, 7일 안의 순차 이동과 서버 승인을 세오. 실제 사람 수와 다르며, 관찰 기간이 끝나지 않은 방문이 포함되오. 직접 진입·이전 동선은 제외하오.</p>
+        <p className="sm">7일 관찰 미완료 {data?.funnel?.immature_sessions ?? 0}개 · 유입 분류 미수집 {data?.funnel?.context_missing ?? 0}개. QA 방문은 제외하며, 미도달만으로 이탈 이유를 단정하지 않아요.</p>
+        <p className="sm">QA로 표시되어 집계에서 제외한 브라우저 {data?.funnel?.qa_browsers ?? 0}개. 표시 전의 과거 자동 방문 여부는 확인할 수 없어요.</p>
+        {!!data?.funnel?.comparisons?.length && <details className="conversion-details"><summary>질문 시점·배포 버전별 비교</summary><div style={{overflowX:'auto'}}><table className="admt"><thead><tr><th>구분</th><th>입장</th><th>첫 풀이</th><th>7일 완료</th><th>서버 승인</th><th>전환</th></tr></thead><tbody>{data.funnel.comparisons.map(row=><tr key={`${row.dimension}:${row.value}`}><td>{row.dimension==='release'?`배포 ${row.value}`:row.value===0?'상황 질문 먼저':'첫 풀이 먼저'}</td><td>{row.visitors}</td><td>{row.first_reading}</td><td>{row.mature}</td><td>{row.buyers}</td><td>{row.conversion===null?'관찰 중':`${row.conversion}%`}</td></tr>)}</tbody></table></div><p className="sm">신규 배정이 기록된 브라우저만 비교해요. 질문은 두 흐름 모두 건너뛸 수 있어요. 표본이 적을 때는 비교를 보류하세요.</p></details>}
+        {!!data?.funnel?.journey_events?.length && <details className="conversion-details"><summary>추가 질문·가격 확인·결제 중단 구분</summary>
+          <div style={{overflowX:'auto'}}><table className="admt"><thead><tr><th>확인된 행동</th><th>브라우저</th><th>7일 관찰 완료</th></tr></thead><tbody>{data.funnel.journey_events.map(row=>{
+            const labels:Record<string,string>={situation_answer:`추가 질문 ${row.stage}번 응답`,situation_complete:'추가 질문 제출',situation_skip:'추가 질문 건너뛰기',price_click:'가격 보기 클릭',price_view:'가격 화면 표시',pay_start:'결제 버튼 클릭',checkout_request:row.n===2?'카드 등록 모듈에 요청':'결제 모듈에 요청',pay_cancel:'사용자가 결제 진행 취소',pay_fail:'결제 연결·승인 실패',payment_approved:'서버 승인 완료'};
+            const blocked:Record<number,string>={2:'결제 서비스 설정 미완료',3:'현재 판매 불가',4:'결제 가능 상태 조회 실패',5:'주문 준비 실패',6:'정기결제 준비 실패'};
+            labels.situation_view='상황 질문 표시';
+            labels.checkout_stage=`${({1:'주문 준비',2:'결제 모듈 연결',4:'서버 승인 확인',5:'구매 권한 확인'} as Record<number,string>)[row.stage??0]??'결제'} · ${row.n===0?'시작':row.n===2?'완료':'실패'}`;
+            labels.pay_fail=({1:'결제창 연결 실패',2:'카드 등록 연결 실패',3:'결제창 실패 반환',4:'카드 등록 실패 반환',5:'주문 승인 확인 실패',6:'구독 승인 확인 실패'} as Record<number,string>)[row.stage??0]??'기존 결제 실패 (단계 미수집)';
+            return <tr key={`${row.name}:${row.stage}:${row.n}`}><td>{row.name==='checkout_blocked'?(blocked[row.n??0]??'결제 진행 차단'):labels[row.name]??row.name}</td><td>{row.browsers}</td><td>{row.mature_browsers}</td></tr>;
+          })}</tbody></table></div><p className="sm">이번 동선으로 들어온 브라우저의 7일 안 행동이에요. 같은 브라우저가 여러 줄에 포함될 수 있으니 합산하지 마세요. 모듈 요청은 결제창 표시나 결제 성공을 뜻하지 않아요.</p>
+        </details>}
+        {!!data?.funnel?.segments?.length && <details className="conversion-details"><summary>기기·유입·재방문별 7일 결제 전환</summary><div style={{overflowX:"auto"}}><table className="admt"><thead><tr><th>구분</th><th>입장</th><th>관찰 완료</th><th>서버 승인</th><th>전환</th></tr></thead><tbody>{data.funnel.segments.map(row => <tr key={row.dimension+row.label}><td>{row.label}</td><td>{row.visitors}</td><td>{row.mature}</td><td>{row.buyers}</td><td>{row.conversion === null ? "관찰 중" : `${row.conversion}%`}</td></tr>)}</tbody></table></div><p className="sm">전환은 관찰 기간이 끝난 브라우저만 분모로 삼아요. 세 분류의 방문 수를 서로 더하지 마세요. 추천 내용을 가져온 곳은 브라우저가 알려준 범위에서만 구분해요.</p></details>}
+          {!!data?.funnel?.inline_offers?.length && <details className="conversion-details"><summary>무료 본문 중간 질문 · 노출과 가격 확인</summary><div style={{overflowX:'auto'}}><table className="admt"><thead><tr><th>위치</th><th>읽은 브라우저</th><th>가격 확인</th><th>노출 후 클릭률</th></tr></thead><tbody>{data.funnel.inline_offers.map(row => <tr key={row.position}><td>{row.position}번째</td><td>{row.viewers}</td><td>{row.clickers}</td><td>{row.click_rate === null ? '수집 중' : `${row.click_rate}%`}</td></tr>)}</tbody></table></div><p className="sm">최근 30일, 카드의 절반 이상이 1초 보이면 노출로 세요. 반복 노출·클릭은 브라우저별로 한 번만 세며, 클릭률은 노출이 확인된 브라우저 기준이에요. 실제 결제율과는 달라요.</p></details>}
+          <p className="sm">최근 30일 동안 새 첫 화면에 들어온 브라우저가 7일 안에 이동하고 결제한 기록을 셉니다. 실제 사람 수는 아니에요. 아직 7일이 지나지 않은 방문도 포함하며, 중간 화면으로 바로 들어온 기록과 이전 화면 구성의 기록은 제외합니다.</p>
         {steps.length === 0 ? (
           <p className="sm">
-            아직 쌓인 게 없소. 계측은 `/v1/events` 로 들어오오.
+            아직 쌓인 게 없어요. 이용 기록 수집은 `/v1/events` 로 들어와요.
           </p>
         ) : (
           <>
             {worst && (worst.lost ?? 0) > 0 && (
               <p className="admbad">
-                가장 크게 잃는 자리 — <b>{worst.label}</b> 에서 {worst.lost}명
+                다음 단계 도달이 가장 적은 곳 — <b>{worst.label}</b> 에서<br/>{worst.lost}개 브라우저가 다음 단계에 닿지 않았어요.
               </p>
             )}
             <table className="admt">
@@ -928,7 +954,7 @@ export default function AdminPage() {
               ))}
             </tbody>
           </table>
-          <p className="sm">보인 수 · 답한 수 · 그렇소 비율</p>
+          <p className="sm">보인 수 · 답한 수 · 그래요 비율</p>
         </section>
       )}
 
@@ -936,8 +962,8 @@ export default function AdminPage() {
       <section>
         <h2>화면 훑기 · {flat.length}개</h2>
         <p className="sm">
-          누르면 그 화면으로 가오. 화면 안에서는 상단 레일의
-          <b> ← 이전 / 다음 → </b>으로 순서대로 넘길 수 있소.
+          누르면 그 화면으로 가요. 화면 안에서는 상단 레일의
+          <b> ← 이전 / 다음 → </b>으로 순서대로 넘길 수 있어요.
         </p>
         {SCREEN_GROUPS.map((g) => (
           <div key={g.group} className="admgrp">

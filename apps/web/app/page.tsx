@@ -2,27 +2,36 @@
 
 /** @screen a1 a2 a3 a4 a4b a5 a5b a6 a7 */
 
+import ReadingSymbols from "@/components/ReadingSymbols";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Shell from "@/components/Shell";
 import EntryArt, { ENTRY_QUESTIONS } from "@/components/EntryArt";
-import RestHere from "@/components/RestHere";
 import { ConcernArtwork } from "@/components/ConcernArtwork";
-import { track, useScreen } from "@/lib/track";
+import { track } from "@/lib/track";
 import { birthMessageFrom, birthProblem, daysInMonth, YEAR_MIN, YEAR_MAX } from "@/lib/birth";
 import { needsGuardian } from "@/lib/biz";
 import Scene from "@/components/scene/Scene";
 import { Narration, Progress } from "@/components/Narration";
 import { CalcPanel, ManseTable, Pillars } from "@/components/Chart";
-import HookSegments from "@/components/HookSegments";
-import Doubts from "@/components/Doubts";
+import MemberBirthPicker from "@/components/MemberBirthPicker";
+import CounselorPicker from "@/components/CounselorPicker";
+import CounselorGuide from "@/components/CounselorGuide";
+import readingQuestions from "../../../seed/reading-questions.json";
+import consultationTopics from "../../../seed/consultation-topics.json";
+import LongPortrait from "@/components/LongPortrait";
 import SituationAsk from "@/components/SituationAsk";
 import type {TopicAskSpec} from "@/components/TopicAsk";
 import { api, ApiError } from "@/lib/api";
-import { LENS_BY_ID } from "@/lib/lenses";
+import { LENSES, LENS_BY_ID } from "@/lib/lenses";
+import { COUNSELOR_GUIDES } from "@/lib/counselor-guide";
 import { characterConcerns } from '@/lib/character-topic';
 import { CONCERNS, useSession, useCharacterSession } from "@/lib/store";
-import type { HookSegment } from "@shared/chart";
+
+import { topicAnswers } from "@/lib/topic-answers";
+import JournalTeaser from "@/components/JournalTeaser";
+import { rememberJournalConcern, takeJournalConcern } from "@/lib/journal-hint";
+
 
 type Step = "a1" | "a2" | "a3" | "a4" | "a4b" | "a5" | "a5b" | "a6" | "a7";
 
@@ -68,51 +77,60 @@ function EntryInner() {
     }
   }, [asked]);
 
+  // 읽을거리에서 건너온 고민 (docs/15 §7) — 적어 두었다가 고르는 자리(a5)에서
+  // **짚어만** 둡니다. 넘기지는 않습니다. 고르는 것은 손님이오.
+  const journalConcern = params.get("concern");
+  useEffect(() => { rememberJournalConcern(journalConcern); }, [journalConcern]);
+  useEffect(() => {
+    if (step !== "a5" || s.concernSet) return;
+    const hint = CONCERNS.find((c) => c.id === takeJournalConcern())?.id;
+    if (hint && characterConcerns(s.cur).includes(hint)) s.set({ concern: hint, concernSet: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
   const go = (next: Step) => {
     setTrail((t) => [...t, step]);
-    setStep(next);
 
-    router.replace("/?step=" + next, { scroll: false });
+    router.push("/?step=" + next + (requestedNext?'&next='+encodeURIComponent(requestedNext):''), { scroll: false });
   };
   const back = trail.length
     ? () => {
         setTrail((t) => t.slice(0, -1));
-        setStep(trail[trail.length - 1]);
-        router.replace("/?step=" + trail[trail.length - 1], { scroll: false });
+        router.back();
       }
-    : undefined;
+    : step === "a1" ? undefined : () => {
+      const previous: Step = step === "a7" ? (s.chartId ? "a4" : "a3")
+      : step === "a6" || step === "a4b" || step === "a2" ? "a4"
+      : step === "a4" ? "a3"
+      : step === "a3" ? "a5b" : step === "a5b" ? "a5" : "a1";
+      setStep(previous);
+      router.replace("/?step=" + previous, {scroll:false});
+    };
   const [busy, setBusy] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
-  const [hookRetry, setHookRetry] = useState(0);
-  const [segments, setSegments] = useState<HookSegment[] | null>(null);
-  const [hookDone, setHookDone] = useState(false);
   const [topicSpec,setTopicSpec]=useState<TopicAskSpec|null>(null);
   const [topicError,setTopicError]=useState<string|null>(null);
-
-  const [misses, setMisses] = useState(0);
-  const [turned, setTurned] = useState(false);
-  useEffect(() => {
-    setSegments(null);setHookDone(false);setMisses(0);setTurned(false);
-  }, [s.chartId,s.concern,s.cur,s.axis4,s.name,s.topicPick?.choice,s.topicPick?.choice2,s.topicPick?.choice3,s.topicPick?.choice4,s.topicPick?.choice5]);
+  const [topicRetry,setTopicRetry]=useState(0);
 
   useEffect(()=>{
     if(step!=="a5b")return;
+    if(!characterConcerns(s.cur).includes(s.concern)){router.replace('/?step=a5');return;}
     let alive=true;setTopicSpec(null);setTopicError(null);
-    api.topicSpec(s.concern,s.cur).then(spec=>{if(alive)setTopicSpec(spec);}).catch(e=>{if(alive)setTopicError(e instanceof ApiError?e.message:'세부 질문을 불러오지 못했소.');});
+    api.topicSpec(s.concern,s.cur).then(spec=>{if(alive)setTopicSpec(spec);}).catch(e=>{if(alive)setTopicError(e instanceof ApiError?e.message:"세부 질문을 불러오지 못했어요.");});
     return()=>{alive=false;};
-  },[step,s.concern,s.cur]);
+  },[step,s.concern,s.cur,topicRetry]);
 
   // 화면 이름이 곧 step 입니다. 어디서 나가는지 이걸로 셉니다.
-  useScreen(step);
 
   const lens = LENS_BY_ID[s.cur] ?? LENS_BY_ID.pungun;
+  const guide = COUNSELOR_GUIDES[lens.id];
 
   const buildChart = async () => {
 
     const { year, month, day } = s;
     if (year === null || month === null || day === null) {
-      setError("날을 다 적어야 명식을 세우오.");
+      setError("날을 다 적어야 계산한 사주를 세워요.");
       return;
     }
     // ★ 만 14세 미만은 법정대리인 동의 없이 개인정보를 못 받습니다
@@ -121,8 +139,8 @@ function EntryInner() {
     //   셈할 수 있는 걸 다시 물으면 그 자리에서 나갑니다.
     if (needsGuardian(year, month, day)) {
       setError(
-        "만 열네 살이 안 되었소. 그 나이에는 부모님 동의가 있어야 "
-        + "생년월일을 받을 수 있소 — 법이 그러하오. 어른과 함께 오시오."
+        "만 열네 살이 안 됐어요. 그 나이에는 부모님 동의가 있어야 "
+        + "생년월일을 받을 수 있어요 — 법이 그래요. 어른과 함께 와 주세요."
       );
       return;
     }
@@ -136,7 +154,10 @@ function EntryInner() {
         hour_known: s.hourKnown,
         sex: s.sex, birth_city: s.city,
       });
+      const draft = useSession.getState().topicPick;
       s.set({ chartId: res.chart_id, features: res.features,
+              ...(draft && !draft.chartId && draft.concern===s.concern && draft.lensId===s.cur
+                ? {topicPick:{...draft,chartId:res.chart_id}} : {}),
               rarity: res.rarity ?? null,
               divergence: res.divergence ?? null });
     } catch (e) {
@@ -145,7 +166,7 @@ function EntryInner() {
       const raw = e instanceof ApiError ? e.message : "";
       setError(e instanceof ApiError && e.status < 500
         ? (birthMessageFrom(raw) ?? raw)
-        : "계산 서버에 연결하지 못했소. 입력은 그대로 남아 있으니 잠시 후 다시 계산해 주시오.");
+        : "계산 서버에 연결하지 못했어요. 입력은 그대로 남아 있으니 잠시 후 다시 계산해 주세요.");
     } finally {
       setBusy(false);
     }
@@ -164,89 +185,33 @@ function EntryInner() {
   useEffect(() => {
     if (step === "a6" && s.features) {
       track("chart_completed", "a6");
+      router.replace(s.concernSet && characterConcerns(s.cur).includes(s.concern) ? '/?step=a7' : '/?step=a5',{scroll:false});
     }
   }, [step, s.features]);
 
-  useEffect(() => {
-    if (step !== "a7" || !s.chartId || segments) return;
-    let alive = true;
-    api.hook({
-      chart_id: s.chartId, concern: s.concern, axis4: s.axis4,
-      name: s.name, lens_id: s.cur,
-      topic:s.topicPick?.concern===s.concern&&s.topicPick.choice?{choice:s.topicPick.choice,...(s.topicPick.choice2?{choice2:s.topicPick.choice2}:{}),...(s.topicPick.choice3?{choice3:s.topicPick.choice3}:{}),...(s.topicPick.choice4?{choice4:s.topicPick.choice4}:{}),...(s.topicPick.choice5?{choice5:s.topicPick.choice5}:{})}:null,
-      misses: Math.max(misses, s.hookReview?.edition === "first-reading-v2" && s.hookReview.chartId === s.chartId && s.hookReview.concern === s.concern && s.hookReview.lensId === s.cur
-        ? Object.values(s.hookReview.answers).filter(answer=>answer===false).length : 0),
-    })
-      .then((r) => alive && setSegments(r.segments))
-      .catch((e) => alive && setError(e instanceof ApiError ? e.message : "훅을 만들지 못했소."));
-    return () => { alive = false; };
-  }, [step, s.chartId, s.concern, s.axis4, s.name, s.cur, s.topicPick?.choice, s.topicPick?.choice2, s.topicPick?.choice3, s.topicPick?.choice4, s.topicPick?.choice5, segments, misses, hookRetry]);
+  useEffect(()=>{
+    if(step==="a7" && s.chartId && !characterConcerns(s.cur).includes(s.concern)) router.replace("/?step=a5");
+  },[step,s.chartId,s.cur,s.concern,router]);
 
-  const onMiss = (n: number) => {
-    if (n !== 2 || turned) return;
-    setTurned(true);
-    setMisses(n);
-    if (!s.chartId) return;
-    api.hook({
-      chart_id: s.chartId, concern: s.concern, axis4: s.axis4,
-      name: s.name, lens_id: s.cur, misses: n,
-      topic:s.topicPick?.concern===s.concern&&s.topicPick.choice?{choice:s.topicPick.choice,...(s.topicPick.choice2?{choice2:s.topicPick.choice2}:{}),...(s.topicPick.choice3?{choice3:s.topicPick.choice3}:{}),...(s.topicPick.choice4?{choice4:s.topicPick.choice4}:{}),...(s.topicPick.choice5?{choice5:s.topicPick.choice5}:{})}:null,
-    })
-      .then((r) => setSegments((prev) =>
-        // 연 데까지는 그대로 두고, 그 뒤만 새로 짚은 것으로 바꿉니다.
-        prev ? prev.map((seg, i) => (i < n ? seg : r.segments[i] ?? seg)) : r.segments))
-      .catch(() => {  });
-  };
-
-if (step === "a1") {
-    return <Shell screen="a1" bare>
-      <div className="entry-welcome">
-        <div className="entry-cover"><EntryArt scene="threshold" priority />
-          <div className="entry-brand"><span className="brand-seal" aria-hidden="true">星<br/>辰</span><span>성신당<small>별에 묻고, 나를 읽다</small></span></div>
-          <span className="entry-cover-note">오늘의 마음을 들고 오시오.</span>
-        </div>
-        <div className="entry-invitation">
-          <p className="entry-eyebrow">나를 이해하는 첫 번째 밤</p>
-          <h1>왜 나는, 비슷한 일에<br/>마음이 걸릴까.</h1>
-          <p className="entry-lead">돈, 일, 사랑, 사람.<br/>지금 그대가 품은 질문부터 읽겠소.</p>
-          <button className="btn" onClick={() => { s.set({cur:"pungun"}); go("a5"); }}>내 고민으로 무료 해석 보기 <span aria-hidden="true">↗</span></button>
-          <p className="entry-footnote">첫 해석 무료 · 카드 등록 없이 시작 · 태어난 시간은 몰라도 되오</p>
-        </div>
-      </div>
-      <section className="entry-letter">
-        <span className="entry-eyebrow">풍운도령의 초대</span>
-        <p>그대를 한마디로 정하지 않겠소.<br/>어떤 마음으로 여기까지 왔는지,<br/><b>함께 읽어 보겠소.</b></p>
-        <div className="entry-benefits"><span>고민에 맞는 해석</span><span>확인할 수 있는 근거</span><span>오늘 해볼 일 하나</span></div>
-      </section>
-      <details className="entry-faq entry-sample"><summary>같은 고민인데, 답은 어떻게 달라지오?</summary>
-        <p className="entry-eyebrow">관계 상담 예시 · 그대의 실제 결과는 아니오</p>
-        <h3>“부탁했는데도 반복돼요.”</h3>
-        <p>원하는 행동을 이미 분명히 말했다면 표현법만 다시 배우라는 답은 부족하오. 다음 약속에서도 반복되면 내가 지킬 경계를 정하시오.</p>
-        <h3>“아직 말하지 못했어요.”</h3>
-        <p>서로 같은 기대를 안다고 가정하지 않겠소. 말할 수 있는 상황이라면 원하는 행동 하나를 먼저 부탁하시오.</p>
-        <p>상담자의 질문에 답하면 첫 요약·깊은 풀이·오늘 행동이 그 답을 따라 달라지오. 명식에서 계산한 근거와 직접 고른 상황은 구분해서 보여드리오.</p>
-      </details>
-      <details className="entry-faq"><summary>무엇을 알려주면 되오?</summary><p>생년월일과 성별, 태어난 지역을 알려주시오. 시간과 별칭, 성향은 아는 만큼만 적어도 되오. 전통 사주를 바탕으로 자신을 돌아보는 해석이오.</p></details>
-      <details className="entry-faq"><summary>무료에서 정확히 무엇을 받소?</summary><p>타고난 힘, 반복되는 장면, 오늘 끝낼 행동까지 받소. 결제 전에는 추가로 열리는 질문·실제 첫 문장·글자 수·가격을 먼저 보여드리오.</p></details>
-      <details className="entry-faq"><summary>읽고 나면 무엇이 남소?</summary><p>반복되는 모습, 그 해석의 근거, 오늘 해볼 행동을 함께 가져가오. 맞지 않는 문장은 아니라고 답해도 좋소. 그 차이부터 다시 짚겠소.</p></details>
-      {/* ★ 가장 센 설득 자산을 공유 화면에만 두지 않습니다 — 검색·광고로
-            직접 들어온 사람이 의심을 안은 채 일곱 화면을 지나게 됩니다. */}
-      <div className="gatedoubt"><Doubts compact first={null} /></div>
-    </Shell>;
-  }
   if (step === "a2") {
     return <Shell screen="a2" title="별칭 · 선택" onBack={back}>
-      <EntryArt scene="desk" caption="그대의 이름으로 남기는 이야기" priority />
+      {/* editorial95:a2 */}
+      <p className="entry-eyebrow">당신의 이야기에 붙일 이름</p>
+      <p className="conversion-lead">누구에게도 말 못 한 고민이라면, <b>편한 별명</b>으로 시작해도 좋아요.</p>
+      <p className="entry-input-note">별칭 1개를 최대 12글자로 적어 보세요. 비워도 괜찮아요.</p>
+      <p className="entry-input-note">근거 · 별칭은 풀이의 호칭에만 써요. 생년월일이나 계산된 글자를 바꾸지 않아요.</p>
+      <EntryArt scene="desk" caption="입력한 이름으로 남기는 이야기" priority />
       <p className="entry-eyebrow">선택 입력</p>
-      <h1 className="conversion-title">어떻게 부르면<br/>되겠소?</h1>
-      <p className="conversion-lead">별명도 좋소. 비워두어도 해석은 같소.</p>
+      <h1 className="conversion-title">어떻게 부르면<br/>될까요?</h1>
+      <p className="conversion-lead">별명도 좋아요. 비워두어도 해석은 같아요.</p>
       <label htmlFor="entry-alias">별칭 · 최대 12글자</label>
       <input id="entry-alias" className="fld" maxLength={12} placeholder="듣고 싶은 이름" value={s.name} onChange={e => s.set({name:e.target.value,hookReview:null})} />
       <button className="btn mt" onClick={() => go("a4")}>이 이름으로 이어가기</button>
       <button className="btn gh" onClick={() => {s.set({name:"",hookReview:null});go("a4");}}>별칭 없이 이어가기</button>
-    </Shell>;
+          <p className="entry-footnote">이름을 남길지 고른 뒤 「태어난 시간」으로 돌아가요. 실명은 필요 없어요.</p>
+      </Shell>;
   }
-  if (step === "a3") {
+  if (step === "a1" || step === "a3") {
     const today = new Date();
     const lastYear = Math.min(YEAR_MAX, today.getFullYear());
     const lastMonth = s.year === today.getFullYear() ? today.getMonth() + 1 : 12;
@@ -265,21 +230,35 @@ if (step === "a1") {
     const filled = s.year !== null && s.month !== null && s.day !== null;
     const bad = filled ? birthProblem(s.year,s.month,s.day) : null;
     const minor = filled && !bad && needsGuardian(s.year!,s.month!,s.day!);
-    return <Shell screen="a3" title="태어난 정보" onBack={back}>
-      <Progress step={2} total={PROGRESS_TOTAL} />
-      <EntryArt scene="desk" caption="누구의 이야기도 아닌, 그대의 이야기" priority />
-      <p className="entry-eyebrow">02 · 태어난 날</p>
-      <h1 className="conversion-title">그대의 이야기가<br/>시작된 날.</h1>
-      <p className="conversion-lead">태어난 날로 사주를 세우고,<br/>고른 고민에 맞춰 해석하오.</p>
-      <form onSubmit={e => {e.preventDefault();if(filled && !bad && !minor && s.sexSet)go("a4");}}>
-        <p className="entry-input-note">양력 기준 · 음력 생일은 양력으로 바꿔 적어주시오.</p>
+    return <Shell screen="a3" title="사주 입력" bare={step==="a1"} onBack={step==="a1"?undefined:back}>
+      <div className="salon-arrival">
+        <div className="salon-portrait">
+          <img src="/images/salon/hosts.webp" width="1536" height="1024" fetchPriority="high" alt="한옥 상담실에서 사주 명식을 펼쳐 보는 두 상담자"/>
+          <h1 data-voice-fixed>사주당<br/>사주 상담</h1>
+        </div>
+        <section className="salon-form" data-voice-fixed>
+          <h2>누구의 사주를 볼까요?</h2>
+
+      <MemberBirthPicker/>
+      <form onSubmit={e => {e.preventDefault();if(filled && !bad && !minor && s.sexSet){
+        if(step==="a1")s.beginReading();
+        go("a4");
+      }}}>
+        <label htmlFor="birth-name">상담자가 불러줄 이름 또는 별명</label>
+        <input id="birth-name" className="fld" placeholder="이름 또는 별명 (선택)" autoComplete="nickname" maxLength={12} value={s.name} onChange={e=>s.set({name:e.target.value,hookReview:null})}/>
+        <label htmlFor="birth-mbti">MBTI <small>선택</small></label>
+        <select id="birth-mbti" className="fld" value={s.axis4??""} onChange={e=>s.set({axis4:e.target.value||null,hookReview:null})}>
+          <option value="">모름 · 선택하지 않음</option>
+          {AXIS4.map(type=><option key={type} value={type}>{type}</option>)}
+        </select>
+        <p>양력 생년월일 · <a href="https://astro.kasi.re.kr/" target="_blank" rel="noopener noreferrer">음력 생일 변환</a></p>
         <div className="f3">
           {(['year','month','day'] as const).map(key => {
             const label = key==='year'?'태어난 해':key==='month'?'월':'일';
             const values = key==='year' ? Array.from({length:lastYear-YEAR_MIN+1},(_,i)=>lastYear-i)
               : Array.from({length:key==='month'?lastMonth:lastDay},(_,i)=>i+1);
             return <div key={key}><label htmlFor={`birth-${key}`}>{label}</label>
-              <select id={`birth-${key}`} className="fld" aria-invalid={!!bad} aria-describedby={bad?'birth-error':'birth-date-help'}
+              <select id={`birth-${key}`} className="fld" aria-invalid={!!bad} aria-describedby={bad?'birth-error':undefined}
                 disabled={key==='day' && (s.year===null || s.month===null)}
                 value={s[key]!==null && values.includes(s[key]!) ? s[key]! : ''} onChange={e=>changeDate(key,e.target.value)}>
                 <option value="">{key==='year'?'연도 선택':`${label} 선택`}</option>
@@ -287,126 +266,160 @@ if (step === "a1") {
               </select></div>;
           })}
         </div>
-        <p className="entry-input-note" id="birth-date-help" aria-live="polite">{s.year!==null && s.month!==null
-          ? `${s.year}년 ${s.month}월은 ${daysInMonth(s.year,s.month)}일까지 있소. 날짜를 골라주시오.`
-          : '태어난 해와 월을 고르면<br/>그 달에 있는 날짜만 고를 수 있소.'}</p>
         {bad && <p className="warn" id="birth-error" role="alert">{bad}</p>}
-        {minor && <p className="warn" role="alert">만 14세 미만은 보호자 동의 절차가 필요해 현재 서비스를 이용할 수 없소.</p>}
+        {minor && <p className="warn" role="alert">만 14세 미만은 보호자 동의 절차가 필요해 현재 서비스를 이용할 수 없어요.</p>}
         <fieldset className="entry-fieldset"><legend>성별</legend><div className="og c2">
           {([['F','여성'],['M','남성']] as const).map(([value,label]) => <button type="button" key={value} className={`op ${s.sexSet && s.sex===value?'on':''}`} aria-pressed={s.sexSet && s.sex===value} onClick={() => s.set({sex:value,sexSet:true,features:null,chartId:null})}>{label}</button>)}
-        </div><p className="entry-input-note">전통 사주에서 십 년 단위의<br/>흐름을 계산하는 데 쓰오.</p></fieldset>
+        </div></fieldset>
         <label htmlFor="birth-city">태어난 지역</label>
+        <small>국내 출생지만 지원합니다.</small>
         <select id="birth-city" className="fld" value={s.city} onChange={e => s.set({city:e.target.value,features:null,chartId:null})}>
           {CITY_GROUPS.map(([g,cs]) => <optgroup key={g} label={g}>{cs.map(c => <option key={c} value={c}>{c}</option>)}</optgroup>)}
         </select>
-        <button type="submit" className="btn mt" disabled={!filled || !!bad || !!minor || !s.sexSet}>태어난 시간으로 이어가기</button>
-        {!s.sexSet && <p className="entry-input-note" role="status">여성·남성 중 하나를 선택해 주시오.</p>}
+        <button type="submit" className="btn mt" disabled={!filled || !!bad || !!minor || !s.sexSet}>다음 · 태어난 시간</button>
+        {(!filled || !s.sexSet) && <p className="entry-input-note" role="status">{!filled ? "태어난 해·월·일을 모두 골라주세요." : "여성·남성 중 하나를 선택해 주세요."}</p>}
       </form>
-      <p className="entry-footnote">입력 정보는 사주 계산에 사용하오.<br/><a href="/legal">개인정보 처리 안내</a></p>
-    </Shell>;
+      <a className="privacy-link" href="/legal">개인정보 처리 안내</a>
+        </section>
+        {step==="a1"&&<JournalTeaser/>}
+      </div>
+      </Shell>;
   }
   if (step === "a4") {
     return <Shell screen="a4" title="태어난 시간" onBack={back}>
-      <Progress step={3} total={PROGRESS_TOTAL} />
-      <EntryArt scene="night" caption="기억하는 만큼만, 천천히" priority />
-      <p className="entry-eyebrow">03 · 태어난 시간</p>
-      <h1 className="conversion-title">아는 만큼만<br/>알려주시오.</h1>
-      <p className="conversion-lead">정확한 시간을 모르면 비워두시오.<br/>태어난 날까지의 정보로 읽을 수 있소.</p>
-      <div className="f3 hm entry-time-fields">
-        <div><label htmlFor="birth-hour">시 · 0–23</label><input id="birth-hour" className="fld" inputMode="numeric" maxLength={2} placeholder="15" value={s.hourKnown && s.hour!==null?s.hour:''}
-          onChange={e => {const v=e.target.value.replace(/[^0-9]/g,'').slice(0,2);s.set({hourKnown:true,hour:v===''?null:Number(v),features:null,chartId:null});}} /></div>
-        <div><label htmlFor="birth-minute">분 · 0–59</label><input id="birth-minute" className="fld" inputMode="numeric" maxLength={2} placeholder="00" value={s.minute}
-          onChange={e => s.set({minute:Number(e.target.value.replace(/[^0-9]/g,'').slice(0,2)),features:null,chartId:null})} /></div>
-      </div>
-      {s.hourKnown && ((s.hour ?? 0)>23 || s.minute>59) && <p className="warn" role="alert">시는 0~23, 분은 0~59 사이로 적어주시오.</p>}
-      <button className="btn mt" disabled={!s.hourKnown || s.hour===null || s.hour>23 || s.minute>59} onClick={() => go("a4b")}>이 시간으로 이어가기</button>
-      <button className="btn gh" onClick={() => {s.set({hourKnown:false,hour:null,minute:0,chartId:null,features:null});go("a4b");}}>시간을 모르겠습니다 · 이대로 진행</button>
-      <p className="entry-footnote">다음은 성향 비교요. 선택하지 않고 바로 해석을 볼 수도 있소.</p>
-      <details className="entry-faq"><summary>별칭도 적고 싶소</summary><p>풀이에서 그 이름으로 부르겠소.</p><button className="btn gh" onClick={() => go("a2")}>별칭 입력</button></details>
-    </Shell>;
+      <section className="birth-time-card"><h1 className="conversion-title">태어난 시간을 아시나요?</h1>
+      <p>{s.name||'입력한 사주'} · {s.year}년 {s.month}월 {s.day}일 · {s.city}</p>
+      <label className="time-choice"><input type="checkbox" checked={!s.hourKnown} onChange={e=>s.set({hourKnown:!e.target.checked,hour:null,minute:0,features:null,chartId:null})}/> 태어난 시간 모름</label>
+      {s.hourKnown&&<div className="entry-time-fields">
+        <label>시 · 0–23<input className="fld" id="birth-hour" type="number" min={0} max={23} value={s.hour??''} onChange={e=>s.set({hour:e.target.value===''?null:Number(e.target.value),features:null,chartId:null})}/></label>
+        <label>분 · 0–59<input className="fld" id="birth-minute" type="number" min={0} max={59} value={s.minute} onChange={e=>s.set({minute:Number(e.target.value),features:null,chartId:null})}/></label>
+      </div>}
+      <button className="btn mt" disabled={s.hourKnown && (s.hour===null || !Number.isInteger(s.hour) || s.hour<0 || s.hour>23 || !Number.isInteger(s.minute) || s.minute<0 || s.minute>59)} onClick={()=>go("a6")}>{s.concernSet?"첫 풀이 보기":"다음 · 상담자 선택"}</button>
+      <details className="input-option"><summary>선택 정보</summary>
+        <button className="btn gh" onClick={()=>go("a4b")}>성향 유형 추가</button>
+        <button className="btn gh" onClick={()=>go("a2")}>별명 수정</button>
+      </details></section>
+      </Shell>;
   }
   if (step === "a4b") {
     return <Shell screen="a4b" title="성향 비교 · 선택" onBack={back}>
-      <EntryArt scene="night" caption="내가 아는 나, 새롭게 읽는 나" priority />
-      <p className="entry-eyebrow">선택 · 나를 보는 또 하나의 시선</p>
-      <h1 className="conversion-title">내가 생각하는 나와<br/>어디가 닮았을까.</h1>
-      <p className="conversion-lead">아래 <b>열여섯 칸</b>에서 하나를 골라주시오.<br/>사주 해석과 나란히 놓고 함께 읽겠소.</p>
+      <h1 className="conversion-title">나의 성향 유형</h1>
+      <p className="conversion-lead">알고 있는 MBTI를 고르면 사주 풀이와 함께 비교해 드려요.</p>
       <button className="btn gh entry-skip" onClick={() => {s.set({axis4:null,hookReview:null});go("a6");}}>잘 모르겠습니다 · 사주만으로 보기</button>
-      <div className="entry-axis-grid" role="group" aria-label="성향 네 글자 선택">{AXIS4.map(t => <button key={t} className={`op ${s.axis4===t?'on':''}`} aria-pressed={s.axis4===t} onClick={() => s.set({axis4:t,hookReview:null})}>{t}</button>)}</div>
+      <div className="entry-axis-grid" role="group" aria-label="MBTI 유형 선택 · 선택 사항">{AXIS4.map(t => <button key={t} className={`op ${s.axis4===t?'on':''}`} aria-pressed={s.axis4===t} onClick={() => s.set({axis4:t,hookReview:null})}>{t}</button>)}</div>
       <button className="btn mt" disabled={!s.axis4} onClick={() => go("a6")}>선택한 성향으로 무료 해석 보기</button>
-      <p className="entry-footnote">성향 선택은 사주 계산을 바꾸지 않소.<br/>둘 중 어느 쪽이 진짜 그대인지<br/>판정하는 검사도 아니오.</p>
-    </Shell>;
+      </Shell>;
   }
+  const selectedTopic=consultationTopics.find(t=>t.lens===s.cur && t.concern===s.concern && "detail_"+t.id===s.topicPick?.choice);
+  const topicCard=(t:typeof consultationTopics[number])=><button type="button" className="entry-concern" key={t.id} onClick={()=>{
+    const concern=CONCERNS.find(c=>c.id===t.concern)!.id;
+    s.set({cur:t.lens,concern,concernSet:true,hookReview:null,
+      topicPick:{chartId:s.chartId,lensId:t.lens,concern,choice:"detail_"+t.id}});
+    go("a5b");
+  }}>
+    <span className="entry-concern-image"><img src={`/images/topics/${t.id}.webp`} alt="" width={420} height={420} loading="lazy"/></span>
+    <span className="entry-concern-text"><b>{t.label}</b><span>{LENSES.find(l=>l.id===t.lens)?.name} · {t.question}</span></span>
+  </button>;
   if (step === "a5") {
     return <Shell screen="a5" title="지금의 고민" onBack={back}>
-      <Progress step={1} total={PROGRESS_TOTAL} />
-      <p className="entry-eyebrow">01 · 오늘의 마음</p>
-      <h1 className="conversion-title">오늘은 어떤 답이<br/>가장 필요하오?</h1>
-      <p className="conversion-lead">하나만 골라도 좋소.<br/>그 이야기부터 시작하겠소.</p>
+      <h1 className="conversion-title">누구에게 물어볼까요?</h1>
+      {s.chartId&&<p>{s.name||'내 사주'} · 양력 {s.year}.{s.month}.{s.day} · {s.hourKnown?'출생 시간 입력':'시간 미상'}</p>}
+      <CounselorPicker selected={lens.id} choose={id=>{if(id!==lens.id)s.set({cur:id,concernSet:false,topicPick:null,hookReview:null});}} features={s.features} editBirth={()=>go("a3")}/>
+      <article className="entry-counselor-profile" aria-live="polite">
+        <img src={`/char/${lens.id}/bust.webp`} alt={lens.name+' 초상'} width={120} height={152}/>
+        <div><p className="counselor-specialty">{guide.title}</p><h2>{lens.name}</h2></div>
+        <CounselorGuide lensId={lens.id}/>
+      </article>
+      <h2>{lens.name}에게 물어볼 수 있는 고민</h2>
       <div className="entry-concern-grid" role="group" aria-label="지금 가장 마음에 걸리는 고민 하나 선택">
+        {consultationTopics.filter(t=>t.lens===s.cur).map(topicCard)}
         {CONCERNS.filter(c => characterConcerns(s.cur).includes(c.id)).map(c => <button type="button" key={c.id} className={`entry-concern ${s.concernSet && s.concern===c.id?'selected':''}`} aria-pressed={s.concernSet && s.concern===c.id}
-          onClick={() => s.set({concern:c.id,concernSet:true,topicPick:null})}>
+          onClick={() => {
+            s.set({concern:c.id,concernSet:true,topicPick:s.concern===c.id&&!selectedTopic?s.topicPick:null,hookReview:null});
+            go("a5b");
+          }}>
           <span className="entry-concern-image"><ConcernArtwork concern={c.id}/><span className="entry-concern-check" aria-hidden="true">{s.concernSet && s.concern===c.id?'✓':'↗'}</span></span>
-          <span className="entry-concern-text"><b>{c.label}</b><span>{ENTRY_QUESTIONS[c.id].question}</span></span>
+          <span className="entry-concern-text"><b>{c.label}</b><span>{(readingQuestions[`${lens.id}:${c.id}` as keyof typeof readingQuestions] ?? readingQuestions[c.id as keyof typeof readingQuestions])?.[0] ?? ENTRY_QUESTIONS[c.id].question}</span></span>
         </button>)}
       </div>
-      <p className="entry-selection" aria-live="polite">{s.concernSet?ENTRY_QUESTIONS[s.concern].promise:'지금 마음이 가는 질문을 고르시오.'}</p>
-      <button className="btn" disabled={!s.concernSet} onClick={() => go("a5b")}>{s.concernSet?`${CONCERNS.find(c=>c.id===s.concern)?.label} 상황을 더 알려주기`:'고민을 하나 고르겠습니다'}</button>
-    </Shell>;
+      <details className="entry-faq"><summary>분야별 전문 상담 찾기 · 공부, 재테크, 진로, 연애</summary>
+        <div className="entry-concern-grid">{consultationTopics.filter(t=>t.lens!==s.cur).map(topicCard)}</div>
+      </details>
+      <details className="entry-faq"><summary>다른 분야의 상담자 찾기</summary>
+        {CONCERNS.filter(c=>!characterConcerns(lens.id).includes(c.id)).map(c=><div key={c.id}><h3>{c.label}</h3>
+          {LENSES.filter(l=>l.released&&characterConcerns(l.id).includes(c.id)).map(l=><button key={l.id} className="op" onClick={()=>s.set({cur:l.id,concernSet:false,topicPick:null,hookReview:null})}>{l.name} · {l.specialty}</button>)}</div>)}
+      </details>
+      </Shell>;
   }
   if(step==="a5b"){
     return <Shell screen="a5b" title="고민의 구체적인 상황" onBack={back}>
-      {topicError&&<div className="warn" role="alert"><p>{topicError}</p><button className="btn gh" onClick={()=>go("a5")}>고민 다시 고르기</button></div>}
-      {!topicSpec&&!topicError&&<p role="status" className="entry-selection">고민에 맞는 질문을 준비하고 있소.</p>}
-      {topicSpec&&<SituationAsk spec={topicSpec} current={s.topicPick?.concern===s.concern
+      <h1>{lens.name}에게 들려줄 상황</h1>
+      {topicError&&<div className="warn" role="alert"><p>{topicError}</p><button className="btn" onClick={()=>setTopicRetry(n=>n+1)}>이 고민의 질문 다시 불러오기</button><button className="btn gh" onClick={()=>go("a5")}>고민 다시 고르기</button></div>}
+      {!topicSpec&&!topicError&&<p role="status" className="entry-selection">고민에 맞는 질문을 준비하고 있어요.</p>}
+      {topicSpec&&<SituationAsk key={`${s.concern}:${s.cur}:${topicSpec.id}`} questions={readingQuestions[(selectedTopic?.id??`${s.cur}:${s.concern}`) as keyof typeof readingQuestions]??[]} lensId={s.cur} sunSigns={s.features?.sun_signs} specialty={selectedTopic} spec={topicSpec} current={s.topicPick?.concern===s.concern
         ? (s.topicPick.lensId===s.cur?s.topicPick:{choice:s.topicPick.choice,choice2:s.topicPick.choice2,choice3:s.topicPick.choice3})
-        : null} onSubmit={topic=>{
-        s.set({topicPick:{concern:s.concern,lensId:s.cur,...topic},hookReview:null});
+        : null} onDraft={topic=>{const next={concern:s.concern,lensId:s.cur,chartId:s.chartId,...topic};if(JSON.stringify(s.topicPick)!==JSON.stringify(next))s.set({topicPick:next});}} onSubmit={topic=>{
+        s.set({topicPick:{concern:s.concern,lensId:s.cur,chartId:s.chartId,...topic},hookReview:null});
         const safeNext = requestedNext && (/^\/report\/[a-z0-9_-]+(?:\?.*)?$/.test(requestedNext) || /^\/pay(?:\?.*)?$/.test(requestedNext));
         if (s.chartId && safeNext) router.push(requestedNext);
-        else go("a3");
+        else go(s.chartId ? "a7" : "a3");
       }} />}
-    </Shell>;
+      <button className="btn gh" onClick={()=>{track('situation_skip','a5b');s.set({topicPick:{concern:s.concern,lensId:s.cur,chartId:s.chartId,choice:selectedTopic?'detail_'+selectedTopic.id:''},hookReview:null});if(s.chartId&&requestedNext&&(/^\/report\/[a-z0-9_-]+(?:\?.*)?$/.test(requestedNext)||/^\/pay(?:\?.*)?$/.test(requestedNext)))router.push(requestedNext);else go(s.chartId?'a7':'a3');}}>추가 답변 없이 {s.chartId?'풀이 보기':'생년월일 입력하기'}</button>
+      </Shell>;
   }
   if (step === "a6") {
     return <Shell screen="a6" title="나의 사주" onBack={back}>
+      <p className="entry-eyebrow">다른 만세력과 <b>글자가 달라</b> 당황한 적이 있어요?</p>
       <EntryArt scene="desk" caption="태어난 순간에서, 지금의 고민으로" priority />
       {error && <div className="warn" role="alert"><p>{error}</p><button className="btn gh" onClick={() => go("a3")}>입력 정보 수정하기</button><button className="btn gh" disabled={busy} onClick={() => void buildChart()}>다시 계산하기</button></div>}
-      {!s.features && !error && <div className="entry-loading" role="status"><span className="entry-loading-orbit" aria-hidden="true">✧</span><h1 className="conversion-title">그대의 이야기를<br/>펼치고 있소.</h1><p>태어난 정보를 바탕으로 사주를 계산 중이오.</p></div>}
+      {!s.features && !error && <div className="entry-loading" role="status"><span className="entry-loading-orbit" aria-hidden="true">✧</span><h1 className="conversion-title">입력한 이야기를<br/>펼치고 있어요.</h1><p>태어난 정보를 바탕으로 사주를 계산 중이에요.</p></div>}
       {s.features && <>
-        <p className="entry-eyebrow">그대의 사주가 준비되었소</p>
-        <h1 className="conversion-title">이제, 그대의<br/>{CONCERNS.find(c=>c.id===s.concern)?.label} 이야기를 보오.</h1>
-        <div className="entry-chart"><Pillars f={s.features} /><p className="entry-footnote">태어난 해·달·날·시를 각각 두 글자로 옮긴 것이오.<br/>{s.features.hour_known?'네 기둥, 여덟 글자로 보오.':'시간은 몰라 세 기둥, 여섯 글자로 보오.'}</p></div>
+        <p className="entry-eyebrow"><b>입력한 사주가 준비됐어요</b></p>
+        <h1 className="conversion-title">이제, 입력한<br/>{selectedTopic?.label ?? CONCERNS.find(c=>c.id===s.concern)?.label} 이야기를 봐요.</h1>
+        <div className="entry-chart"><Pillars f={s.features} /><p className="entry-footnote"><b>태어난 해·달·날·시</b>를 각각 두 글자로 옮긴 거예요.<br/>{s.features.hour_known?"네 기둥, 출생 글자로 봐요.":"시간은 몰라 세 기둥, 여섯 글자로 봐요."}</p></div>
         <p className="entry-personal-promise">{ENTRY_QUESTIONS[s.concern].promise}</p>
         <button className="btn" onClick={() => go("a7")}>내 고민의 무료 해석 읽기 <span aria-hidden="true">↗</span></button>
+        <details className="entry-faq"><summary>계산에서 확인할 것</summary>
+          <p>직접 입력한 생일을 <b>계산의 출발점</b>으로 삼았어요. 혼자 비교하다 지쳤다면 아래 순서로 확인해요. 한꺼번에 알 필요 없어요.</p>
+          <h3>1. 달력과 날짜</h3>
+          <p>양력과 음력은 달력의 서로 다른 눈금과 같아요. 같은 생일도 적는 날짜가 달라져요. 입력 화면에서 고른 달력과 연·월·일 3개 칸부터 확인해 주세요.</p>
+          <p>음력 생일은 윤달 여부도 함께 봐요. 가족이 기억하는 날짜와 기록이 다르면, 확인한 기록으로 수정한 뒤 다시 계산하세요. 어느 기억이 맞는지 이 풀이로 판단하지 않아요.</p>
+          <h3>2. 태어난 시간</h3>
+          <p>시간을 알면 해·달·날·시 4개 기둥에 8글자를 놓아요. 시간을 모르면 시를 뺀 3개 기둥, 6글자만 봐요. <b>빈 시각을 12시로 채우지 않아요.</b></p>
+          <p>시계처럼 기준이 같아야 비교도 돼요. 분 단위 시각을 알고 있다면 그 기록을 입력하세요. 대략적인 시간만 기억한다면 정확한 분을 만들어 넣지 마세요.</p>
+          <h3>3. 태어난 지역</h3>
+          <p>지역은 시간 보정을 확인하는 데 써요. 지금 사는 집과 태어난 곳을 혼동하지 않았는지 살펴보세요. 집 주소나 연락처를 더 적을 필요는 없어요.</p>
+          <p>같은 날짜라도 경계 시각 가까이에서는 계산 방식에 따라 글자가 달라질 수 있어요. 아래 보정 내역은 영수증처럼 어떤 입력과 기준을 썼는지 되짚는 기록이에요.</p>
+          <h3>4. 계산과 해석</h3>
+          <p className="src">근거 · 아래 계산한 사주 표와 보정 내역은 출생 정보의 계산 결과예요. 고민과 직접 고른 답은 해석에 더하는 별도 정보예요. 둘을 섞어 생년월일을 바꾸지 않아요.</p>
+          <p>글자를 확인하는 일과 삶을 판단하는 일은 달라요. 사주의 설명이 직접 겪은 일과 맞지 않으면 실제 경험을 먼저 봐요. 말 못 한 사정까지 안다고 단정하지 않을게요.</p>
+          <h3>5. 틀린 입력을 발견했다면</h3>
+          <p>뒤로 돌아가 잘못 적은 정보를 수정하세요. 계산에 실패했다면 오류 안내의 다시 계산하기를 눌러 주세요. 로딩 중에는 같은 버튼을 여러 번 누를 필요 없어요.</p>
+          <p>망설이던 질문을 이제 「무료 첫 해석」에서 살펴봐요. 먼저 읽을지 입력을 고칠지 골라 주세요. 입력한 속도로 가요.</p>
+        </details>
         <details className="entry-faq"><summary>계산 근거와 보정 내역</summary><ManseTable f={s.features}/><CalcPanel f={s.features}/>
-          {s.divergence?.cases?.map((c,i)=><div className="conversion-note" key={i}><p>{c.why}</p><p>{c.ours}<br/>{c.mine}</p><p>다른 계산 방식: {c.theirs}<br/>{c.alt}</p><p>이 서비스는 위의 첫 번째 명식으로 해석하오.</p></div>)}
+          {s.divergence?.cases?.map((c,i)=><div className="conversion-note" key={i}><p>{c.why}</p><p>{c.ours}<br/>{c.mine}</p><p>다른 계산 방식: {c.theirs}<br/>{c.alt}</p><p>이 서비스는 위의 첫 번째 계산한 사주로 해석해요.</p></div>)}
         </details>
       </>}
     </Shell>;
   }
-  return <Shell screen="a7" title={`${lens.name} · 첫 해석`} onBack={back}>
-    {lens.id==='pungun'?<EntryArt scene="reading" caption="풍운도령 · 그대의 이야기를 듣다" priority />:<Scene id="facing"/>}
-    <p className="entry-eyebrow">{CONCERNS.find(c=>c.id===s.concern)?.label} · 그대에게 건네는 다섯 마디</p>
-    <h1 className="entry-reading-title">{ENTRY_QUESTIONS[s.concern].question}</h1>
-    <p className="entry-reading-note">맞는 말은 마음에 담고, 다른 말은 알려주시오.</p>
-    {!segments && !error && <p role="status" className="entry-selection">고른 고민에 맞는 해석을 준비하고 있소.</p>}
-    {error && <div className="warn" role="alert"><p>{error}</p><button className="btn" onClick={() => {setError(null);setHookRetry(n=>n+1);}}>무료 해석 다시 불러오기</button></div>}
-    {segments && s.chartId && <HookSegments key={`${s.chartId}:${s.cur}:${s.concern}:${s.topicPick?.choice??''}:${s.topicPick?.choice2??''}:${s.topicPick?.choice3??''}:${s.topicPick?.choice4??''}:${s.topicPick?.choice5??''}`} segments={segments} chartId={s.chartId} lensId={s.cur} concern={s.concern} charName={lens.name} onMiss={onMiss} onDone={() => setHookDone(true)}/>}
-    {hookDone && <section className="entry-afterword">
-      <p className="entry-eyebrow">이야기는 여기서 이어지오</p><h2>마음에 남은 한마디,<br/>그 이유까지 읽어보시오.</h2>
-      <p>{ENTRY_QUESTIONS[s.concern].promise}<br/>다음 무료 풀이에서 어떤 글자 때문에 그렇게 읽었는지 보고, 가장 아픈 질문 하나를 고르시오.</p>
-      <button className="btn" onClick={() => router.push('/pay?step=d0')}>{ENTRY_QUESTIONS[s.concern].next}</button>
-      <p className="entry-footnote">타고난 힘·반복 장면·오늘 행동까지 무료요. 유료 본문의 질문과 첫 문장은 결제 전에 공개하오.</p>
-      <button className="btn gh" onClick={() => router.push('/summary')}>지금까지 나온 판정 한 장으로 저장하기</button>
-    </section>}
-    <RestHere visits={s.visits} hookMisses={misses} hour={new Date().getHours()} concern={s.concern} returning={s.visits>1}/>
+  const firstTopic=JSON.stringify(s.topicPick?.concern===s.concern && s.topicPick.lensId===s.cur ? topicAnswers(s.topicPick) : null);
+  return <Shell screen="a7" title="내 사주" onBack={back}>
+    <div className="entry-counselor-profile"><img src={`/char/${lens.id}/bust.webp`} width={80} height={96} alt={lens.name+' 초상'}/><div><h1>{lens.name}의 사주 미리보기</h1><p>{lens.specialty}</p></div></div>
+    {s.chartId&&<p className="entry-selection">{s.name||'내 사주'} · 양력 {s.year}.{s.month}.{s.day} · {s.hourKnown?'시간 포함':'시간 미상'} · {lens.name}의 {selectedTopic?.label ?? CONCERNS.find(c=>c.id===s.concern)?.label} 풀이</p>}
+
+    <ReadingSymbols lens={s.cur} tarot={JSON.parse(firstTopic)?.tarot} sunSigns={s.features?.sun_signs}/>
+    {s.chartId&&characterConcerns(s.cur).includes(s.concern)&&<LongPortrait mbti={s.axis4} readerName={s.name} topic={firstTopic} key={[s.chartId,s.cur,s.concern,s.axis4,firstTopic].join(":")} chart={s.chartId} lens={s.cur} concern={s.concern}>    {<button className="btn" onClick={()=>router.push("/pay?step=d1")}>상세 풀이 · 상품과 가격 보기</button>}
+    {s.paid && <button className="btn gh" onClick={()=>router.push(`/report/${lens.id}?tab=c2`)}>구매한 풀이 확인하기</button>}
+</LongPortrait>}
+    {!s.chartId && <div className="warn" role="alert"><p>먼저 태어난 정보를 입력해 주세요.</p><button className="btn" onClick={() => go("a3")}>태어난 정보 입력하기</button></div>}
+    {s.features&&<details className="entry-faq"><summary>입력한 사주와 계산 근거 확인하기</summary><ManseTable f={s.features}/><CalcPanel f={s.features}/><button className="btn gh" onClick={()=>go('a3')}>태어난 정보 수정하기</button></details>}
   </Shell>;
 }
 
 export default function EntryPage() {
   return (
-    <Suspense fallback={<Shell bare><Narration lines={["대문을 여는 중이오."]} /></Shell>}>
+    <Suspense fallback={<Shell bare><Narration lines={["화면을 불러오는 중이에요."]} /></Shell>}>
       <EntryInner />
     </Suspense>
   );

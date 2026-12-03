@@ -8,7 +8,7 @@
 
 import { create } from "zustand";
 import { useEffect } from 'react';
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage } from "zustand/middleware";
 import type { Features } from "@shared/chart";
 import { DEFAULT_LENS } from "./lenses";
 import { characterConcern } from './character-topic';
@@ -101,7 +101,7 @@ export interface SessionState {
    *   안 남기면 화면을 옮길 때마다 또 뜹니다 — 건너뛴 사람에게
    *   같은 물음을 세 번 내미는 셈이오.
    */
-  topicPick: { chartId?: string | null; lensId?: string; concern: string; choice: string; choice2?: string; choice3?: string; choice4?: string; choice5?: string } | null;
+  topicPick: { chartId?: string | null; lensId?: string; concern: string; choice: string; choice2?: string; choice3?: string; choice4?: string; choice5?: string; tarot?: string; visual?: string; intent?: string; reaction?: string; note?: string } | null;
   relayUsed: number;
   visits: number;
   visitDate: string | null;
@@ -132,6 +132,7 @@ export interface SessionState {
   markRead: (id: string) => void;
   markSkipped: (id: string) => void;
   reset: () => void;
+  beginReading: () => void;
 }
 
 const today = new Date();
@@ -212,7 +213,7 @@ export const useSession = create<SessionState>()(
         const lensId = patch.cur ?? state.cur;
         const requested = patch.concern ?? state.concern;
         const concern = characterConcern(lensId, requested);
-        return {...patch, concern, ...(concern !== state.concern ? {topicPick:null,hookReview:null} : {})};
+        return {...patch, concern, ...(concern !== state.concern ? {topicPick:patch.topicPick?.lensId===lensId && patch.topicPick.concern===concern ? patch.topicPick : null,hookReview:null} : {})};
       }),
       /*
        * ★ 방문을 세는 자리가 일진 화면 **한 곳뿐**이었습니다 (2026-09-16).
@@ -234,9 +235,17 @@ export const useSession = create<SessionState>()(
       markSkipped: (id) =>
         set((s) => (s.skipped.includes(id) ? s : { skipped: [...s.skipped, id] })),
       reset: () => set({ ...initial, sessionId: newSessionId() }),
+      // A new concern is a new conversation, even when the birth chart is reused.
+      beginReading: () => set({topicPick:null,hookReview:null,concernSet:false}),
     }),
     {
       name: "sajudang-session",
+      // Storage failure must not interrupt an input's click handler/navigation.
+      storage: createJSONStorage(() => ({
+        getItem: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
+        setItem: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch {} },
+        removeItem: (key: string) => { try { localStorage.removeItem(key); } catch {} },
+      })),
       // features 는 서버 캐시에서 다시 받을 수 있으므로 저장하지 않는다
       partialize: (s) => ({
         sessionId: s.sessionId, name: s.name, year: s.year, month: s.month,
@@ -300,17 +309,17 @@ export const SCREEN_GROUPS: { group: string; label: string; items: ScreenLink[] 
       { id: "a4", name: "때", href: "/?step=a4" },
       { id: "a4b", name: "성향 4글자", href: "/?step=a4b" },
       { id: "a5", name: "고민", href: "/?step=a5" },
-      { id: "a6", name: "명식", href: "/?step=a6" },
+      { id: "a6", name: "계산한 사주", href: "/?step=a6" },
       { id: "a7", name: "훅 5단", href: "/?step=a7" },
     ],
   },
   {
     group: "B", label: "둘러보다",
     items: [
-      { id: "b1", name: "진열대", href: "/lobby?tab=b1" },
-      { id: "b2", name: "스무 사람", href: "/lobby?tab=b2" },
+      { id: "b1", name: "상담자 목록", href: "/lobby?tab=b1" },
+      { id: "b2", name: "상담자 20명", href: "/lobby?tab=b2" },
       { id: "b3", name: "그 사람", href: "/lobby?tab=b3" },
-      { id: "b4", name: "내 명식", href: "/lobby?tab=b4" },
+      { id: "b4", name: "내 계산한 사주", href: "/lobby?tab=b4" },
     ],
   },
   {
@@ -318,11 +327,11 @@ export const SCREEN_GROUPS: { group: string; label: string; items: ScreenLink[] 
     items: [
       { id: "c1", name: "표지", href: "/report/pungun?tab=c1" },
       { id: "c2", name: "본문", href: "/report/pungun?tab=c2" },
-      { id: "c3", name: "대운 맵", href: "/report/pungun?tab=c3" },
+      { id: "c3", name: "10년 단위 사주 해석", href: "/report/pungun?tab=c3" },
       { id: "c4", name: "페이월", href: "/report/pungun?tab=c4" },
       { id: "c5", name: "공유 카드", href: "/report/pungun?tab=c5" },
       { id: "c6", name: "피드백", href: "/report/pungun?tab=c6" },
-      { id: "c7", name: "분석지", href: "/summary" },
+      { id: "c7", name: "풀이 요약", href: "/summary" },
       { id: "c8", name: "내보내기", href: "/summary#share" },
     ],
   },
@@ -337,8 +346,8 @@ export const SCREEN_GROUPS: { group: string; label: string; items: ScreenLink[] 
   {
     group: "H·G·F·R", label: "이어지다 · 다시 오다 · 모으다",
     items: [
-      { id: "h1", name: "릴레이", href: "/relay" },
-      { id: "g1", name: "오늘의 일진", href: "/daily" },
+      { id: "h1", name: "다른 상담자에게 이어 보기", href: "/relay" },
+      { id: "g1", name: "오늘의 사주 해석", href: "/daily" },
       { id: "f2", name: "인장첩", href: "/me?tab=f2" },
       { id: "r1", name: "후기", href: "/me?tab=r1" },
     ],

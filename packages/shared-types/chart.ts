@@ -148,6 +148,7 @@ export interface Features {
   palaces: Palace[];
 
   correction: Correction;
+  sun_signs?: string[];
 }
 
 /**
@@ -199,6 +200,7 @@ export interface ChartResponse {
 
 /* ── 훅 ─────────────────────────────────────────────────── */
 export interface HookSegment {
+  response_kind?: "continue" | "experience";
   reader_html?: string | null;
   stage: string;              // "0" | "1" | "2" | "2.5" | "3"
   label: string;
@@ -229,6 +231,11 @@ export interface HookResponse {
 export interface ReportCut {
   reader_html?: string;
   reader_title?: string;
+  reader_summary?: string;
+  reader_evidence?: string;
+  reader_scene?: string;
+  reader_scene_source?: 'example' | 'answers' | 'feedback';
+  reader_mechanism?: string;
   id: string;
   title: string;
   source: string;
@@ -253,6 +260,9 @@ export interface ReportCut {
  *   이제 서버가 첫 문장을 **잘라서** 내려보냅니다 (engine/report._teaser).
  */
 export interface LockedCut {
+  included_in_subscription?: boolean;
+  reader_question?: string;
+  reader_deliverable?: string;
   reader_title?: string;
   reader_teaser?: string;
   id: string;
@@ -315,8 +325,37 @@ export interface WantRow {
   chars: number;
 }
 
+export interface PaidSignature {
+  title:string;gift:string;loop:string;turn:string;application:string;placement:string;
+  exception:string;alternative:string;pair:string[];pair_labels:string[];mode:string;
+  evidence_ids:string[];ties:string[];basis:string;scope:string;proofs:{group:string;text:string}[];
+}
+export interface DecisionWorkbench {
+  signature?:PaidSignature|null;
+  reading?:{domain:string;title:string;meaning:string;link:string;check:string;
+    sections:{id:string;title:string;text:string;evidence_ids:string[]}[];
+    placements:{label:string;group:string;text:string;evidence_id:string}[];evidence_ids:string[]};
+  id:string;version:number;question:string;headline:string;interpretation:string;priority:string;
+  first_check:string;context_reason:string;scope:string;record:string;
+  evidence:{label:string;text:string;evidence_id:string}[];
+  questions:{id:string;text:string}[];
+  outcomes:Record<string,{title:string;action:string;cost:string;switch:string;say:string}>;
+  rules:{when:Record<string,string>;outcome:string}[];
+}
+
 export interface ReportResponse {
-  reading_basis?: {version:string;title:string;birth:string;timing:string;answers:string[];scope:string} | null;
+  self_response_applied?: boolean;
+  decision_workbench?: DecisionWorkbench | null;
+  free_workbench?: DecisionWorkbench | null;
+  free_journey?: {
+    version: string; conclusion: string; case_title: string; resting: boolean;
+    characters: {lens_id: string; name: string; question: string; reason: string}[];
+    timing_question: string;
+    paid: {chapter_id: string; question: string; free_answer?: string; next_reason?: string; answer_points?: string[]} | null;
+  } | null;
+  reading_basis?: {version:string;title:string;birth:string;timing:string;answers:string[];scope:string;
+    perspective?:string;evidence?:string;input_answers?:{slot:number;question:string;label:string}[];
+    limitations?:string[];role_evidence?:string[];action_source?:string} | null;
   editorial?: { id:string;version:number;title:string;perspective:string;observation:string;question:string;scene:string;action:string;boundary:string;source_kind:string } | null;
   practice?: { id: string; version: number; source_kind: string; source: string; title: string; scene: string; action: string; steps?: string[]; focus?: string; example?: string; decision?: string; trap?: string; review?: string; mbti?: string; specialist_name?: string; specialist_axis?: string; case_summary?: string; specialist_verdict?: string; specialist_action?: string; specialist_close?: string } | null;
   report_id: string;
@@ -428,6 +467,7 @@ export interface RelayResponse {
 
 /* ── 일진 ───────────────────────────────────────────────── */
 export interface DailyResponse {
+  reader_lines?: string[];
   date: string;
   gz: string;
   gan: string;
@@ -505,7 +545,10 @@ export interface Summary {
 
 /* ── 공유받은 것 ────────────────────────────────────────── */
 export interface Shared {
-  reveal: "full" | "light";
+  reveal: "full" | "light" | "sentence";
+  card_label?: string;
+  card_version?: string;
+  prompt?: string;
   from_name: string | null;
   name: string | null;
   created_at: string;

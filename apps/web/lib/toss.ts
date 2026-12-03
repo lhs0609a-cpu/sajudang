@@ -1,5 +1,13 @@
 "use client";
 
+import {track} from '@/lib/track';
+
+/** Only documented cancellation codes; never send raw PG messages to analytics. */
+export function checkoutCancelled(error: unknown): boolean {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : error;
+  return code === 'USER_CANCEL' || code === 'PAY_PROCESS_CANCELED';
+}
+
 /**
  * 토스페이먼츠 결제창.
  *
@@ -61,10 +69,22 @@ declare global {
 
 let loading: Promise<TossFactory> | null = null;
 
+async function checkoutSdk(): Promise<TossFactory> {
+  track('checkout_stage', 'd1', {stage:2,n:0});
+  try {
+    const sdk = await loadToss();
+    track('checkout_stage', 'd1', {stage:2,n:2});
+    return sdk;
+  } catch (error) {
+    track('checkout_stage', 'd1', {stage:2,n:1});
+    throw error;
+  }
+}
+
 /** SDK 를 한 번만 받아 둡니다. 결제 화면에 올 때만 부릅니다. */
 export function loadToss(): Promise<TossFactory> {
   if (typeof window === "undefined") {
-    return Promise.reject(new Error("브라우저에서만 되오."));
+    return Promise.reject(new Error("브라우저에서만 돼요."));
   }
   if (window.TossPayments) return Promise.resolve(window.TossPayments);
   if (loading) return loading;
@@ -76,22 +96,31 @@ export function loadToss(): Promise<TossFactory> {
       el.onload = null;
       el.onerror = null;
       el.remove();
-      loading = null;
       reject(new Error(message));
     };
-    const timeout = setTimeout(() => fail("결제 모듈 연결이 오래 걸리고 있소. 결제하기를 다시 눌러 주시오."), 15000);
+    const timeout = setTimeout(() => fail("결제 모듈 연결이 오래 걸리고 있어요. 결제하기를 다시 눌러 주세요."), 15000);
     el.src = SDK_SRC;
     el.async = true;
     el.onload = () => {
       if (window.TossPayments) {
         clearTimeout(timeout);
+        el.onload = null;
+        el.onerror = null;
         resolve(window.TossPayments);
-      } else fail("결제 모듈을 읽지 못했소. 다시 시도해 주시오.");
+      } else fail("결제 모듈을 읽지 못했어요. 다시 시도해 주세요.");
     };
     el.onerror = () => {
-      fail("결제 모듈을 불러오지 못했소. 잠시 뒤 다시 해 보시오.");
+      fail("결제 모듈을 불러오지 못했어요. 잠시 뒤 다시 해 보세요.");
     };
-    document.head.appendChild(el);
+    try {
+      document.head.appendChild(el);
+    } catch {
+      fail("결제 모듈을 불러오지 못했어요. 잠시 뒤 다시 해 보세요.");
+    }
+  }).catch(error => {
+    // Reset after assignment even when script insertion fails synchronously.
+    loading = null;
+    throw error;
   });
   return loading;
 }
@@ -126,8 +155,9 @@ export async function registerCard(opts: {
   clientKey: string;
   customerKey: string;
 }): Promise<void> {
-  const TossPayments = await loadToss();
+  const TossPayments = await checkoutSdk();
   const base = window.location.origin + "/pay";
+  track('checkout_request', 'd1', {n:2});
   await TossPayments(opts.clientKey)
     .payment({ customerKey: opts.customerKey })
     .requestBillingAuth({
@@ -146,8 +176,9 @@ export async function openCheckout(opts: {
   /** 익명 열쇠. 생년월일·이름을 넣지 마세요 — PG 로 넘어갑니다. */
   customerKey: string;
 }): Promise<void> {
-  const TossPayments = await loadToss();
+  const TossPayments = await checkoutSdk();
   const { successUrl, failUrl } = returnUrls(opts.orderId);
+  track('checkout_request', 'd1', {n:1});
   await TossPayments(opts.clientKey)
     .payment({ customerKey: opts.customerKey })
     .requestPayment({

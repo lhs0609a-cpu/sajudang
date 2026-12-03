@@ -173,6 +173,10 @@ switch ($Task) {
   "fixtures"{ Need-Venv; Push-Location $Root; & $Py tools\make_fixtures.py @Rest; Pop-Location }
   "sheet"   { Need-Venv; Push-Location $Root; & $Py tools\fixture_sheet.py 대조표.md; Pop-Location }
 
+  # 새 글·고친 글을 네이버·빙에 바로 알린다 (docs/15 §8). 기본은 찍기만 — 보내려면 --send
+  #   ★ 배포한 **뒤에**. 구글은 IndexNow 를 안 받습니다 (지도 + 서치 콘솔)
+  "indexnow" { Need-Venv; Push-Location $Root; & $Py tools\indexnow.py @Rest; $code = $LASTEXITCODE; Pop-Location; exit $code }
+
   "shipos" {
     # SHIP OS 관제탑 — 준비도 · 끊긴 배선 · 릴리스 게이트 · 다음 할 일
     Need-Venv; Push-Location $Root

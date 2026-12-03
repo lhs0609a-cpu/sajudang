@@ -128,7 +128,7 @@ function RailScore({ screen }: { screen: string | null }) {
     if (!key && !tok && /^https?:\/\/(localhost|127\.0\.0\.1)/.test(API_BASE)) {
       key = "dev";
     }
-    if (!key && !tok) { setErr("주인 자리에서 들어오시오"); return; }
+    if (!key && !tok) { setErr("관리자에서 들어와 주세요"); return; }
     setErr(null);
     const h: Record<string, string> = {};
     if (tok) h["x-admin-token"] = tok;
@@ -143,21 +143,21 @@ function RailScore({ screen }: { screen: string | null }) {
          */
         if (d.summary && d.summary.has_source === false) {
           setRow(null);
-          setErr("이 서버는 못 재오 (로컬에서 보시오)");
+          setErr("이 서버는 못 재요 (로컬에서 보세요)");
           return;
         }
         const got = (d.screens as ScreenScore[]).find((x) => x.id === screen);
         setRow(got ?? null);
-        if (!got) setErr("이 화면은 아직 안 재오");
+        if (!got) setErr("이 화면은 아직 안 재요");
       })
       /*
        * ★ 「못 가져왔소」 한 줄은 무엇을 해야 할지 안 알려 줍니다.
        *   서버가 안 떠 있는 것인지 문이 안 열린 것인지 갈라 적습니다.
        */
       .catch((e) => alive && setErr(
-        String(e.message) === "401" ? "문이 안 열리오 — 주인 자리에서 들어오시오"
-          : String(e.message) === "503" ? "주인 문이 아직 안 걸렸소"
-          : "API 가 안 떠 있소 (.\\dev.ps1 api)"));
+        String(e.message) === "401" ? "문이 안 열려요 — 관리자에서 들어와 주세요"
+          : String(e.message) === "503" ? "주인 문이 아직 안 걸렸어요"
+          : "API 가 안 떠 있어요 (.\\dev.ps1 api)"));
     return () => { alive = false; };
   }, [screen, n]);
 
@@ -170,8 +170,7 @@ function RailScore({ screen }: { screen: string | null }) {
       </span>
       {err === "열쇠" ? (
         <p className="sm">
-          점수는 <Link href="/admin">주인 자리</Link>에서 열쇠를 한 번
-          넣어야 보이오.
+          검사 결과는 <Link href="/admin">관리자 화면</Link>에서 로그인한 뒤 볼 수 있어요.
         </p>
       ) : !row ? (
         <p className="sm">{err ?? "재는 중…"}</p>
@@ -246,7 +245,7 @@ export default function DevRail() {
    */
   useEffect(() => {
     const v = params.get("admin");
-    if (v === "1") { s.set({ admin: true, adminSet: true }); return; }
+    if (v === "1") { s.set({ admin: true, adminSet: true }); setOpen(true); return; }
     if (v === "0") { s.set({ admin: false, adminSet: true }); return; }
     if (!s.adminSet && s.admin !== ADMIN_DEFAULT) s.set({ admin: ADMIN_DEFAULT });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -282,7 +281,7 @@ export default function DevRail() {
     // 날짜를 지역 변수로 빼서 타입을 좁힙니다 (store 는 number | null).
     const { year, month, day } = s;
     if (year === null || month === null || day === null) {
-      setErr("년·월·일을 다 적어야 계산하오.");
+      setErr("년·월·일을 다 적어야 계산해요.");
       return;
     }
     setBusy(true);
@@ -321,9 +320,15 @@ export default function DevRail() {
             <button
               className="railoff"
               onClick={leaveAdmin}
-              title="레일을 끄오. 다시 켜려면 주소 끝에 ?admin=1">
+              title="레일을 꺼요. 다시 켜려면 주소 끝에 ?admin=1">
               숨기기
             </button>
+          </div>
+          <div className="rail-review-shortcuts" aria-label="풀이 검토 바로가기">
+            <b>무료 풀이 · 20명 · 대운</b>
+            <button onClick={() => go('/pay?step=d0')}>고민의 무료 상세 풀이</button>
+            <button onClick={() => go('/lobby?tab=b2')}>상담자 20명 보기</button>
+            <button onClick={() => go('/pay?step=d0#free-period')}>현재·다음 대운 보기</button>
           </div>
 
           <nav aria-label="유저 화면 전체 이동">
@@ -405,7 +410,7 @@ export default function DevRail() {
                 <div>신살 {f.sinsal?.map((x) => x.name).join(" ") || "없음"}</div>
               </>
             ) : (
-              <div>명식 없음 — 다시 계산을 누르시오</div>
+              <div>계산한 사주 없음 — 다시 계산을 눌러 주세요</div>
             )}
           </div>
 
@@ -472,7 +477,7 @@ export default function DevRail() {
           <span className="gh">상태</span>
           <div className="fx">
             <div>읽음 {s.read.length} · 거절 {s.skipped.length} · 인장 {s.seals.length}</div>
-            <div>티어 {s.tier} · 릴레이 {s.relayUsed} · 방문 {s.visits}</div>
+            <div>티어 {s.tier} · 다른 상담자에게 이어 보기 {s.relayUsed} · 방문 {s.visits}</div>
           </div>
           <button className="mini gh2" onClick={() => { s.reset(); router.push("/"); }}>
             세션 초기화
@@ -488,7 +493,7 @@ export default function DevRail() {
               유저 모드로
             </button>
             <b>관리자</b>
-            <button onClick={() => router.push("/admin")}>주인 자리 ↗</button>
+            <button onClick={() => router.push("/admin")}>관리자 ↗</button>
           </div>
         </div>
       )}

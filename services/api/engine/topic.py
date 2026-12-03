@@ -1113,6 +1113,15 @@ def focus_pats(concern: str, sub: Optional[dict]) -> Optional[list]:
     return list(fx.get("pats") or []) if fx else None
 
 
+def focus_group(f, concern: str, sub: Optional[dict]) -> Optional[str]:
+    """Shared concern focus for timing and the visible reading edition."""
+    if not sub:
+        return None
+    fx=_focus(concern,sub) or {}
+    group=(table().get('SUB2_GRP',{}).get(concern) or {}).get(sub.get('choice2')) or fx.get('grp')
+    return _love_group(f) if group=='@love' else group
+
+
 def _sub_label(concern: str, sub: Optional[dict]) -> str:
     spec = table()["ASK"].get(concern) or {}
     return (spec.get("options") or {}).get((sub or {}).get("choice") or "", "")
@@ -1266,13 +1275,7 @@ def turn(f, concern: str, sub: Optional[dict] = None) -> Optional[dict]:
     #   못 박으면 그건 예언이오).
     yr_mark = ""
     if sub and sub.get("choice") and concern != "health":
-        fx = _focus(concern, sub) or {}
-        sg = None
-        if sub.get("choice2"):
-            sg = (table().get("SUB2_GRP", {}).get(concern) or {}).get(sub["choice2"])
-        sg = sg or fx.get("grp")
-        if sg == "@love":
-            sg = grp
+        sg = focus_group(f,concern,sub)
         if sg:
             yg = GROUP_OF.get(f.year_ten_god, f.year_ten_god)
             yr_hit = (yg == sg)
@@ -1670,7 +1673,12 @@ def ask_spec(concern: str) -> Optional[dict]:
         if spec.get(qkey):
             out[qkey] = spec[qkey]
             out[okey] = [{"id": k, "label": v}
-                         for k, v in spec[okey].items()]
+                           for k, v in spec[okey].items()]
+    if concern=='money':
+        out['q2']='돈을 쓰거나 모으는 과정에서 어떤 점이 부담이오?'
+        labels={'people':'다른 사람을 위해 쓰는 돈이 부담돼요','spread':'여러 일을 벌이며 비용이 늘어요','stay':'큰 지출이 없는데도 돈이 안 모여요','dunno':'어디서 돈이 나가는지 잘 모르겠어요'}
+        out['options2']=[{'id':o['id'],'label':labels[o['id']]} for o in out['options2']]
+    if concern=='health':out['q']='요즘 어떤 불편함이 가장 신경 쓰이오?'
     return out
 
 
@@ -2126,7 +2134,7 @@ def keep_valid(concern: str, payload: Optional[dict]) -> Optional[dict]:
                         for cid, row in asks.items() if cid != concern)
         if elsewhere:
             out.pop(key, None)
-    return out if out.get("choice") else None
+    return out if any(out.get(key) for key in ('choice','choice2','choice3','choice4','choice5')) else None
 
 
 def ask_cut(f, concern: str, payload: dict) -> Optional[dict]:
@@ -2141,6 +2149,10 @@ def ask_cut(f, concern: str, payload: dict) -> Optional[dict]:
     if not spec or not payload:
         return None
     pick = str(payload.get("choice") or "")
+    # Later answers are independent. The shared reading context interprets
+    # those answers; this legacy chapter requires the first branch.
+    if not pick:
+        return None
     if pick not in spec["options"]:
         raise TopicInputError(
             "고르신 것이 목록에 없소: %r (고를 수 있는 것: %s)"

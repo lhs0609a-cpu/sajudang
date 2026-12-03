@@ -59,7 +59,7 @@ export default function Thinking({
   return (
     <>
       <div className="calcrun think" aria-live="polite">
-        {who && <p className="whoIs">{iga(who)} 살펴보고 있소.</p>}
+        {who && <p className="whoIs">{iga(who)} 살펴보고 있어요.</p>}
         {shown.map((l, i) => (
           <p key={i} className={!reduced && i === at - 1 ? "on" : undefined}>
             {l}

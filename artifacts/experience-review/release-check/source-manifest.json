@@ -1,0 +1,7 @@
+{
+  "apps/web/app/page.tsx": "3f27a3213c2b6294c444a30a8c11865897a196c7a0e810cc43d4283e1f575fb5",
+  "services/api/engine/reading_scenarios.py": "46b20f68f859339271e26907302fc8d5bf39a890c94c5478d5c4fed5bc4ca5fb",
+  "services/api/engine/reading_insight.py": "02dad1ed788a4507793c0d837c8010b425ae936f9ace2891458f6ff8059190c3",
+  "services/api/engine/reading_context.py": "1db0c9529802f736f79cae1ae2a22b49faf7e571132bb95f87d45b52fba04f39",
+  "tools/audit-experience-10000.py": "8cb3e001bf1c4fb13dcf44fbbc7ac4b194a34c8446ef6d48d18ce04466f1cc28"
+}

@@ -1,4 +1,5 @@
 import { PUBLIC_PAGES, SITE, SITE_DESC, SITE_NAME } from "@/lib/site";
+import { journalPosts } from "@/lib/journal";
 
 /**
  * RSS 2.0 피드 — 네이버 서치어드바이저·구글에 낼 자리.
@@ -50,6 +51,20 @@ export async function GET(): Promise<Response> {
     ].join("\n");
   }).join("\n");
 
+  // 읽을거리 글 — 새 글이 앞에. pubDate 는 글머리에 적힌 쓴 날이오.
+  const posts = journalPosts().map((p) => {
+    const url = `${SITE}/journal/${p.slug}`;
+    return [
+      "    <item>",
+      `      <title>${esc(p.title)}</title>`,
+      `      <link>${esc(url)}</link>`,
+      `      <guid isPermaLink="true">${esc(url)}</guid>`,
+      `      <description>${esc(p.desc)}</description>`,
+      `      <pubDate>${new Date(p.date + "T00:00:00+09:00").toUTCString()}</pubDate>`,
+      "    </item>",
+    ].join("\n");
+  }).join("\n");
+
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
@@ -60,6 +75,7 @@ export async function GET(): Promise<Response> {
     "    <language>ko</language>",
     `    <lastBuildDate>${stamp}</lastBuildDate>`,
     `    <atom:link href="${esc(SITE)}/rss.xml" rel="self" type="application/rss+xml" />`,
+    ...(posts ? [posts] : []),
     items,
     "  </channel>",
     "</rss>",

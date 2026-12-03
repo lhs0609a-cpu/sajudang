@@ -150,13 +150,19 @@ _WHERE = {"body": "본문", "query": "주소", "path": "주소", "header": "머�
 
 @app.exception_handler(RequestValidationError)
 async def _bad_request(request: Request, exc: RequestValidationError):
+    labels={'year':'태어난 해','month':'태어난 달','day':'태어난 날짜','hour':'태어난 시간',
+            'minute':'태어난 시각의 분','sex':'성별','birth_city':'출생 도시','hour_known':'출생 시간 선택',
+            'chart_id':'사주 정보','lens_id':'상담자','concern':'고민','topic':'선택한 답',
+            'session_id':'이용 정보','product_id':'상품','username':'아이디','password':'비밀번호',
+            'consent':'동의 여부','name':'이름','dates':'날짜 후보','partner':'상대방 출생 정보',
+            'recovery_code':'계정 복구 코드','confirm':'확인 항목'}
     missing = []
     for e in exc.errors():
         loc = [str(x) for x in e.get("loc", []) if x not in ("body",)]
         where = _WHERE.get(str(e.get("loc", ["body"])[0]), "본문")
-        missing.append("%s의 %s" % (where, ".".join(loc) or "값"))
-    said = ("%s 이(가) 잘못됐거나 빠졌소." % " · ".join(dict.fromkeys(missing))
-            if missing else "보내신 것을 읽지 못했소.")
+        missing.append(labels.get(loc[-1] if loc else '', '입력 내용'))
+    said = ("다음 항목을 다시 확인해 주세요: %s." % " · ".join(dict.fromkeys(missing))
+            if missing else "입력 내용을 읽지 못했어요. 다시 확인해 주세요.")
     # ★ 받은 값은 안 돌려줍니다. 무엇이 빠졌는지만.
     return JSONResponse(status_code=422, content={"detail": said})
 
@@ -165,11 +171,11 @@ async def _bad_request(request: Request, exc: RequestValidationError):
 async def _http_error(request: Request, exc: StarletteHTTPException):
     detail = exc.detail
     if exc.status_code == 404 and detail in ("Not Found", None):
-        detail = "그런 자리는 없소."
+        detail = "요청한 내용을 찾지 못했어요. 주소를 확인해 주세요."
     elif exc.status_code == 405 and detail in ("Method Not Allowed", None):
-        detail = "그 방법으로는 안 받소. 이 자리는 POST 로만 받소."
+        detail = "이 요청 방식은 사용할 수 없어요. 화면을 새로고침하고 다시 시도해 주세요."
     elif exc.status_code == 500:
-        detail = "처리를 마치지 못했소. 결제 중이었다면 구매 내역과 카드 승인 내역을 먼저 확인해 주시오."
+        detail = "처리를 마치지 못했어요. 결제 중이었다면 구매 내역과 카드 승인 내역을 먼저 확인해 주세요."
     return JSONResponse(status_code=exc.status_code,
                         content={"detail": detail},
                         headers=getattr(exc, "headers", None))
@@ -194,12 +200,13 @@ async def _unhandled(request: Request, exc: Exception):
     return JSONResponse(
         status_code=500,
         content={"code": "INTERNAL", "traceId": trace,
-                 "detail": ("처리를 마치지 못했소. 결제 중이었다면 구매 내역과 "
-                            "카드 승인 내역을 먼저 확인해 주시오. "
-                            "다시 물으실 때 이 번호를 대시오 — %s" % trace)})
+                 "detail": ("처리를 마치지 못했어요. 결제 중이었다면 구매 내역과 "
+                            "카드 승인 내역을 먼저 확인해 주세요. "
+                            "문의할 때 이 오류 번호를 알려 주세요: %s" % trace)})
 
 
-for r in (chart, hook, report, relay, feedback, daily, pay, subscription,
+from routers import long_portrait
+for r in (chart, hook, long_portrait, report, relay, feedback, daily, pay, subscription,
           share, events, journey, privacy, support, voice_router, admin_router, activity_router, referral_router, fortune_router):
     app.include_router(r.router)
 

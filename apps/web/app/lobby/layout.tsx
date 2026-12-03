@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PUBLIC_PAGES } from "@/lib/site";
+import { OG_BASE, PUBLIC_PAGES, twitterCard } from "@/lib/site";
 
 /**
  * 이 화면의 제목과 한 줄 — **화면마다 따로** (2026-09-24).
  *
- * ★ 다섯 화면이 제목·설명이 전부 같았습니다 (「성신당 星辰堂」 · 같은 한 줄).
+ * ★ 다섯 화면이 제목·설명이 전부 같았습니다 (「사주당」 · 같은 한 줄).
  *   그러면 사이트맵과 RSS 를 내도 검색엔진이 중복으로 보고 하나만 남기거나
  *   버립니다 — 지도를 그려 놓고 자리마다 같은 이름을 붙인 셈이오.
  *
@@ -19,10 +19,13 @@ export const metadata: Metadata = {
   description: page.desc,
   alternates: { canonical: page.path },
   openGraph: {
-    title: `${page.title} · 성신당 星辰堂`,
+    ...OG_BASE,
+    type: "website",
+    title: `${page.title} · 사주당`,
     description: page.desc,
     url: page.path,
   },
+  twitter: twitterCard(`${page.title} · 사주당`, page.desc),
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

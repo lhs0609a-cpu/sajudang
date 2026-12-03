@@ -8,7 +8,7 @@ export default function FortuneShortcut() {
       <Link href="/fortune" aria-label="대운 세운 월운 궁합 상세 분석 보기">
         <Image src="/images/fortune-flow-v1.webp" alt="" width={42} height={42} sizes="42px" />
         <span className="fortune-shortcut-copy">
-          <b>운세 분석</b>
+          <b>대운 해석</b>
           <small>대운 · 세운 · 월운 · 궁합</small>
         </span>
         <span className="fortune-shortcut-arrow" aria-hidden="true">→</span>

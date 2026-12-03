@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>성신당 星辰堂</title>
+    <link>https://saju.megaload.co.kr/</link>
+    <description>사주로 읽는 나의 반복 패턴. 지금의 고민에 맞는 해석과 오늘 해볼 행동을 만나보세요.</description>
+    <language>ko</language>
+    <lastBuildDate>Mon, 12 Oct 2026 02:44:54 GMT</lastBuildDate>
+    <atom:link href="https://saju.megaload.co.kr/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>고민과 선택을 살펴보는 사주 풀이</title>
+      <link>https://saju.megaload.co.kr/</link>
+      <guid isPermaLink="true">https://saju.megaload.co.kr/</guid>
+      <description>사주로 읽는 나의 반복 패턴. 지금의 고민에 맞는 해석과 오늘 해볼 행동을 만나보세요.</description>
+      <pubDate>Mon, 12 Oct 2026 02:44:54 GMT</pubDate>
+    </item>
+    <item>
+      <title>상담자 20명의 상담자 목록</title>
+      <link>https://saju.megaload.co.kr/lobby</link>
+      <guid isPermaLink="true">https://saju.megaload.co.kr/lobby</guid>
+      <description>같은 출생 글자를 상담자 20명이 각자의 눈으로 읽어요. 누구에게 물을지 고르는 자리예요.</description>
+      <pubDate>Mon, 12 Oct 2026 02:44:54 GMT</pubDate>
+    </item>
+    <item>
+      <title>대운·세운·궁합 따로 보기</title>
+      <link>https://saju.megaload.co.kr/fortune</link>
+      <guid isPermaLink="true">https://saju.megaload.co.kr/fortune</guid>
+      <description>십 년 단위 흐름과 해마다의 흐름, 궁합과 택일을 따로 펴 보는 자리예요. 무엇을 세어 본 것인지 함께 적어요.</description>
+      <pubDate>Mon, 12 Oct 2026 02:44:54 GMT</pubDate>
+    </item>
+    <item>
+      <title>오늘의 사주 해석</title>
+      <link>https://saju.megaload.co.kr/daily</link>
+      <guid isPermaLink="true">https://saju.megaload.co.kr/daily</guid>
+      <description>오늘 하루에 붙는 두 글자를 이용자 출생 글자와 맞대어 봐요. 좋은 날·나쁜 날을 정하지는 않아요.</description>
+      <pubDate>Mon, 12 Oct 2026 02:44:54 GMT</pubDate>
+    </item>
+    <item>
+      <title>이용 안내와 개인정보</title>
+      <link>https://saju.megaload.co.kr/legal</link>
+      <guid isPermaLink="true">https://saju.megaload.co.kr/legal</guid>
+      <description>무엇을 받아 무엇을 남기는지, 무엇을 말하지 않는지 적어 두었어요. 환불과 탈퇴도 여기 있어요.</description>
+      <pubDate>Mon, 12 Oct 2026 02:44:54 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

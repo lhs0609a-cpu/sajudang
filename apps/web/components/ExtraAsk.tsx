@@ -34,20 +34,20 @@ type Choices = {
 };
 
 const TITLE: Record<string, string> = {
-  blood: "피를 물으오",
-  image: "눈에 걸리는 그림 하나",
-  cards: "패 셋을 고르시오",
-  context: "지금 어떤 자리에 계시오?",
-  partner: "상대의 날을 아시오?",
-  meet: "누구 일이오? 어떻게 만나셨소?",
+  blood: "혈액형 선택하기",
+  image: "마음에 남는 그림 하나를 골라 주세요",
+  cards: "카드 3장을 골라 주세요",
+  context: "지금 어떤 상황인가요?",
+  partner: "상대방의 생년월일을 알고 있나요?",
+  meet: "누구 일이에요? 어떻게 만나셨어요?",
 };
 
 const WHY: Record<string, string> = {
-  blood: "피는 셈에 안 들어가오. 이 사람이 그걸로 한 겹 더 볼 뿐이오.",
-  image: "고른 그림이 여덟 글자와 어긋나는 데를 보오.",
-  cards: "셋을 뽑은 순서까지 보오.",
-  context: "지금 자리를 알아야 같은 글자도 다르게 읽히오.",
-  partner: "상대의 여덟 글자와 맞대 보오. 적으신 것은 남기지 않소.",
+  blood: "선택하지 않아도 돼요. 혈액형으로 성격이나 궁합을 판단하지 않아요.",
+  image: "고른 그림을 현재 고민을 돌아보는 질문의 참고로 써요. 성격이나 미래를 알아내는 검사는 아니에요.",
+  cards: "고른 카드와 순서를 확인해요. 카드로 실제 사건이나 결과를 예측하지 않아요.",
+  context: "직접 고른 답을 풀이의 참고로 사용해요.",
+  partner: "상대의 출생 글자와 맞대 봐요. 적으신 것은 남기지 않아요.",
   /*
    * ★ 맞히는 것이 아니라 **대 보는 것**이라고 적소.
    *   여덟 글자로 만난 경위를 뽑을 수는 없습니다. 다만 짝을 보는
@@ -55,7 +55,7 @@ const WHY: Record<string, string> = {
    *   겹치는지 어긋나는지를 볼 수 있습니다 — 넉 자를 대 보는 것과
    *   같은 구조입니다.
    */
-  meet: "짝 글자가 앉은 자리와 맞대 보오. 적으신 것은 남기지 않소.",
+  meet: "직접 알려 준 만남의 상황을 참고해요. 이 추가 답변은 보관하지 않아요.",
 };
 
 export default function ExtraAsk({
@@ -95,14 +95,14 @@ export default function ExtraAsk({
   if (chErr && !ch) {
     return (
       <div className="ask blk">
-        <p className="sm">고를 것을 못 펴겠소. 이 자리 하나만 접히오.</p>
+        <p className="sm">추가 질문을 불러오지 못했어요. 아래 버튼으로 다시 시도해 주세요.</p>
         <button className="btn gh mt" onClick={() => setTryAt((n) => n + 1)}>
           다시 펴 보겠습니다
         </button>
       </div>
     );
   }
-  if (!ch) return <p className="sm">고를 것을 펴는 중이오…</p>;
+  if (!ch) return <p className="sm">고를 것을 펴는 중이에요…</p>;
 
   const togglePick = (id: string) =>
     setPicks((v) => v.includes(id) ? v.filter((x) => x !== id)
@@ -125,14 +125,14 @@ export default function ExtraAsk({
     build = () => ({ meet: { who, how } });
     body = (
       <>
-        <p className="pickme">누구 일인지 하나 고르시오.</p>
+        <p className="pickme">누구 일인지 하나 골라 주세요.</p>
         <div className="og c2">
           {ch.meet_who.map((x) => (
             <button key={x.id} className={`op ${who === x.id ? "on" : ""}`}
                     onClick={() => setWho(x.id)}>{x.label}</button>
           ))}
         </div>
-        <p className="pickme mt">어떻게 만난 자리요?</p>
+        <p className="pickme mt">어떻게 만났나요?</p>
         <div className="og c2">
           {ch.meet_how.map((x) => (
             <button key={x.id} className={`op ${how === x.id ? "on" : ""}`}
@@ -145,8 +145,8 @@ export default function ExtraAsk({
         */}
         {who === "past" && (
           <p className="sm mt">
-            다시 될지 안 될지는 <b>말하지 않소</b>. 그건 이 집이 안 하는
-            일이오. 그대에게 무엇이 남았는지만 보오.
+            다시 될지 안 될지는 <b>말하지 않아요</b>. 그건 이 집이 안 하는
+            일이에요. 지금 무엇이 남았는지만 봐요.
           </p>
         )}
       </>
@@ -191,7 +191,7 @@ export default function ExtraAsk({
       <>
         <ChoiceGrid label="현재 상황" choices={ch.situation} selected={pick ? [pick] : []}
           onPick={setPick} disabled={busy} />
-        <p className="sm mt">그 자리에서 지금 어찌하고 계시오?</p>
+        <p className="sm mt">현재 어떻게 대응하고 있나요?</p>
         <div className="og" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
           {ch.stance.map((x) => (
             <button key={x.id} className={`op ${stance === x.id ? "on" : ""}`}
@@ -199,7 +199,7 @@ export default function ExtraAsk({
                     onClick={() => setStance(x.id)}>{x.label}</button>
           ))}
         </div>
-        <p className="sm mt">그리 된 지 몇 달이오? (모르면 비워 두시오)</p>
+        <p className="sm mt">그리 된 지 몇 달이에요? (모르면 비워 두세요)</p>
         <input className="fld" inputMode="numeric" maxLength={3} placeholder="0"
                value={months}
                onChange={(e) => setMonths(e.target.value.replace(/[^0-9]/g, ""))} />
@@ -235,7 +235,7 @@ export default function ExtraAsk({
           ))}
         </div>
         <p className="sm mt">
-          때는 안 묻소 — 모르는 걸 채우지 않소. 적으신 것은 <b>남기지 않소.</b>
+          때는 안 물어요 — 모르는 걸 채우지 않아요. 적으신 것은 <b>남기지 않아요.</b>
         </p>
       </>
     );
@@ -245,16 +245,15 @@ export default function ExtraAsk({
 
   return (
     <CharacterSpeech><div className="ask blk in">
-      <div className="lab">{TITLE[need] ?? "한 가지를 더 묻소"}</div>
+      <div className="lab">{TITLE[need] ?? "한 가지를 더 물어요"}</div>
       <p className="sm">{WHY[need] ?? ""}</p>
       {body}
       <button className="btn mt" disabled={!ready || busy}
               onClick={() => onSubmit(build())}>
-        {busy ? "다시 펴는 중입니다" : "이걸로 봐 주십시오"}
+        {busy ? "다시 펴는 중입니다" : "이 내용으로 풀이 보기"}
       </button>
       <p className="sm">
-        안 적으셔도 되오.
-        그 자리 하나만 접히고 나머지는 그대로 있소.
+        안 적으셔도 돼요. 그 자리 하나만 접히고 나머지는 그대로 있어요.
       </p>
     </div></CharacterSpeech>
   );

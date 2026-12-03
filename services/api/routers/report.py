@@ -182,12 +182,65 @@ def post_report(req: ReportRequest) -> ReportResponse:
         raise HTTPException(status_code=404, detail=str(e))
 
     tier = _granted_tier(req)
+    from routers.specialties import require_specialty
+    require_specialty(req.lens_id,req.concern)
+    if tier != "free":
+        from html import escape
+        from hashlib import sha256
+        import json
+        from routers.long_portrait import PortraitRequest, request_reading, angles
+        extras=req.extras or {}
+        portrait=request_reading(PortraitRequest(chart_id=req.chart_id,lens_id=req.lens_id,
+            concern=req.concern,topic=extras.get("topic"),mbti=req.axis4,session_id=req.session_id,
+            consultation={k:extras[k] for k in ("image","cards","axis4","blood") if k in extras}),paid=True)
+        if portrait["state"]=="unavailable":
+            raise HTTPException(503,"풀이 작성을 잠시 멈췄어요. 다시 불러오면 작성한 대목부터 이어갑니다.")
+        if portrait["state"]!="ready":
+            raise HTTPException(425,{"message":"상담자가 상세 풀이를 작성하고 있어요.","progress":portrait.get("progress",0)})
+        alias=(req.name or "").strip()
+        address=alias if alias.endswith("님") else alias+"님" if alias else ""
+        cuts=[]
+        for index,chapter in enumerate(portrait["chapters"]):
+            paragraphs=chapter["paragraphs"]
+            source=paragraphs[-1] if paragraphs[-1].startswith("명식 근거 · ") else ""
+            body=paragraphs[:-1] if source else paragraphs
+            highlight=chapter.get("highlight","")
+            if address and body and (index==0 or index==len(portrait["chapters"])//2):
+                position=next((j for j,line in enumerate(body) if highlight and highlight in line),0)
+                body=list(body)
+                body[position]=address+", "+body[position]
+            underline=chapter.get("underline","")
+            rendered=[]
+            for line in body:
+                if highlight and highlight in line:
+                    before,after=line.split(highlight,1)
+                    rendered.append("<p>"+escape(before)+'<mark style="background:#f1d8a7;color:#38291d;font-weight:700">&nbsp;'+escape(highlight)+"</mark>"+escape(after)+"</p>")
+                    highlight=""
+                elif underline and underline in line:
+                    before,after=line.split(underline,1)
+                    rendered.append("<p>"+escape(before)+'<u style="text-underline-offset:.22em;text-decoration-thickness:.1em">'+escape(underline)+"</u>"+escape(after)+"</p>")
+                    underline=""
+                else:
+                    rendered.append("<p>"+escape(line)+"</p>")
+            cuts.append(dict(id="daeun_map" if chapter.get("angle")==angles[1] else f"reading_{index+1}",title=chapter["title"],
+                             html="".join(rendered),
+                             source=escape(source),chars=sum(map(len,body))))
+        report_id=sha256(json.dumps([req.chart_id,req.lens_id,req.concern,cuts],
+                                    sort_keys=True).encode()).hexdigest()
+        if req.session_id:
+            _mark_opened(req.session_id,tier,req.lens_id)
+        return ReportResponse(chart_id=req.chart_id,report_id=report_id,lens=lens_mod.public(req.lens_id),
+                              tier=tier,concern=req.concern,cuts=cuts,locked=[])
     f = Features(**raw)
+    from engine import authored_reading as author
+    import httpx
+    if not author.enabled():
+        raise HTTPException(503, "맞춤 풀이 서버가 준비되지 않았습니다.")
     try:
         data = build_report(f, req.chart_id, req.lens_id, tier,
                             req.concern, req.axis4, req.extras, req.name)
-    except (ValueError, KeyError) as e:
-        raise HTTPException(status_code=422, detail=str(e))
+    except (httpx.HTTPError, ValueError, KeyError) as e:
+        raise HTTPException(503, "맞춤 풀이를 완성하지 못했습니다.")
 
     # ★ 잠긴 컷이 **어느 목패에서 열리는지**를 그 목패의 이름으로 말합니다.
     #   전에는 화면이 need_tier 를 보고 이름을 제 손으로 지어냈습니다.
@@ -205,14 +258,12 @@ def post_report(req: ReportRequest) -> ReportResponse:
     #   여덟 글자 안에 **세어져** 있습니다. 세어 놓고 안 부르고 있었습니다.
     #
     #   본문은 여전히 안 내려갑니다 — 앞머리만 가고 나머지는 길이뿐입니다.
-    data["wants"] = peek_mod.build_wants(
-        f, data["locked"],
-        voice=(lens_mod.view(req.lens_id) or {}).get("voice"),
-        you=lens_mod.you_of(req.lens_id, req.name, getattr(f, "sex", None)),
-        # ★ 물으신 자리를 **서버가 골라 표시합니다** (`peek.WANT_OF`).
-        #   화면이 제 손으로 고민 표를 들고 있다가, 부동산·몸이 빠져
-        #   그 두 고민에서 이 자리가 통째로 안 떴습니다.
-        concern=req.concern)
+    # Only previews of chapters this exact report actually locks.
+    from engine.rule_reading import NAMES
+    data['wants']=[dict(want=NAMES[data['concern']],primary=i==0,
+        fact=c['source'],reader_fact=c['source'],ask=c.get('reader_question') or c['title'],
+        head=c['teaser'],reader_head=c['teaser'],mask=max(1,c['chars']-len(c['teaser'])),
+        source=c['source'],chars=c['chars']) for i,c in enumerate(data['locked'][:4])]
 
     if tier != "free" and req.session_id:
         _mark_opened(req.session_id, tier, req.lens_id)
@@ -381,69 +432,13 @@ def post_report_v2(req: ReportRequest) -> dict:
     여기서 정해져 나갑니다. 화면이 고르면 서버가 무엇을 두 번 내보내는지
     모릅니다 (v1 에서 `spine` 이 본문과 근거 줄까지 두 번 나간 자리요).
     """
-    from engine import reading
-
-    raw = load_features(req.chart_id)
-    try:
-        lens_mod.get(req.lens_id)
-    except lens_mod.LensError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-    tier = _granted_tier(req)
-    v2 = _v2_tier(tier, req.lens_id)
-    f = Features(**raw)
-    view = lens_mod.view(req.lens_id) or {}
-    tone = view.get("voice")
-    you = lens_mod.you_of(req.lens_id, req.name, getattr(f, "sex", None))
-
-    try:
-        page = reading.build(f, req.concern, v2, lens_id=req.lens_id)
-    except reading.ClaimError as e:
-        # ★ 어긴 채로 내려보내지 않습니다. 계약이 막았다는 것은 글이
-        #   무디거나 되풀이됐다는 뜻이오 — 조용히 내면 그게 v1 이오.
-        raise HTTPException(status_code=500, detail=str(e))
-    except (ValueError, KeyError) as e:
-        raise HTTPException(status_code=422, detail=str(e))
-
-    def say(text: str) -> str:
-        """말투·호칭 층 — v1 과 같은 자리에서 같은 순서로 태웁니다."""
-        from engine import voice as voice_mod
-        return (voice_mod.speak(voice_mod.address(text, you), tone)
-                if tone and text else text)
-
-    cuts = [{
-        "axis": c.axis,
-        "kind": c.kind,
-        # ★ 제목은 말투 층을 **안 탑니다** — 표지판이라 어미가 없습니다.
-        "title": c.verdict,
-        "source": say(c.source),
-        "html": say(c.body),
-        "counted": [x.수 for x in c.counted],
-    } for c in page.claims]
-
-    rx = page.prescription
-    return {
-        "version": 2,
-        "tier": tier,
-        "budget": v2,
-        "thesis": page.thesis,
-        "derived": say(page.derived.html) if page.derived else "",
-        "cuts": cuts,
-        "prescription": {
-            "one": say(rx.한가지), "check": say(rx.확인),
-            "branch": say(rx.갈림), "axis": rx.축,
-        },
-        "appendix": [{
-            "axis": c.axis, "title": c.verdict,
-            "source": say(c.source), "html": say(c.body),
-        } for c in page.appendix],
-        # 파는 말은 **한 곳**. 어느 컷 뒤에 놓을지도 서버가 정합니다.
-        "offer_at": page.offer_at,
-        "locked": [
-            dict(row, need_tier_name=payments.TIER_NAME.get(
-                {"9900": "one", "12900": "one", "15900": "one",
-                 "19900": "all"}.get(row["needs"], "one"), ""))
-            for row in reading.locked_list(f, req.concern, v2)
-        ],
-        "chars": sum(len(c["html"]) for c in cuts),
-    }
+    # v2 retains its response shape but cannot invoke a different answer bank.
+    response=post_report(req)
+    data=response.model_dump()
+    cuts=[dict(axis=c['id'],kind='evidence_rule',title=c['title'],source=c['source'],html=c['html'],counted=[])
+          for c in data['cuts'] if c['id']!='chart']
+    practice=data['practice'] or {}
+    return dict(version=2,tier=data['tier'],budget=_v2_tier(data['tier'],req.lens_id),
+        thesis=practice.get('decision',''),derived='',cuts=cuts,
+        prescription=dict(one=practice.get('action',''),check=practice.get('review',''),branch='',axis=req.concern),
+        appendix=[],offer_at=len(cuts),locked=data['locked'],chars=sum(len(c['html']) for c in cuts))

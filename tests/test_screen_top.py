@@ -70,7 +70,7 @@ def test_shell_이_화면_이름이_바뀌면_맨_위로_올린다():
     """
     src = _bare(_src("components/Shell.tsx"))
     got = re.search(
-        r"useEffect\(\(\)\s*=>\s*\{[^}]*window\.scrollTo\([^)]*\)[^}]*\}"
+        r"(?:useEffect|useBeforePaint)\(\(\)\s*=>\s*\{[^}]*window\.scrollTo\([^)]*\).*?\}"
         r"\s*,\s*\[\s*screen\s*\]\s*\)", src, re.S)
     assert got, "Shell 이 화면 이름이 바뀔 때 맨 위로 안 올리오"
     assert "behavior: \"auto\"" in got.group(0), (

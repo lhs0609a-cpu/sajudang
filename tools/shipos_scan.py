@@ -213,6 +213,16 @@ def _client_calls() -> list[str]:
         src = f.read_text(encoding="utf-8", errors="replace")
         # ① `${ ... }` 를 통째로 한 칸으로 접는다 (중첩 괄호 포함)
         flat = re.sub(r"\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}", "{}", src)
+        # memberCall joins an account prefix and a relative endpoint.
+        # A full URL literal is not required for a real frontend call.
+        for call in re.finditer(r"memberCall(?:<[^;\n]*?>)?\(\s*['\"](/[^'\"]*)['\"]",flat):
+            suffix=call.group(1)
+            if suffix=='/' and re.match(r'\s*\+\s*mode\b',flat[call.end():]):
+                seen.update('/v1/account/'+mode for mode in ('login','signup','recover'))
+                continue
+            if suffix.endswith('/'):
+                suffix+='{}'
+            seen.add('/v1/account'+suffix.split('?')[0])
         # ★ 따옴표 **뒤**만 보면 안 됩니다.
         #   `fetch(`${API_BASE}/v1/pay/history?…`)` 처럼 앞에 틀이 붙는
         #   꼴이 흔한데, 접고 나면 길 바로 앞 글자가 `}` 입니다.

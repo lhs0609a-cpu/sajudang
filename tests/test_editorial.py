@@ -1,7 +1,7 @@
 import pytest
 from engine.calendar import build_chart
 from engine.features import build_features
-from engine.editorial import build, ROLES, CONCERNS
+from engine.editorial import build, ROLES, CONCERNS, VERSION
 from engine import guard
 
 
@@ -24,7 +24,7 @@ def test_all_twenty_perspectives_cover_every_concern(known):
     for lens in ROLES:
         for concern in CONCERNS:
             item=build(f,lens,concern)
-            assert item['version']==2 and item['observation']
+            assert item['version']==VERSION and item['observation']
             assert '맞는 경험이 없다면' in item['boundary']
             for key in ('question','action','scene','observation'):
                 assert guard.check(item[key])[0]

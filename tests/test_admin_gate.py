@@ -104,7 +104,7 @@ def _unguarded(src: str) -> list:
     for b in blocks:
         body = b.split("@router.")[0]
         name = re.search(r"def (\w+)", body)
-        if "_guard(" in body or SELF_MARK in body or OPEN_MARK in body:
+        if "_guard(" in body or "require_admin(" in body or SELF_MARK in body or OPEN_MARK in body:
             continue
         bad.append(name.group(1) if name else "?")
     return bad

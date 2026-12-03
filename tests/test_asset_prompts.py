@@ -158,7 +158,7 @@ def test_season_folder_is_checked_before_the_fallback():
 def test_modal_says_one_image_is_enough():
     src = MODAL.read_text(encoding="utf-8")
     assert "seasons?.[season]" in src
-    assert "한 장이면 되오" in src
+    assert "한 장이면 돼요" in src
     # 폴더는 기본 폴더를 알려 줘야 합니다.
     #
     # ★ 전에는 저 줄을 **글자 그대로** 견줬습니다. 그래서 캐릭터 초상을

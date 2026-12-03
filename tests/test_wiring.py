@@ -48,7 +48,8 @@ def test_report_states_the_real_daeun_direction():
     for c, f in people(80):
         rep = build_report(f, "cid", "pungun", "all", "love")
         cut = next(x for x in rep["cuts"] if x["id"] == "daeun_map")
-        said_forward = "순행" in cut["source"]
+        said_forward = "앞으로 세는" in cut["source"]
+        assert ("앞으로 세는" in cut["source"]) != ("거꾸로 세는" in cut["source"])
         if said_forward != c.forward:
             wrong += 1
     assert wrong == 0, "리포트가 대운 방향을 %d건 틀리게 적었습니다" % wrong
@@ -108,7 +109,7 @@ def test_report_does_not_claim_an_unentered_daeun():
     import re as _re2
     plain = _re2.sub(r"<[^>]+>", "", cut["html"])
     plain = _re2.sub(r"\([^)]*\)", "", plain)
-    assert "아직 첫 대운에 들지 않았소" in plain
+    assert "아직 첫 기간이 시작되기 전" in plain
     assert "지금은" not in plain
 
 
@@ -157,8 +158,8 @@ def test_report_mentions_every_tied_weak_element():
             continue
         rep = build_report(f, "cid", "pungun", "all", "love")
         cut = next(x for x in rep["cuts"] if x["id"] == "lack")
-        # 「둘 다 없는 자리요」 → 「둘 다 없다는 말이오」 (2026-09-11 · docs/21)
-        assert "둘 다 없다는 말이오" in cut["html"]
+        from engine.easy_chapters import ELEMENT
+        assert all(ELEMENT[e] in cut["html"] for e in f.weak_els)
         found = True
         break
     assert found, "최약 오행 동률 사례를 찾지 못했습니다"

@@ -47,21 +47,21 @@ def test_specialist_topics_and_supporting_dialogue_are_consistent(chart,characte
     profile=lens.view(character)
     assert result['concern']==incoming, '물으신 고민을 그대로 답해야 하오'
     assert result['concern']==lens.concern_for(character,incoming)
-    allowed=profile.get('concerns') or []
-    if allowed and incoming not in allowed and incoming!='real_estate':
-        # ★ 태그를 걷고 봅니다 — 「내가 <b>맡은 일</b>이 아닙니다」 처럼
-        #   굵게가 낱말 사이에 끼면 원문 그대로는 안 잡힙니다.
-        body=re.sub(r'<[^>]+>','',''.join(c.get('html','') for c in result['cuts']))
-        # ★ 어미 **앞까지**만 봅니다. 한글은 음절이 통째로 바뀌어서
-        #   「아니오 → 아닙니다」 가 되면 「아니」 도 안 남습니다 —
-        #   어간으로 찾는다고 「아니」 를 찾으면 합쇼체에서 헛짚습니다.
-        assert ('맡은 일이' in body or '제 자리가' in body
-                or '깊이는 못' in body),             '안 보는 자리를 물었는데 아니라고 말하지 않았소'
-    you=lens.you_of(character,'','F')
-    strings=[result['opening'],result['closing'],result['practice']['action'],*result['practice']['steps']]
-    for text in strings:
-        assert text==voice.speak(text,profile['voice'])
-        if you!='그대': assert '그대가' not in text and '그대의' not in text
+    from engine.concern_reading import ANGLES,subject
+    from engine.reading_context import ReadingContext
+    ctx=ReadingContext(chart,character,incoming)
+    body=re.sub(r'<[^>]+>','',''.join(c.get('html','') for c in result['cuts']))
+    assert subject(ctx) in body
+    if character=='pungun':
+        # Its integrated reading carries the perspective in the chart and
+        # collects the reader's answer inside the core chapter instead.
+        assert ANGLES[character] in body
+        core=next(c for c in result['cuts'] if c['id']=='spine_depth')
+        assert 'data-self-reading=' in core['reader_html']
+        assert result['practice'] is None
+        return
+    assert result['editorial']['perspective']==ANGLES[character]
+    assert result['editorial']['action']==result['practice']['action']
 
 
 def test_relationship_specialist_answers_the_asked_concern(chart):
@@ -69,7 +69,9 @@ def test_relationship_specialist_answers_the_asked_concern(chart):
     result=build_report(chart,'contract-test','jeokhyeol','one','money',extras={'topic':{'choice':'business'}})
     assert result['concern']=='money'
     body=re.sub(r'<[^>]+>','',''.join(c.get('html','') for c in result['cuts']))
-    assert '맡은 일이' in body or '제 자리가' in body
+    assert '수입' in body and '생활비' in body
+    assert '새 만남을 바라는지' not in body
+    assert '함께 정할 것' in result['editorial']['perspective']
 
 
 def test_화면도_고민을_갈아치우지_않는다():

@@ -5,12 +5,14 @@ quotes remain intact. The dictionary uses the same final-consonant class as the
 original term so Korean particles also work across inline markup boundaries.
 """
 import re
+import json
+from pathlib import Path
 from html import escape
 from html.parser import HTMLParser
 
 from .terms import used_here
 
-VERSION = 'plain-reading-v2'
+VERSION = 'plain-reading-v4-character-preserved'
 WORDS = {
     '비견': '독립심', '겁재': '경쟁과 나눌 몫',
     '식신': '꾸준히 만드는 재능', '상관': '표현과 변화 성향',
@@ -25,10 +27,10 @@ WORDS = {
     '일주': '태어난 날의 글자', '시주': '태어난 시간의 글자',
     '천간': '사주의 윗줄', '지지': '사주의 아랫줄 글자',
     '지장간': '아래 글자에 담긴 성분',
-    '신강': '스스로 버티는 쪽', '신약': '도움이 필요한 쪽',
+    '신강': '나를 돕는 글자가 많은 쪽', '신약': '나를 돕는 글자가 적은 쪽',
     '중화': '균형 상태', '용신': '보완할 부분', '희신': '보완을 돕는 부분',
-    '기신': '균형을 깨는 부분', '대운': '10년 운', '세운': '올해 운',
-    '일진': '오늘 운', '명식': '사주 구성', '원국': '태어난 사주 구성',
+    '기신': '균형을 깨는 부분', '대운': '10년 단위 사주 해석', '세운': '해마다 달라지는 사주 해석',
+    '일진': '오늘 날짜의 사주 글자', '명식': '계산한 사주', '원국': '태어난 사주 구성',
     '통근': '버팀목', '득령': '계절의 도움', '득지': '생활의 버팀목',
     '억부법': '강약을 맞추는 계산법', '가중합': '비중을 반영한 합',
     '대운수': '10년 운의 시작 나이', '조후': '춥고 더운 정도',
@@ -78,6 +80,10 @@ PHRASES = {
 }
 _WORDS = re.compile('|'.join(map(re.escape, sorted(WORDS, key=len, reverse=True))))
 _GLOSS = re.compile(r'<i\b[^>]*class=["\']gl["\'][^>]*>.*?</i>', re.S)
+_COPY=json.loads((Path(__file__).resolve().parents[3]/'seed/easy-display-copy.json').read_text(encoding='utf-8'))
+_PHRASES=sorted(_COPY['phrases'].items(),key=lambda row:len(row[0]),reverse=True)
+_ENDINGS=[(re.compile(re.escape(a)+r'(?=$|[^가-힣])'),b) for a,b in sorted(_COPY['endings'].items(),key=lambda row:len(row[0]),reverse=True)]
+_ENDING_PATTERN=re.compile('(?:'+'|'.join(re.escape(k) for k in sorted(_COPY['endings'],key=len,reverse=True))+r')(?=$|[^가-힣])')
 
 
 def text(value, concern=None, sex=None, name=None):
@@ -90,6 +96,11 @@ def text(value, concern=None, sex=None, name=None):
         words = {**WORDS, **override}
     for before, after in PHRASES.items():
         value = value.replace(before, after)
+    for before,after in _PHRASES:
+        value=value.replace(before,after)
+    value=_ENDING_PATTERN.sub(lambda m:_COPY['endings'][m.group()],value)
+    value=re.sub(r'(?<![가-힣])그대(가|는|를|와|의|에게|도)?(?=[^가-힣]|$)',
+                 lambda m:'당신'+{'가':'이','는':'은','를':'을','와':'과'}.get(m[1],m[1] or ''),value)
 
     def substitute(match):
         word = match.group()
@@ -99,7 +110,7 @@ def text(value, concern=None, sex=None, name=None):
             return word
         tail = value[match.end():]
         # Ordinary negation and stock/reconsideration must keep their meaning.
-        if word == '지지' and re.match(r'\s*(?:않|못|말|마|않으)', tail):
+        if word == '지지' and re.match(r'\s*(?:않|못|말|마|않으|하|해|했|할|한|합|받|를\s*(?:받|보내))', tail):
             return word
         if word == '재고' and re.match(r'\s*(?:하|해|를\s*(?:확인|세|줄|정리)|가\s*(?:남|없|많))', tail):
             return word
@@ -126,8 +137,7 @@ class _Reader(HTMLParser):
         if tag in {'p', 'li', 'h3', 'h4'}:
             self.paragraph_chars = 0
         if tag not in {'br', 'hr', 'img', 'input', 'source', 'wbr'}:
-            protected = tag in {'table', 'code', 'pre', 'q', 'script', 'style'} or any(
-                key == 'class' and 'reading-calculation' in (value or '') for key, value in attrs)
+            protected = tag in {'code', 'pre', 'q', 'script', 'style'}
             self.stack.append((tag, protected))
 
     def handle_endtag(self, tag):

@@ -737,17 +737,17 @@ def _engine_text() -> dict:
     NL = chr(10)
     out["d0"] = NL.join(
         '<span class="src">근거 · %s</span>%s%s'
-        % (c["source"], NL, c["html"])
+        % (c["source"], NL, c.get("reader_html") or c["html"])
         for c in free["cuts"])
     if free.get("locked"):
         out["c4"] = NL.join(
-            "「%s」%s%s" % (l["title"], NL, l.get("teaser") or "")
+            "「%s」%s%s" % (l.get("reader_title") or l["title"], NL, l.get("reader_teaser") or l.get("teaser") or "")
             for l in free["locked"])
 
     paid = build_report(f, "scan", "pungun", "one", "work", "INTJ")
     out["c2"] = ((paid.get("opening") or "") + NL + NL.join(
         '<span class="src">근거 · %s</span>%s%s'
-        % (c["source"], NL, c["html"])
+        % (c["source"], NL, c.get("reader_html") or c["html"])
         for c in paid["cuts"]) + NL + (paid.get("closing") or ""))
     mapcut = [c for c in paid["cuts"] if c["id"] == "daeun_map"]
     if mapcut:

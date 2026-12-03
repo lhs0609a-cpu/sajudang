@@ -81,9 +81,12 @@ def test_folding_never_deletes_a_name():
     f = _f()
     all_names = {s["name"] for s in f.sinsal}
     assert all_names, "표본에 신살이 없소 — 다른 명식을 고르시오"
-    body = TAG.sub("", _cut(f, "work")["html"])
-    for name in all_names:
-        assert name in body, name
+    from engine.character_speech import DATA
+    html = _cut(f, "work")["html"]
+    body = TAG.sub("", html)
+    for item in f.sinsal:
+        assert DATA["symbols"][item["name"]] in body, item["name"]
+        assert 'data-sinsal="'+item["key"]+'"' in html
 
 
 def test_nothing_is_folded_when_nothing_is_focused():

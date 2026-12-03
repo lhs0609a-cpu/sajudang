@@ -1,0 +1,38 @@
+{
+  "targeted_pytest_unique_passed": 469,
+  "runs": [
+    {
+      "passed": 103,
+      "tests": [
+        "test_reading_scenarios",
+        "test_reading_insight",
+        "test_reading_context",
+        "test_reading_layout"
+      ]
+    },
+    {
+      "passed": 263,
+      "tests": [
+        "test_reading_scenarios",
+        "test_personal_reading",
+        "test_first_reading",
+        "test_free_preview_scope",
+        "test_conversion_integrity",
+        "test_audit_regressions"
+      ]
+    },
+    {
+      "passed": 177,
+      "tests": [
+        "test_reading_scenarios"
+      ],
+      "includes_140_additional_character_concern_combinations": true
+    }
+  ],
+  "note": "Repeated scenarios tests counted once in the unique total. This is not the entire repository test suite.",
+  "typescript": "npm run typecheck passed; explicit source-only tsc check also passed",
+  "population_command": "py -3.11 tools/audit-experience-10000.py --label release-check --count 10000 --workers 4 --out artifacts/experience-review --require-targets",
+  "population_exit_code": 0,
+  "app_browser": "incomplete",
+  "deployment": "not performed"
+}

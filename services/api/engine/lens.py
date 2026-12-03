@@ -93,6 +93,10 @@ def view(lens_id: Optional[str]) -> dict:
     return out
 
 
+def covers(lens_id, concern):
+    return concern in view(lens_id).get("concerns", [])
+
+
 def concern_for(lens_id: Optional[str], concern: str) -> str:
     """
     손님이 고른 고민을 **그대로** 답한다.

@@ -198,7 +198,7 @@
 .mec .tr{font-size:var(--fs-3);color:var(--paper2);margin-top:3px;line-height:1.6}
 
 /* ══════════ 훅 블록 ══════════ */
-.blk{opacity:0;transform:translateY(20px);transition:.65s;padding:19px 0;
+.blk{opacity:1;transform:none;padding:19px 0;
  border-bottom:1px solid rgba(46,39,64,.7)}
 .blk.in{opacity:1;transform:none}.blk.hide{display:none}
 .blk .lab{font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.16em;margin-bottom:10px;color:var(--paper3)}

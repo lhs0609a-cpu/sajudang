@@ -69,7 +69,7 @@ def build_omnibus(f, chart_id: str, concern: str = "love",
     안 줘도 됩니다 — 그 장은 추가 입력 없이 쓰이고, `needs_input` 이
     무엇을 더 주면 되는지 알려 줍니다.
     """
-    lenses = [l for l in lens_mod.all_lenses() if l.get("released")]
+    lenses = [l for l in lens_mod.all_lenses() if l.get("released") and lens_mod.covers(l["id"],concern)]
 
     chapters = []
     lead_count = Counter()
@@ -81,7 +81,7 @@ def build_omnibus(f, chart_id: str, concern: str = "love",
         # 명식 컷은 장마다 되풀이할 필요가 없습니다. 앞에 한 번 나옵니다.
         cuts = [c for c in r["cuts"] if c["id"] != "chart"]
         if cuts:
-            lead_count[cuts[0]["id"]] += 1
+            lead_count[r["reading_basis"]["perspective"]] += 1
 
         chapters.append({
             "lens_id": l["id"],
@@ -111,21 +111,10 @@ def build_omnibus(f, chart_id: str, concern: str = "love",
 
     top = agreed[0] if agreed else None
     consensus_html = ""
-    if top and top["n"] >= 2:
-        consensus_html = (
-            '<p class="tale">스무 사람 중 <b>%d 사람</b>이 이 명식에서 '
-            '<b>%s</b>부터 보았소.</p>'
-            '<p class="sm">여럿이 같은 것부터 보았다는 것은, 그것이 '
-            '이 여덟 글자에서 가장 눈에 띈다는 뜻이오. '
-            '맞았다는 뜻이 아니라 <b>눈에 잘 띈다</b>는 뜻이오.</p>'
-            % (top["n"], top["label"])
-        )
-    else:
-        consensus_html = (
-            '<p class="tale">스무 사람이 저마다 다른 것부터 보았소.</p>'
-            '<p class="sm">여럿이 한 가지로 모이지 않는 사주요. '
-            '크게 넘치거나 모자란 것이 뚜렷하지 않다는 뜻이기도 하오.</p>'
-        )
+    if top:
+        from html import escape
+        consensus_html=f'<p>{len(lenses)}개 관점 중 {top["n"]}개가 {escape(top["label"])}을 추가 비교 대상으로 선택했습니다.</p>'
+        consensus_html+='<p>공통 규칙을 사용하는 관점들의 선택 횟수입니다. 독립된 전문가의 합의나 적중률을 뜻하지 않습니다.</p>'
 
     # ── ③ 갈리는 자리 ────────────────────────────────────
     split = [a for a in agreed if a["n"] == 1]
@@ -145,7 +134,7 @@ def build_omnibus(f, chart_id: str, concern: str = "love",
     head = {
         "title": "스무 사람의 눈",
         "subtitle": "%s의 여덟 글자를 스무 사람이 각자 본 것" % who,
-        "headline": summary_mod.headline(f),
+        "headline": sm["headline"],
         "pillars": f.pillars,
         "hour_known": f.hour_known,
         "correction": f.correction,

@@ -57,7 +57,8 @@ def test_face_selection_changes_the_reading_and_is_editable(features):
     assert "둥근형" in cuts[0]["html"] and "네모형" in cuts[1]["html"]
     assert "넓은 콧방울" not in cuts[1]["html"]  # no stale previous answer
     for c in cuts:
-        assert "창작 관상" in c["html"]
+        from engine.character_speech import render
+        assert render('그림·외모만으로 성격이나 앞으로 생길 일을 판단하지 않소.', 'myeonsang','love',features.sex) in c['html']
         assert guard.check(c["html"])[0]
 
 

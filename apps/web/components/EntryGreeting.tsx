@@ -62,7 +62,7 @@ export default function EntryGreeting() {
     audio.current = voice;
     voice.onended = finish;
     voice.onerror = () => {
-      finish(); setError("인사 소리를 불러오지 못했소. 글로 읽고 이어가시오.");
+      finish(); setError("인사 소리를 불러오지 못했어요. 글로 읽고 이어서 봐 주세요.");
     };
     setBgmDucked(true);
     setPlaying(true);
@@ -75,7 +75,7 @@ export default function EntryGreeting() {
       setSeen(true);
       try { sessionStorage.setItem(SEEN, "1"); } catch {}
     }).catch(() => {
-      finish(); setError("소리를 재생하지 못했소. 다시 누르거나 글로 이어가시오.");
+      finish(); setError("소리를 재생하지 못했어요. 다시 누르거나 글로 이어서 봐 주세요.");
     });
   }
 
@@ -87,13 +87,13 @@ export default function EntryGreeting() {
     </div>
     <div><p className="conversion-kicker">성신당 길잡이 · 풍운도령</p>
       <p>“{ENTRY_MEDIA.caption}”</p>
-      <p className="conversion-note">첫 이야기는 내가 읽겠소. 다른 시선이 필요하면 스무 해석자를 소개하리다.</p>
+      <p className="conversion-note">첫 이야기는 내가 읽어 볼게요. 다른 시선이 필요하면 스무 해석자를 소개하리다.</p>
       <div className="entry-greeting-actions">
         {playing ? <button type="button" onClick={finish}>인사 멈추기</button>
           : (!music || (ready && !seen)) && <button type="button" onClick={start}>
             {ready && !seen ? "목소리와 함께 인사 듣기" : "배경음 켜기"}
           </button>}
-        {music && !playing && <span className="conversion-note">음악은 화면에 떠 있는 버튼에서 언제든 끌 수 있소.</span>}
+        {music && !playing && <span className="conversion-note">음악은 화면에 떠 있는 버튼에서 언제든 끌 수 있어요.</span>}
       </div>
       {error && <p role="status" className="conversion-note">{error}</p>}
     </div>

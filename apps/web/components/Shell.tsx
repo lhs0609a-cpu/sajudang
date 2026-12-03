@@ -18,7 +18,7 @@ import Link from "next/link";
 import CharacterSpeech from './CharacterSpeech';
 import BrandFrame, { FolioLabel } from "./BrandFrame";
 import { ScreenReadingGuide } from "./ReadingArtwork";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState,
 } from "react";
@@ -133,14 +133,14 @@ import { useSession } from "@/lib/store";
 import { LENS_BY_ID } from "@/lib/lenses";
 import { CARE_LINES } from "@/lib/care";
 import { api, apiMisconfigured } from "@/lib/api";
-import SoundToggle from "@/components/SoundToggle";
 import DevRail from "@/components/DevRail";
 import { useMember } from "@/lib/member";
+import { useScreen } from "@/lib/track";
 
 export const LEGAL = [
-  "본 서비스는 전통 명리학 해석에 기반한 자기이해·오락 목적 콘텐츠이오.",
-  "의학적·법률적·재무적 판단의 근거가 아니며, 특정 결과를 보장하지 않소.",
-  "응답률 수치는 실제 사용자 응답 집계값이며 예측 적중률이 아니오.",
+  "본 서비스는 전통 명리학 해석에 기반한 자기이해·오락 목적 콘텐츠이에요.",
+  "의학적·법률적·재무적 판단의 근거가 아니며, 특정 결과를 보장하지 않아요.",
+  "응답률 수치는 실제 사용자 응답 집계값이며 예측 적중률이 아니에요.",
 ];
 
 export function Legal() {
@@ -201,11 +201,13 @@ export function SiteFooter() {
         <a href="/legal">환불정책</a>
       </p>
       <p className="hn">
-        성신당 星辰堂
+        사주당
+        <span aria-hidden="true"> · </span>
+        <a href="/journal">읽을거리</a>
         <span aria-hidden="true"> · </span>
         <a href="/legal">사업자 정보</a>
         <span aria-hidden="true"> · </span>
-        <a className="own" href="/admin">주인 자리</a>
+        <a className="own" href="/admin">관리자</a>
       </p>
       {/*
        * ★ 도움 받을 곳은 **처마**에 둡니다 (2026-09-16).
@@ -223,14 +225,14 @@ export function SiteFooter() {
        *   번호는 `lib/care.ts` 한 벌에서 옵니다. 두 벌을 들면 한쪽만
        *   고쳐져 틀린 번호가 나가오.
        */}
-      <p className="lk carehead">마음이 많이 힘들 때</p>
+      <details className="footer-support"><summary>도움 받을 곳</summary>
       <ul className="lk care">
         {CARE_LINES.map((l) => (
           <li key={l.tel}>
             <a href={`tel:${l.tel.replace(/-/g, "")}`}>{l.name} {l.tel}</a>
           </li>
         ))}
-      </ul>
+      </ul></details>
     </nav>
   );
 }
@@ -255,7 +257,6 @@ export function TopBar({ title, skipTo, onBack }: {
       */}
       <button className="tb" onClick={() => (onBack ? onBack() : router.back())}
               aria-label="뒤로">←</button>
-      <SoundToggle />
       {/*
         ★ 관리자만 보이는 모드 전환.
 
@@ -279,19 +280,6 @@ export function TopBar({ title, skipTo, onBack }: {
         <Link className="tb mode" href="/admin">주인</Link>
       )}
       <span className="tt">{title}</span>
-      <Link className="tb" href="/daily" aria-label="오늘의 일진">오늘</Link>
-      <Link className="tb fortune-nav" href="/fortune" aria-label="대운·세운·월운·궁합 상세 분석">운세</Link>
-      <Link className="tb" href="/me" aria-label={`내 보관함 · 로그인과 구매 내역, 인장 ${seals.length}개`}>보관함</Link>
-      <span className="member-nav" aria-label="회원 메뉴">
-        {!memberReady ? <Link className="member-nav-link muted" href="/me">계정</Link> : member ? <>
-          <Link className="member-nav-user" href="/me">{member.username}</Link>
-          <Link className="member-nav-link" href="/">새로 시작</Link>
-        </> : <>
-          <Link className="member-nav-link" href="/me?mode=login">로그인</Link>
-          <Link className="member-nav-link signup" href="/me?mode=signup">회원가입</Link>
-        </>}
-      </span>
-      <Link className="tb" href="/lobby" aria-label="해석자와 메뉴 선택">메뉴</Link>
     </div>
   );
 }
@@ -325,6 +313,7 @@ export default function Shell({
   legal?: boolean;         // h1 · d2 · r1
   children: React.ReactNode;
 }) {
+  useScreen(screen ?? '',useSession(state=>state.cur)==='pungun');
   /*
    * ★ 화면이 바뀌면 **맨 위부터** 보여 줍니다 (2026-09-07).
    *
@@ -344,9 +333,17 @@ export default function Shell({
    *   부드럽게 안 올립니다. 긴 리포트를 천천히 거슬러 오르면
    *   어지럽습니다 — 그냥 맨 위에서 시작합니다.
    */
-  useEffect(() => {
+  useBeforePaint(() => {
     if (!screen) return;
+    // Free-reading anchors resolve after asynchronous report content arrives.
+    // The report owns focus for these links; resetting here can undo its jump.
+    if ((screen === 'd0' || screen === 'c2') && window.location.hash.startsWith('#free-')) return;
     window.scrollTo({ top: 0, behavior: "auto" });
+    const heading = scrRef.current?.querySelector<HTMLElement>('h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   }, [screen]);
 
   /*
@@ -410,14 +407,16 @@ export default function Shell({
   const setSession = useSession((s) => s.set);
   const member = useMember((s) => s.user);
   const memberReady = useMember((s) => s.ready);
+  const [restoreError,setRestoreError]=useState(false),[restoreRetry,setRestoreRetry]=useState(0);
   useEffect(() => {
+    setRestoreError(false);
     if (!chartId || hasFeatures) return;
     let alive = true;
     api.getChart(chartId)
       .then((r) => { if (alive) setSession({ features: r.features }); })
-      .catch(() => { /* 못 찾으면 각 화면이 알아서 안내한다 */ });
+      .catch(() => {if(alive)setRestoreError(true);});
     return () => { alive = false; };
-  }, [chartId, hasFeatures, setSession]);
+  }, [chartId, hasFeatures, setSession,restoreRetry]);
 
   // 레일이 켜지면 무대를 오른쪽으로 민다
   useEffect(() => {
@@ -442,6 +441,7 @@ export default function Shell({
    *
    *   장면과 진행 막대는 뺍니다 — 배경이라 처음부터 있어야 합니다.
    */
+  const path = usePathname() ?? "/";
   const scrRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef(false);
   const [pacing, setPacing] = useState(false);
@@ -750,8 +750,8 @@ export default function Shell({
       <Suspense fallback={null}>
         <DevRail />
       </Suspense>
-      <div className="stage">
-      <BrandFrame screen={screen} />
+      <div className="stage" data-room={path.split("/")[1] || "entry"}>
+
       <div
         className="phone"
         data-screen={screen}
@@ -771,23 +771,19 @@ export default function Shell({
             띠는 그대로 숨기고 ♪ 하나만 구석에 둡니다. 회사에서 연
             사람이 그 자리에서 끌 수 있어야 합니다.
         */}
-        {bare && (
-          <div className="top bareSnd">
-            <SoundToggle />
-          </div>
-        )}
         {noApi && (
           <div className="warn" style={{ margin: "12px 16px 0" }}>
-            <p>계산 서버가 아직 붙지 않았소.</p>
+            <p>계산 서버가 아직 붙지 않았어요.</p>
             <p className="sm">
-              화면과 서사는 볼 수 있으나 명식은 세울 수 없소.
-              <code> NEXT_PUBLIC_API_BASE </code>를 API 주소로 설정하시오.
+              화면과 서사는 볼 수 있으나 계산한 사주는 세울 수 없어요.
+              <code> NEXT_PUBLIC_API_BASE </code>를 API 주소로 설정하세요.
             </p>
           </div>
         )}
-        <div className="scr" ref={scrRef}>
-          {!bare && <FolioLabel screen={screen} title={title} />}
-          {!bare && !["a2", "a3", "a4", "a4b", "a5", "a6", "a7", "b1", "b2", "b3", "c1", "c3", "c4", "d0", "d1", "d1b"].includes(screen ?? "") && <ScreenReadingGuide screen={screen} />}
+        <div className="scr" ref={scrRef} role={screen?.startsWith('a') ? 'main' : undefined}>
+          {restoreError&&<div className="warn" role="alert"><p>이전에 입력한 사주를 불러오지 못했습니다. 입력은 유지하고 있습니다.</p><button className="btn gh" onClick={()=>setRestoreRetry(n=>n+1)}>사주 다시 불러오기</button><Link className="btn gh" href="/?step=a3">입력 정보 확인하기</Link></div>}
+
+
           <CharacterSpeech lensId={screen && ['a1','a2','a3','a4','a4b','a5','a6'].includes(screen) ? 'pungun' : undefined}>{children}</CharacterSpeech>
           {legal && <Legal />}
           {/* 처마는 어느 화면에나 섭니다 — 대문(bare)만 빼고.

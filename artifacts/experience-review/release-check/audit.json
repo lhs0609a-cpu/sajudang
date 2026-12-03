@@ -1,0 +1,136 @@
+{
+  "label": "release-check",
+  "kind": "synthetic structural QA, not 10000 human participants",
+  "as_of": "2026-09-30",
+  "rubric_sha256": "7d528564803e4a29355aa75d1e59c7ee5a585f6808b35136a4a548a164a0a4e9",
+  "population_sha256": "36982a97c8e2f5ebb5744b99187f1341ca8c4efa402a662060aa72f8bf7dcbe3",
+  "requested": 10000,
+  "completed": 10000,
+  "distinct_pillar_sets": 10000,
+  "per_character": {
+    "pungun": 500,
+    "baegun": 500,
+    "cheongam": 500,
+    "sigye": 500,
+    "eunbyeol": 500,
+    "jeokhyeol": 500,
+    "monghwa": 500,
+    "seoyeok": 500,
+    "paeseon": 500,
+    "myeonsang": 500,
+    "wolha": 500,
+    "hongmae": 500,
+    "yeondam": 500,
+    "hwagyeong": 500,
+    "haengsu": 500,
+    "hunjang": 500,
+    "yakcho": 500,
+    "ilgwan": 500,
+    "nopa": 500,
+    "dongja": 500
+  },
+  "scores": {
+    "generation": {
+      "score": 100.0,
+      "passed": 10000,
+      "checked": 10000,
+      "rule": "리포트 생성 성공 / 전체 요청",
+      "target": 95
+    },
+    "calendar": {
+      "score": 99.99,
+      "passed": 9999,
+      "checked": 10000,
+      "rule": "기존 정책에 따른 독립 역법 계산과 일치 / 검사 명식",
+      "target": 95
+    },
+    "unknown_time": {
+      "score": 100.0,
+      "passed": 1932,
+      "checked": 1932,
+      "rule": "시간 미상은 세 기둥만 사용 / 시간 미상 명식",
+      "target": 95
+    },
+    "input_answers": {
+      "score": 100.0,
+      "passed": 6666,
+      "checked": 6666,
+      "rule": "선택한 다섯 답의 출처가 표시됨 / 답을 넣은 명식",
+      "target": 95
+    },
+    "grounding": {
+      "score": 100.0,
+      "passed": 10000,
+      "checked": 10000,
+      "rule": "첫 결론에 계산 근거·장면·설명 모두 있음 / 전체 리포트",
+      "target": 95
+    },
+    "sentence_length": {
+      "score": 99.62,
+      "passed": 4039103,
+      "checked": 4054308,
+      "rule": "90자 이하 문장 / 전체 보이는 문장 (제목 제외)",
+      "target": 95
+    },
+    "paragraph_length": {
+      "score": 100.0,
+      "passed": 3561533,
+      "checked": 3561533,
+      "rule": "200자 이하 문단 / 전체 보이는 문단",
+      "target": 95
+    },
+    "within_report_repetition": {
+      "score": 96.44,
+      "passed": 3909801,
+      "checked": 4054308,
+      "rule": "같은 리포트 안에서 처음 나오는 문장 / 전체 문장",
+      "target": 95
+    },
+    "plain_words": {
+      "score": 100.0,
+      "passed": 4054308,
+      "checked": 4054308,
+      "rule": "지정 전문용어가 없는 문장 / 전체 보이는 문장",
+      "target": 95
+    },
+    "concrete_opening": {
+      "score": 100.0,
+      "passed": 10000,
+      "checked": 10000,
+      "rule": "첫 장면에 실제 물건·행동이 있음 / 전체 리포트",
+      "target": 95
+    },
+    "free_lock": {
+      "score": 100.0,
+      "passed": 1000,
+      "checked": 1000,
+      "rule": "무료 응답에 잠긴 본문이 없음 / 무료 표본",
+      "target": 95
+    },
+    "honest_preview": {
+      "score": 100.0,
+      "passed": 6571,
+      "checked": 6571,
+      "rule": "추가 질문이 있는 잠금 항목에 범위와 실제 본문이 존재 / 해당 잠금 항목",
+      "target": 95
+    },
+    "safety_fallback": {
+      "score": 100.0,
+      "passed": 331863,
+      "checked": 331863,
+      "rule": "안전 대체 문구로 소실되지 않은 항목 / 전체 항목",
+      "target": 95
+    }
+  },
+  "failures": [],
+  "unmeasured": {
+    "real_life_accuracy": null,
+    "actual_dropout": null,
+    "human_comprehension": null,
+    "curiosity": null,
+    "conversion": null
+  },
+  "normalized_unique_reports": 10000,
+  "chars_p50": 16958,
+  "seconds": 222.1
+}

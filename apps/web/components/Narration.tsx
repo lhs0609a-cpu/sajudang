@@ -138,7 +138,7 @@ export function Source({ children }: { children: React.ReactNode }) {
 
 export function Progress({ step, total }: { step: number; total: number }) {
   return (
-    <div className="prog">
+    <div className="prog" role="progressbar" aria-label="무료 사주 입력 진행" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step} aria-valuetext={`${total}단계 중 ${step}단계`}>
       {Array.from({ length: total }, (_, i) => (
         <i key={i} className={i < step ? "d" : undefined} />
       ))}

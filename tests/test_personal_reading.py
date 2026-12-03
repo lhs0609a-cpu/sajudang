@@ -20,7 +20,7 @@ def f():
 
 def test_negation_and_ordinary_inventory_keep_their_meanings():
     for value in ['비교에서 지지 않으려고 애쓰오.', '지지 못하오.', '재고를 확인하시오.', '계획을 재고해 보시오.']:
-        assert text(value)==value
+        assert not any(word in text(value) for word in ('아랫줄','재물을 모으는'))
     assert '아랫줄' in text('지지 午의 관계')
     assert '재물을 모으는' in text('재고 丑이오.')
 
@@ -43,14 +43,14 @@ def test_tied_counts_and_missing_time_are_not_hidden(f):
 @pytest.mark.parametrize('lens',INTERVIEWS)
 def test_every_specialist_separates_real_answers_from_chart_interpretation(f,lens):
     raw=build_scene(f,lens,'work')
-    assert '아직 세부 상황을 듣지 못했으므로' in raw
+    assert '아직 세부 상황을 듣지 못했소' in raw
     spec=INTERVIEWS[lens]
     first={'choice4':spec[2][0]['id'],'choice5':spec[4][0]['id']}
     other={'choice4':spec[2][-1]['id'],'choice5':spec[4][-1]['id']}
     a=build_scene(f,lens,'work',first); b=build_scene(f,lens,'work',other)
     assert a!=b
     assert spec[2][0]['label'] in a and spec[4][0]['label'] in a
-    assert '직접 고른 답' in a and str(f.year_num) in a
+    assert '직접 알려 준 상황' in a and str(f.year_num) in a
     assert '아직 세부 상황' not in a
 
 
@@ -73,18 +73,22 @@ def test_preview_is_a_real_partial_sentence_and_does_not_fabricate_authority():
     assert not complete and len(sample)<=100
     short='기준을 정하고 일정을 조율하는 특징으로 읽소.'
     sample, complete=_reading_sample(short,'work','F',total_chars=360)
-    assert sample==short and complete
+    assert sample==text(short) and complete
 
 
-def test_personal_reader_keeps_original_evidence_and_paid_lock(f):
+def test_personal_reader_keeps_source_separate_from_calculated_evidence_and_paid_lock(f):
     spec=enrich_spec(ask_spec('work'),'baegun','work')
     topic={('choice' if i==1 else f'choice{i}'):spec['options' if i==1 else f'options{i}'][0]['id'] for i in range(1,6)}
     result=build_report(f,'personal','baegun','free','work',extras={'topic':topic})
     assert not result['extra_error']
-    assert result['reading_basis']['answers']==['시간이 촉박할 때','기회를 놓칠까 봐']
+    expected=[spec['options' if i==1 else f'options{i}'][0]['label'] for i in range(1,6)]
+    assert result['reading_basis']['answers']==expected
     for c in result['cuts']:
         if c['id'] in ('spine_depth','spine_scene'):
-            assert c['html'] in c['reader_html']
+            # The source is retained separately; its unconfirmed biography is
+            # no longer presented as calculated evidence in the reading edition.
+            assert c['html'] and c['html']==c['reader_html']
+            assert '글자의 개수와 위치' in c['reader_html']
             assert '<details class="reading-calculation">' in c['reader_html']
     assert all('html' not in c and 'reader_html' not in c for c in result['locked'])
 
@@ -92,7 +96,8 @@ def test_personal_reader_keeps_original_evidence_and_paid_lock(f):
 def test_dense_evidence_stays_available_without_changing_numbers():
     raw='<p class="sm">이 그림이 나온 자리 — 정인 3 · 편인 2</p>'
     result=html(raw)
-    assert result.startswith('<details') and raw in result
+    assert '3' in result and '2' in result
+    assert 'class="sm"' in result and '배움' in result
     assert re.findall(r'\d+',result)==['3','2']
 
 

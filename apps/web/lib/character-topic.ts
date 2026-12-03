@@ -4,16 +4,8 @@ type Concern = 'money' | 'work' | 'love' | 'people' | 'dir' | 'health' | 'real_e
 export const ALL_CONCERNS: readonly Concern[] =
   ['money', 'work', 'love', 'people', 'dir', 'health', 'real_estate'];
 
-/**
- * 손님에게 내놓을 고민 칸 — **전부** 내놓습니다.
- *
- * ★ 캐릭터가 보는 자리로 칸을 걸러 두었습니다 (2026-09-24 에 고침).
- *   그런데 손님은 먼저 **자기 걱정**을 고르고, 그 사주가 다음 사람을
- *   고르는 것이 이 집의 순서입니다. 칸을 미리 지우면 돈이 걱정인 사람은
- *   돈 칸을 못 보고 시작합니다.
- */
-export function characterConcerns(_lensId: string): readonly string[] {
-  return ALL_CONCERNS;
+export function characterConcerns(lensId: string): readonly string[] {
+  return profiles[lensId as keyof typeof profiles]?.concerns ?? [];
 }
 
 /**

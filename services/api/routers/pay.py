@@ -125,6 +125,8 @@ class TiersRequest(BaseModel):
     lens_id: str
     concern: str = "love"
     axis4: Optional[str] = None
+    only_one: bool = False
+    extras: Optional[dict] = None
 
 
 # 목패 이름·설명은 payments.py 에 한 벌만 둡니다. 값 바로 옆에 있어야
@@ -161,13 +163,17 @@ def get_tiers(req: TiersRequest) -> dict:
     """
     from engine import lens as lens_mod
     from engine.features import Features
-    from engine.report import build_report
+    from functools import partial
+    from engine.authored_reading import build
+    build_report = partial(build, catalogue_only=True)
     from routers.chart import load_features
 
+    from routers.specialties import require_specialty
+    require_specialty(req.lens_id,req.concern)
     f = Features(**load_features(req.chart_id))
-    released = [l["id"] for l in lens_mod.released()]
+    released = [l["id"] for l in lens_mod.released() if lens_mod.covers(l["id"], req.concern)]
     free_ids = {c["id"] for c in build_report(
-        f, req.chart_id, req.lens_id, "free", req.concern, req.axis4)["cuts"]}
+        f, req.chart_id, req.lens_id, "free", req.concern, req.axis4, extras=req.extras)["cuts"]}
 
     # ★ 달삯은 **열려 있을 때만** 목패에 세웁니다.
     #   자동결제는 토스와 따로 계약해야 열립니다. 계약 전에도 목패는
@@ -176,6 +182,8 @@ def get_tiers(req: TiersRequest) -> dict:
     #   것은 진열이 아니라 미끼입니다 — 못 여는 목패는 안 내놓습니다.
     on_sale = (("one", "all", "sub") if not payments.subscriptions_problem()
                else ("one", "all"))
+    if req.only_one:
+        on_sale = ("one",)
     out = []
     sells = int(lens_mod.get(req.lens_id).get("price") or 0) > 0
     for tier in (on_sale if sells else ()):
@@ -187,7 +195,7 @@ def get_tiers(req: TiersRequest) -> dict:
             continue                      # 값 없는 캐릭터의 '이 자리 하나'
 
         rep = build_report(f, req.chart_id, req.lens_id, tier, req.concern,
-                           req.axis4)
+                           req.axis4, extras=req.extras)
         cuts, chars = _measure(rep)
         needs_extra_input = bool(rep.get("needs_input"))
         required_inputs = {rep["needs_input"]} if rep.get("needs_input") else set()
@@ -200,7 +208,7 @@ def get_tiers(req: TiersRequest) -> dict:
             cuts = chars = 0
             for lid in released:
                 r = build_report(f, req.chart_id, lid, tier, req.concern,
-                                 req.axis4)
+                                 req.axis4, extras=req.extras)
                 c, ch = _measure(r)
                 cuts += c
                 chars += ch
@@ -228,7 +236,7 @@ def get_tiers(req: TiersRequest) -> dict:
             # ★ 센 것을 그대로. 사람마다 다릅니다.
             "cuts": cuts,
             "chars": chars,
-            "minutes": max(1, round(chars / CHARS_PER_MINUTE)),
+            "minutes": round(chars / CHARS_PER_MINUTE),
             "lenses": lenses,
             "locked": len(rep["locked"]) if tier == "one" else 0,
             "opens": opens,
@@ -242,6 +250,9 @@ def get_tiers(req: TiersRequest) -> dict:
 
 @router.post("/prepare", response_model=PrepareResponse)
 def prepare(req: PrepareRequest) -> PrepareResponse:
+    from routers.specialties import require_specialty
+    if not req.product_id:
+        require_specialty(req.lens_id,req.concern)
     # ★ 달삯은 이 길로 못 갑니다.
     #   여기는 결제창(한 번 긁기)의 자리입니다. 달삯을 여기로 받으면
     #   14,900원을 **한 번만** 받고 자격은 서른 날 뒤 조용히 끊깁니다 —
@@ -397,7 +408,9 @@ def _granted(order: dict) -> dict:
     """이 결제로 실제로 열린 것. 세어서 내오 — 부풀리지 않소."""
     from engine import lens as lens_mod
     from engine.features import Features
-    from engine.report import build_report
+    from functools import partial
+    from engine.authored_reading import build
+    build_report = partial(build, catalogue_only=True)
     from routers.chart import load_features
 
     tier, lens_id = order["tier"], order.get("lens_id")
@@ -431,7 +444,7 @@ def _granted(order: dict) -> dict:
         "counted": True,
         "cuts": cuts,
         "chars": chars,
-        "minutes": max(1, round(chars / CHARS_PER_MINUTE)),
+        "minutes": round(chars / CHARS_PER_MINUTE),
         "lenses": len(ids),
         "tier_name": TIER_NAME.get(tier, tier),
     }
@@ -746,6 +759,7 @@ def get_order(order_id: str, session_id: str) -> dict:
 # 엿보기 — 목패를 고른 뒤, 값을 치르기 전
 # ══════════════════════════════════════════════════════════
 class PeekRequest(BaseModel):
+    extras: Optional[dict] = None
     chart_id: str
     lens_id: str
     tier: str
@@ -777,9 +791,11 @@ def peek(req: PeekRequest) -> dict:
     """
     from engine import lens as lens_mod
     from engine.features import Features
-    from engine.peek import build_peek
+    from engine import authored_reading as author
     from routers.chart import load_features
 
+    from routers.specialties import require_specialty
+    require_specialty(req.lens_id,req.concern)
     if req.tier not in TIER_NAME:
         raise HTTPException(status_code=422, detail="모르는 목패요.")
 
@@ -788,12 +804,32 @@ def peek(req: PeekRequest) -> dict:
     if req.tier == "one":
         lens_ids = [req.lens_id]
     else:
-        released = [l["id"] for l in lens_mod.released()]
+        released = [l["id"] for l in lens_mod.released() if lens_mod.covers(l["id"],req.concern)]
         # 고른 사람을 맨 앞에 둡니다 — 방금 그 사람 얘기를 듣고 왔습니다.
         lens_ids = ([req.lens_id] +
                     [i for i in released if i != req.lens_id])[:6]
 
-    rows = build_peek(f, req.chart_id, lens_ids, req.concern, req.axis4)
+    if not author.enabled():
+        raise HTTPException(503, "맞춤 풀이 서버가 준비되지 않았습니다.")
+    import httpx
+    rows=[]
+    for lid in lens_ids[:3]:
+        args=(f,req.chart_id,lid,req.tier,req.concern,req.axis4)
+        catalogue=author.build(*args, extras=req.extras, catalogue_only=True)
+        cut=next((c for c in catalogue["cuts"] if c["id"]=="concern_pattern"),None)
+        if not cut:continue
+        try:
+            from engine import probe
+            extras=req.extras or {}
+            title,paragraphs=author.compose(f,lid,req.concern,extras.get("topic"),
+                                           cut["title"],req.tier,mbti=req.axis4,chapter_id=cut["id"],
+                                           revised=bool(probe.turn_key(f,extras.get("probe"))),preview=True)
+        except (ValueError,KeyError,httpx.HTTPError) as exc:
+            raise HTTPException(503,"미리보기를 준비하지 못했습니다.") from exc
+        text=" ".join(paragraphs)
+        head=paragraphs[2] if len(paragraphs)>=6 else paragraphs[0][:140]
+        rows.append(dict(lens_id=lid,lens_name=catalogue["lens"]["name"],ask=title,head=head,
+                         reader_head=head,mask=len(text)-len(head),chars=len(text),source=cut["source"]))
     return {
         "tier": req.tier,
         "tier_name": TIER_NAME[req.tier],

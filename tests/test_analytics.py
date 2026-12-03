@@ -110,7 +110,7 @@ def test_recording_never_raises(an, monkeypatch, tmp_path):
 # ══════════════════════════════════════════════════════════
 def _walk(an, sid, upto):
     order = [sc for sc, _ in an.FUNNEL]
-    an.record([{"name": "flow_started", "screen": "a1", "sid": sid, "n": 2}])
+    an.record([{"name": "flow_started", "screen": "a1", "sid": sid, "n": 3}])
     for sc in order[1:upto]:
         name = "payment_approved" if sc == "d3" else "chart_completed" if sc == "a6" else "screen"
         an.record([{"name": name, "screen": sc, "sid": sid}], server=sc == "d3")
@@ -118,7 +118,7 @@ def _walk(an, sid, upto):
 
 def test_funnel_counts_people_not_visits(an):
     """새로고침 100번이 숫자를 부풀리면 안 된다."""
-    an.record([{"name": "flow_started", "screen": "a1", "sid": "sess0000000000a1", "n": 2}])
+    an.record([{"name": "flow_started", "screen": "a1", "sid": "sess0000000000a1", "n": 3}])
     for _ in range(100):
         an.record([{"name": "screen", "screen": "a1", "sid": "sess0000000000a1"}])
     f = an.funnel()
@@ -145,6 +145,24 @@ def test_funnel_is_empty_without_data(an):
     assert all(s["sessions"] == 0 for s in f["steps"])
 
 
+def test_flow_versions_and_optional_question_diagnostics_are_separate(an):
+    sid = "newflowbrowser00001"
+    old = "oldflowbrowser00001"
+    an.record([
+        {"name":"flow_started", "screen":"a1", "sid":sid, "n":3},
+        {"name":"flow_started", "screen":"a1", "sid":old, "n":2},
+        {"name":"situation_answer", "screen":"a5b", "sid":sid, "stage":1},
+        {"name":"situation_answer", "screen":"a5b", "sid":sid, "stage":1},
+        {"name":"situation_skip", "screen":"a5b", "sid":old},
+    ])
+    current = an.funnel()
+    assert current["version"] == 3
+    assert current["sessions"] == an.funnel(version=2)["sessions"] == 1
+    assert current["journey_events"] == [{"name":"situation_answer", "stage":1, "n":None, "browsers":1, "mature_browsers":0}]
+    assert an._clean({"name":"situation_answer", "screen":"a5b", "sid":sid, "stage":6}) is None
+    assert an._clean({"name":"situation_skip", "screen":"d1", "sid":sid}) is None
+
+
 def test_browser_cannot_forge_server_approval(an):
     assert an.record([{"name":"payment_approved","screen":"d3","sid":"s"*20}]) == 0
     assert an.record([{"name":"payment_approved","screen":"d3","sid":"s"*20}],server=True) == 1
@@ -152,7 +170,7 @@ def test_browser_cannot_forge_server_approval(an):
 
 def test_direct_or_out_of_order_visits_do_not_complete_funnel(an):
     sid="s"*20
-    an.record([{"name":"flow_started","screen":"a1","sid":sid,"n":2},
+    an.record([{"name":"flow_started","screen":"a1","sid":sid,"n":3},
                {"name":"screen","screen":"d1","sid":sid},
                {"name":"screen","screen":"a3","sid":sid},
                {"name":"screen","screen":"a5","sid":sid}])
@@ -174,7 +192,7 @@ def test_completion_screen_is_not_a_paid_conversion(an):
 
 def test_repeat_hook_answers_cannot_inflate_rates(an):
     sid="s"*20
-    an.record([{"name":"flow_started","screen":"a1","sid":sid,"n":2}])
+    an.record([{"name":"flow_started","screen":"a1","sid":sid,"n":3}])
     for _ in range(5):
         an.record([{"name":"hook_shown","screen":"a7","sid":sid,"stage":0},
                    {"name":"hook_answer","screen":"a7","sid":sid,"stage":0,"yes":1}])
@@ -195,7 +213,7 @@ def test_payment_after_seven_days_is_outside_conversion_window(an):
 
 def test_old_visitor_does_not_become_a_new_cohort_after_thirty_days(an):
     from datetime import datetime,timezone,timedelta
-    old={"name":"flow_started","screen":"a1","sid":"s"*20,"n":2,
+    old={"name":"flow_started","screen":"a1","sid":"s"*20,"n":3,
          "at":(datetime.now(timezone.utc)-timedelta(days=31)).isoformat()}
     an.EVENT_LOG_PATH.write_text(json.dumps(old)+"\n",encoding="utf-8")
     _walk(an,"s"*20,len(an.FUNNEL))
@@ -204,7 +222,7 @@ def test_old_visitor_does_not_become_a_new_cohort_after_thirty_days(an):
 
 def test_hook_stage_rates(an):
     for suffix in ("a1", "a2", "a3"):
-        an.record([{"name": "flow_started", "screen": "a1", "sid": "sess0000000000"+suffix, "n": 2}])
+        an.record([{"name": "flow_started", "screen": "a1", "sid": "sess0000000000"+suffix, "n": 3}])
     an.record([
         {"name": "hook_shown", "screen": "a7", "sid": "sess0000000000a1", "stage": 0},
         {"name": "hook_answer", "screen": "a7", "sid": "sess0000000000a1", "stage": 0, "yes": 1},
@@ -291,14 +309,14 @@ def test_goal_counts_mature_server_buyers_without_missing_screen_bias(an):
     rows = []
     for i in range(100):
         sid = f"mature_browser_{i:08d}"
-        rows.append(dict(name="flow_started", screen="a1", sid=sid, n=2,
+        rows.append(dict(name="flow_started", screen="a1", sid=sid, n=3,
                          at=(now-timedelta(days=8)).isoformat()))
         if i < 4:
             # Missing intermediate screen events must not erase a real approval.
             for _ in range(2):
                 rows.append(dict(name="payment_approved",screen="d3",sid=sid,
                                  at=(now-timedelta(days=7)).isoformat()))
-    rows += [dict(name="flow_started",screen="a1",sid="new_browser_00000001",n=2,
+    rows += [dict(name="flow_started",screen="a1",sid="new_browser_00000001",n=3,
                   at=(now-timedelta(hours=2)).isoformat()),
              dict(name="payment_approved",screen="d3",sid="new_browser_00000001",
                   at=(now-timedelta(hours=1)).isoformat()),
@@ -317,3 +335,46 @@ def test_goal_without_mature_visitors_is_not_zero_percent(an):
     goal = an.funnel()["goal"]
     assert goal["visitors"] == 0
     assert goal["conversion"] is None
+
+
+def test_release_qa_and_timing_cohorts(an):
+    from datetime import datetime, timezone, timedelta
+    start = datetime.now(timezone.utc) - timedelta(days=8)
+    rows = []
+    for sid, qa, arm in [('normal_browser_0001', 0, 0), ('qa_browser_00000001', 1, 1)]:
+        for ev in [dict(name='visit_context', n=26093001, yes=qa),
+                   dict(name='flow_started', n=3),
+                   dict(name='situation_exposed', n=1, stage=arm),
+                   dict(name='payment_approved')]:
+            rows.append(dict(screen='a1' if ev['name'] != 'payment_approved' else 'd3',
+                             sid=sid, at=start.isoformat(), **ev))
+    an.EVENT_LOG_PATH.write_text('\n'.join(json.dumps(r) for r in rows), encoding='utf8')
+    result = an.funnel()
+    assert result['qa_browsers'] == 1
+    assert result['goal']['visitors'] == result['goal']['buyers'] == 1
+    assert len(result['comparisons']) == 2
+    assert all(r['visitors'] == r['buyers'] == 1 for r in result['comparisons'])
+
+
+def test_diagnostic_events_are_bounded_and_assignment_is_server_verified(an):
+    sid = 'normal_browser_0001'
+    base = dict(sid=sid, screen='a1')
+    a = an._clean(dict(base, name='situation_exposed', n=1, stage=0))
+    b = an._clean(dict(base, name='situation_exposed', n=1, stage=1))
+    assert a['stage'] == b['stage']
+    assert an._clean(dict(base, name='visit_context', n=26093001, yes=1))
+    assert an._clean(dict(base, name='visit_context', n=26093001, yes=2)) is None
+    assert an._clean(dict(base, name='checkout_stage', stage=99, n=1)) is None
+    assert an._clean(dict(base, name='checkout_stage', stage=4, n=99)) is None
+    cleaned = an._clean(dict(base, name='checkout_stage', stage=4, n=1, message='private detail'))
+    assert cleaned['stage'] == 4 and cleaned['n'] == 1
+    assert 'message' not in cleaned
+
+
+@pytest.mark.parametrize('screen', ['a5b', 'd0', 'c2'])
+def test_question_progress_before_and_after_reading(an, screen):
+    for stage in range(1, 6):
+        assert an.record([dict(name='situation_answer', screen=screen,
+                              sid='normal_browser_0001', stage=stage)]) == 1
+    assert an.record([dict(name='situation_answer', screen=screen,
+                           sid='normal_browser_0001', stage=6)]) == 0

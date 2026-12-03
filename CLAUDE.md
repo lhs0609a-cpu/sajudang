@@ -402,6 +402,7 @@ python tools/make_rarity.py        # 희소도 표 다시 세기 (축을 고쳤�
 .\dev.ps1 plan             # 회귀 50건 — 무엇부터 (유파 20건이 남음)
 .\dev.ps1 fill <파일>       # 받아적은 기대값 대조
 .\dev.ps1 funnel           # 퍼널 — 어디서 나가는가
+.\dev.ps1 indexnow         # ★ 새 글을 네이버·빙에 알림 — **배포 뒤에** (--send · docs/15 §8)
 .\dev.ps1 migrate-sqlite   # 마이그레이션 왕복
 ```
 

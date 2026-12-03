@@ -18,23 +18,24 @@
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { strengthLabel, flowLabel } from "@/lib/reading-labels";
 import Shell from "@/components/Shell";
 import ServerText from "@/components/ServerText";
 import ActOut from "@/components/ActOut";
-import { useScreen } from "@/lib/track";
 import Scene from "@/components/scene/Scene";
 import { Narration, Say } from "@/components/Narration";
 import SinsalFigure from "@/components/scene/SinsalFigure";
 import Doubts from "@/components/Doubts";
 import { api, ApiError } from "@/lib/api";
 import type { Shared } from "@shared/chart";
+import SharedSentenceCard from '@/components/SharedSentenceCard';
 
 const EL_WORD: Record<string, string> = {
   목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물",
 };
 
 export default function SharedView({ token }: { token: string }) {
-  useScreen("s1");
+
   const router = useRouter();
 
   const [d, setD] = useState<Shared | null>(null);
@@ -50,27 +51,28 @@ export default function SharedView({ token }: { token: string }) {
         void api.countShareOpen(token).catch(() => {});
       })
       .catch((e) => {
-        if (alive) setErr(e instanceof ApiError ? e.message : "링크를 열지 못했소.");
+        if (alive) setErr(e instanceof ApiError ? e.message : "링크를 열지 못했어요.");
       });
     return () => { alive = false; };
   }, [token]);
 
   if (err) {
     return (
-      <Shell title="건너오다" legal>
+      <Shell screen="s1" title="공유한 풀이를 찾지 못했습니다" legal>
         <Scene id="gate" className="hero" />
         <Say who="도령" lens="pungun">{err}</Say>
         <button className="btn mt" onClick={() => router.push("/")}>
-          나도 내 운명을 확인해 보겠습니다
+          내 고민으로 무료 해석 시작하기
         </button>
       </Shell>
     );
   }
   if (!d) {
-    return <Shell title="건너오다"><Narration lines={["대문을 여는 중이오."]} /></Shell>;
+    return <Shell screen="s1" title="공유한 풀이 불러오기"><Narration lines={["공유한 풀이를 불러오고 있어요."]} /></Shell>;
   }
 
   const who = d.from_name || d.name;
+  if(d.reveal==='sentence')return <SharedSentenceCard card={d}/>;
 
   return (
     /*
@@ -85,19 +87,20 @@ export default function SharedView({ token }: { token: string }) {
      *   (docs/15). 이 집을 처음 보는 사람이 가장 많이 서는 화면이
      *   점수 밖에 있었습니다.
      */
-    <Shell screen="s1" title="건너오다" legal>
-      {/* ★ 이 집을 **처음 보는 사람**이 서는 자리요. 설명으로 열면
+    <Shell screen="s1" title="공유한 풀이" legal>
+      {/* editorial95:s1 */}
+                        {/* ★ 이 집을 **처음 보는 사람**이 서는 자리요. 설명으로 열면
           그 자리에서 나갑니다. 지문으로 열고 한 줄로 짚습니다. */}
-      <Narration lines={["누군가 그대에게 한 장을 건넸다."]} />
+      <Narration lines={["이 사람에게 남은 문장, 당신에게는 어떤 풀이일까요?"]} />
       <Scene id="gate" className="hero" />
-      <p className="sm">보낸 사람이 여태 혼자 참고 있던 것을 여기서 한 번 세어 본 것이오. <mark>생년월일은 안 실려 있고, 실린 것은 <b>8글자</b>에서 나온 셈뿐이오.</mark></p>
+      <p className="sm">친구가 공유한 풀이의 일부요. <mark>생년월일은 싣지 않았어요.</mark> 실제 경험과 맞는지는 글을 보낸 사람에게 물어보세요.</p>
       {/*
         ★ 이 집을 **처음 보는 사람이 서는 화면**입니다. 그런데 분량이
           900자 자리에 720자였고, 비유 62 · 셀 수 있는 값 넷이었습니다.
           처음 온 사람에게 가장 낮은 화면을 내밀고 있었소.
       */}
-      <p className="sm">여기 실린 것은 <b>4기둥 8글자</b>에서 나온 셈이오. 태어난 해·달·날·시를 각각 <b>2글자</b>로 옮기면 여덟이 되고, 시를 모르면 <b>6글자</b>로 서오 — 지도에 눈금을 넣는 것처럼, 없는 눈금은 비워 두오.</p>
-      <p className="sm">이 글을 보낸 사람도 처음엔 그대처럼 아무것도 모르고 왔소. 참고 미뤄 둔 것 하나를 들고 와서 세어 보고 갔소.</p>
+      <p className="sm">사주는 태어난 해·달·날·시를 각각 두 글자로 옮겨 읽어요. 시간을 알면 <b>8글자</b>, 모르면 그 부분을 빼고 <b>6글자</b>만 사용해요.</p>
+      <p className="sm">공유한 사람에게 맞는 풀이가 읽는 사람에게도 맞는다는 뜻은 아니에요. 내 출생 정보와 지금 궁금한 고민을 넣으면 무엇이 달라지는지 비교해 볼 수 있어요.</p>
 
       {/* ① 누가 보냈는가 */}
       {/*
@@ -116,27 +119,25 @@ export default function SharedView({ token }: { token: string }) {
       <Narration
         lines={
           who
-            ? [`${who}님이 이 종이를 보내 왔소.`,
-               "공유한 해석을 확인할 수 있소."]
-            : ["누가 보냈는지는 적혀 있지 않소.",
-               "받은 종이만 여기 있소."]
+            ? [`${who}님이 이 종이를 보내 왔어요.`,
+               "공유한 해석을 확인할 수 있어요."]
+            : ["누가 보냈는지는 적혀 있지 않아요.",
+               "받은 종이만 여기 있어요."]
         }
       />
       <Say who="도령" lens="pungun">
-        성신당 길잡이 풍운도령이오. 이 화면은 누군가 공유한 명식과 해석이오.
-        그대가 태어난 날로 셈한 것이 아니오.
+        사주당 길잡이 풍운도령이에요. 이 화면은 누군가 공유한 사주 풀이이에요.
+        지금 읽는 분의 출생 정보로 만든 풀이가 아니에요.
         <br />
-        해석의 근거와 시각 미상 여부를 함께 확인하시오. 내 해석을 보고 싶다면 아래에서 새로 시작할 수 있소.
+        해석의 근거와 시각 미상 여부를 함께 확인해 주세요. 내 해석을 보고 싶다면 아래에서 새로 시작할 수 있어요.
       </Say>
       <span className="src">
-        근거 · 공유자가 입력한 명식 · 시각 미상은 시주(태어난 시의 두 글자) 제외 ·
-        생년월일시와 태어난 고을은 이 고리에 안 담기오 ·
-        고리는 90일이 지나면 스스로 닫히오
+        공유한 사람이 입력한 사주를 바탕으로 한 풀이예요. 출생 시간을 모르면 시간의 글자는 제외해요. 생년월일시와 출생 도시는 공유하지 않으며, 링크는 90일 뒤 만료됩니다.
       </span>
 
       {/* ② 친구의 것 */}
       <div className="card sumhead">
-        <p className="sm">{who ? `${who}님의 명식` : "공유된 명식"}</p>
+        <p className="sm">{who ? `${who}님의 사주` : "공유된 사주"}</p>
         <p className="gz">{d.day_gan} · {d.ilgan_name}</p>
         <p className="hl">{d.headline}</p>
         <div className="three">
@@ -158,26 +159,26 @@ export default function SharedView({ token }: { token: string }) {
           </div>
         )}
         <p className="sm">
-          {d.strength} · 흐름 {d.flow} · 없는 것 {EL_WORD[d.weak_el]}
+          {strengthLabel(d.strength)} · {flowLabel(d.flow)}<br />계산값이 가장 작은 글자 종류: {EL_WORD[d.weak_el]}
         </p>
       </div>
 
-      {/* 친구 곁에 선 이들 — 길신부터 보여준다 */}
+      {/* 친구 함께 나온 글자 조합 — 길신부터 보여준다 */}
       {d.sinsal && d.sinsal.length > 0 && (
-        <div className="blk in">
-          <div className="lab">{who ? who + "님 곁에 선 이들" : "곁에 선 이들"}</div>
+        <details className="blk in">
+          <summary>{who ? who + "님의 글자 조합 더 보기" : "함께 나온 글자 조합 더 보기"}</summary>
           {[...d.sinsal]
             .sort((a, b) => (a.kind === "길신" ? -1 : 1) - (b.kind === "길신" ? -1 : 1))
             .map((x) => (
               <SinsalFigure key={x.key + x.at.join()} sinsalKey={x.key}
                             at={x.at} size={120} />
             ))}
-        </div>
+        </details>
       )}
 
       <p className="sm">
-        생년월일과 태어난 고을은 이 링크에 담기지 않았소.
-        {who ? ` ${who}님이 무엇이 담기는지 보고 보내신 것이오.` : ""}
+        생년월일과 출생 지역은 이 링크에 담기지 않았어요.
+        {who ? ` ${who}님이 무엇이 담기는지 보고 보내신 거예요.` : ""}
       </p>
 
       {/* ③ ★ 의심 풀기 — 우리가 먼저 꺼낸다.
@@ -188,11 +189,11 @@ export default function SharedView({ token }: { token: string }) {
       {/* 친구가 받은 단서까지 같이 보여준다 */}
       {d.caveats?.length > 0 && (
         <div className="caveat">
-          <div className="lab">이 글이 스스로 밝힌 흐린 부분</div>
+          <div className="lab">이 풀이로 알 수 없는 것</div>
           {d.caveats.map((c) => <p className="sm" key={c}>· {c}</p>)}
           <p className="sm" style={{ color: "var(--paper3)" }}>
-            잘 맞는 부분만 골라 보여드리지 않소.
-            흐린 데는 흐리다고 적소.
+            잘 맞는 부분만 골라 보여드리지 않아요.
+            확인할 수 없는 내용도 함께 적었어요.
           </p>
         </div>
       )}
@@ -201,7 +202,7 @@ export default function SharedView({ token }: { token: string }) {
       <div className="blk in">
         <Say who="도령" lens="pungun">
           {who ? `${who}님 것은 여기까지요.` : "받으신 것은 여기까지요."}
-          <br />그대 여덟 글자도 세워보시겠소? 값은 아직 묻지 않소.
+          <br />당신이 자꾸 같은 고민으로 돌아오는 이유는 무엇일까요? 내 사주와 지금의 상황으로 무료 풀이를 펼쳐보세요.
         </Say>
         {/*
           ★ 막이 그냥 끝나고 있었습니다. 남의 종이를 다 보고 나서
@@ -209,11 +210,9 @@ export default function SharedView({ token }: { token: string }) {
             혼자 서야 했소. 재촉이 아니라 **무엇이 다른지**를
             한 줄로 말하오 — 여기 있는 건 남의 글자입니다.
         */}
-        <ActOut kind="남긴 물음" next="골목">
-          여기 있는 8글자는 끝까지 남의 것이오. 남의 옷을 입어 본 것과
-          같소 — 품이 맞는지는 알아도 제 치수는 모르오.
-          <br />
-          <b>그대 것은 아직 한 글자도 안 섰소.</b>
+        <ActOut kind="남긴 물음" next="상담자 목록">
+          이 페이지는 공유한 사람의 풀이예요.
+          내 고민을 살펴보려면 내 출생 정보를 입력해 주세요.
         </ActOut>
         {/*
           ★ 열린 횟수가 **버튼 아래**에 있었습니다. 그건 고를 때
@@ -221,15 +220,16 @@ export default function SharedView({ token }: { token: string }) {
             누르기 전에 보이게 위로 올리오.
         */}
         <p className="sm" style={{ textAlign: "center", color: "var(--paper3)" }}>
-          이 종이는 {d.views}번 열렸소.
+          이 공유 페이지는 {d.views}번 열렸어요.
         </p>
         <button className="btn mt" onClick={() => router.push("/")}>
-          내 여덟 글자를 세우겠습니다
+          내 고민에는 어떤 답일까 · 무료로 읽기
         </button>
         <button className="btn gh" onClick={() => router.push("/lobby")}>
-          어떤 사람들이 있는지부터 보겠습니다
+          상담자 소개 보기
         </button>
       </div>
-    </Shell>
+    
+      </Shell>
   );
 }

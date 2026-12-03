@@ -46,6 +46,9 @@ SXTWL_UTC_OFFSET = timedelta(hours=8)   # sxtwl 반환값 = UTC+8
 
 # sxtwl 이 안정적으로 다루는 범위 밖이면 계산을 거부한다 (지어내지 않는다)
 MIN_YEAR, MAX_YEAR = 1900, 2100
+# A supported January birth belongs to the preceding solar year. This is an
+# internal ephemeris margin, not an extension of accepted birth input years.
+MIN_TERM_YEAR = MIN_YEAR - 1
 
 
 class SolarTermError(ValueError):
@@ -71,7 +74,7 @@ def terms_of_saju_year(saju_year: int) -> tuple[tuple[int, datetime], ...]:
     사주년 `saju_year` 한 해의 절기 25개.
     입춘(saju_year) 부터 입춘(saju_year+1) 까지. (jqIndex, utc) 오름차순.
     """
-    if not (MIN_YEAR <= saju_year <= MAX_YEAR):
+    if not (MIN_TERM_YEAR <= saju_year <= MAX_YEAR):
         raise SolarTermError(
             f"지원 범위 밖입니다: {saju_year}년 ({MIN_YEAR}~{MAX_YEAR})")
     return tuple((int(it.jqIndex) % 24, _to_utc(it.jd))
@@ -93,6 +96,24 @@ def saju_year_of(instant: datetime) -> int:
     elif y + 1 <= MAX_YEAR and instant >= ipchun_utc(y + 1):
         y += 1
     return y
+
+
+def sun_signs(birth_year: int, instant: datetime, hour_known: bool) -> list[str]:
+    """Tropical sun signs. On ingress days an unknown birth time admits both signs."""
+    from datetime import timezone
+    from zoneinfo import ZoneInfo
+    names = ("염소","물병","물고기","양","황소","쌍둥이","게","사자","처녀","천칭","전갈","사수")
+    local_zone = ZoneInfo("Asia/Seoul")
+    utc = instant.replace(tzinfo=timezone.utc)
+    local_day = utc.astimezone(local_zone).date()
+    terms = sorted((t,idx//2) for year in (birth_year-1,birth_year)
+                   for idx,t in terms_of_saju_year(year) if idx%2==0)
+    if not hour_known:
+        for t,i in terms:
+            if t.replace(tzinfo=timezone.utc).astimezone(local_zone).date()==local_day:
+                return [names[(i-1)%12]+"자리", names[i]+"자리"]
+    index = next(i for t,i in reversed(terms) if t<=instant)
+    return [names[index]+"자리"]
 
 
 def jie_terms(saju_year: int) -> list[tuple[int, datetime]]:
@@ -130,7 +151,7 @@ def neighbouring_jie(instant: datetime) -> tuple[datetime, datetime]:
     sy = saju_year_of(instant)
     seq: list[datetime] = []
     for y in (sy - 1, sy, sy + 1):
-        if MIN_YEAR <= y <= MAX_YEAR:
+        if MIN_TERM_YEAR <= y <= MAX_YEAR:
             seq.extend(t for _, t in jie_terms(y))
     seq = sorted(set(seq))
     prev = next_ = None

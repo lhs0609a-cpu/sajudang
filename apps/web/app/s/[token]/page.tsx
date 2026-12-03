@@ -35,6 +35,7 @@ async function fetchShared(token: string) {
       ilgan_name: string;
       headline: string;
       three_lines: string[];
+      reveal?: string;
     };
   } catch {
     return null;
@@ -47,30 +48,31 @@ export async function generateMetadata(
   const d = await fetchShared(params.token);
   if (!d) {
     return {
-      title: "성신당 星辰堂",
-      description: "맞히는 집이 아니라, 근거 대는 집.",
+      title: "사주당",
+      description: "계산한 내용과 해석의 이유를 함께 보는 사주.",
     };
   }
   const who = d.from_name ? `${d.from_name}님이 보낸 ` : "";
-  const title = `${who}${d.day_gan} · ${d.ilgan_name}`;
+  const title = d.reveal==='sentence' ? d.headline : `${who}${d.day_gan} · ${d.ilgan_name}`;
   const description = [d.headline, ...d.three_lines].join(" / ");
+  const cardImage = d.reveal==='sentence' ? `/s/${encodeURIComponent(params.token)}/opengraph-image` : '/og.jpg';
   return {
     title,
     description,
     openGraph: {
       title,
       description,
-      siteName: "성신당 星辰堂",
+      siteName: "사주당",
       type: "article",
       locale: "ko_KR",
-      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "성신당" }],
+      images: [{ url: cardImage, width: 1200, height: 630, alt: d.reveal==='sentence' ? d.headline : "사주당" }],
     },
     // ★ 그림을 같이 보냅니다.
     //   전에는 `summary_large_image` 라 적어 놓고 그림을 안 줬습니다.
     //   그러면 큰 카드가 아니라 **작은 카드**로 내려앉고, 어떤 곳에서는
     //   아예 안 뜹니다. 적은 대로 주어야 적은 것이 참이 됩니다.
     twitter: { card: "summary_large_image", title, description,
-               images: ["/og.jpg"] },
+               images: [cardImage] },
   };
 }
 

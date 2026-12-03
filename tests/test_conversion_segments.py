@@ -4,7 +4,7 @@ import analytics
 
 def journey(sid, days, approved=True):
     at = datetime.now(timezone.utc) - timedelta(days=days)
-    rows = [{"sid":sid,"at":at.isoformat(),"name":"flow_started","screen":"a1","n":2},
+    rows = [{"sid":sid,"at":at.isoformat(),"name":"flow_started","screen":"a1","n":3},
             {"sid":sid,"at":(at+timedelta(seconds=1)).isoformat(),"name":"entry_context","screen":"a1","n":0,"stage":1,"yes":0}]
     for i, (screen, _) in enumerate(analytics.FUNNEL[1:], 2):
         if screen == "d3" and not approved:

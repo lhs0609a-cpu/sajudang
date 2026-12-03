@@ -159,7 +159,7 @@ def test_all_seed_text_passes_guard():
 def test_summary_has_every_section(f):
     sm = build_summary(None, f, "love", "INFP", "pungun", "서연")
     ids = [s["id"] for s in sm["sections"]]
-    assert ids == ["pillars", "balance", "sequence", "when", "helper", "root", "need"]
+    assert ids == ["pillars", "decision", "timing", "action"]
     assert len(sm["three_lines"]) == 3
     assert sm["headline"]
 
@@ -169,8 +169,8 @@ def test_summary_never_hides_the_caveats():
     fu = build_features(build_chart(1986, 6, 21, None, None, "F", hour_known=False))
     sm = build_summary(None, fu, "work")
     joined = " ".join(sm["caveats"])
-    assert "세 기둥" in joined
-    assert any("무엇이 일어난다고 말하지 않" in c for c in sm["caveats"])
+    assert "태어난 해·달·날" in joined
+    assert any("실제 업무 능력이나 취업 결과를 확인할 수는 없소" in c for c in sm["caveats"])
 
 
 def test_summary_passes_guard(f):
@@ -264,7 +264,7 @@ def test_referral_landing_makes_no_accuracy_claim():
     for banned in ("적중률", "과학적", "통계학", "입증", "보장"):
         assert banned not in src or "쓰지 않" in src, banned
     # 의심 항목이 실제로 들어 있는가
-    assert "맞히는 집이 아니라" in src
+    assert "실제 성격이나 과거 경험, 앞으로 생길 일을 확인한 결과는 아니" in src
     assert "127.5" in src
     assert "100건" in src
     # 그리고 유입 화면이 그것을 **그리는가**

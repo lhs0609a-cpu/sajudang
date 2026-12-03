@@ -119,3 +119,21 @@ def test_product_discloses_exact_missing_inputs():
     assert set(tiers['all']['required_inputs']) <= set(extras.BUILDERS)
     assert tiers['all']['needs_extra_input'] == bool(tiers['all']['required_inputs'])
     assert set(tiers['one']['required_inputs']) <= set(tiers['all']['required_inputs'])
+
+
+def test_current_product_does_not_build_unrequested_all_person_products(monkeypatch):
+    from engine import report as engine_report
+    calls=[]
+    original=engine_report.build_report
+    def build(*args, **kwargs):
+        calls.append((args[2],args[3]))
+        return original(*args, **kwargs)
+    monkeypatch.setattr(engine_report,'build_report',build)
+    result=chart.post_chart(ChartRequest(**REQ))
+    request=dict(chart_id=result.chart_id,lens_id='wolha',concern='love')
+    current=pay.get_tiers(pay.TiersRequest(**request,only_one=True))
+    assert [t['id'] for t in current['tiers']]==['one']
+    assert calls==[('wolha','free'),('wolha','one')]
+    complete=pay.get_tiers(pay.TiersRequest(**request))
+    assert current['tiers'][0]==next(t for t in complete['tiers'] if t['id']=='one')
+    assert any(t['id']=='all' for t in complete['tiers'])

@@ -33,7 +33,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 export default function Fold({
-  label = "왜 묻소?", children, initiallyOpen = false, className = "fold",
+  label = "왜 물어요?", children, initiallyOpen = false, className = "fold",
 }: {
   /** 접힌 것을 여는 한 마디. 손님이 속으로 하는 물음으로. */
   label?: string;

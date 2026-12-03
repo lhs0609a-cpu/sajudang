@@ -5,13 +5,13 @@ import type { Concern } from '@/lib/store';
 import { PUNGUN_PORTRAIT } from '@/lib/character-media';
 
 export const ENTRY_QUESTIONS: Record<Concern, { question: string; promise: string; next: string }> = {
-  money: { question: '버는 만큼, 내 돈도 남고 있소?', promise: '돈을 버는 방식과 지키는 습관을 함께 보오.', next: '내 돈이 모이는 방식까지 읽기' },
-  work: { question: '잘해내고 있는데, 왜 버겁기만 할까.', promise: '일을 잘하는 힘과 나를 지치게 하는 책임을 보오.', next: '나에게 맞는 일의 방식 읽기' },
-  love: { question: '사랑 앞에서, 나는 왜 이럴까.', promise: '마음을 주는 방식과 편안해지는 관계를 보오.', next: '내 사랑의 반복과 이유 읽기' },
-  people: { question: '좋은 사람으로 지내는 게 지치오?', promise: '가까워지는 방식과 지켜야 할 경계를 보오.', next: '내 관계의 거리와 기준 읽기' },
-  dir: { question: '다른 길을 골랐다면, 달랐을까.', promise: '선택할 때 지키고 싶은 기준부터 찾아보오.', next: '나에게 맞는 선택의 기준 읽기' },
-  health: { question: '쉬는 날에도, 마음은 일하고 있소?', promise: '쉼을 깨우는 책임과 오늘 멈춰도 되는 기준을 가르오.', next: '내 쉼을 막는 원인 판정받기' },
-  real_estate: { question: '집을 고르는 마음과 감당할 비용이 같은 방향이오?', promise: '매수·매도·이사에서 목적, 총비용, 나올 조건을 나누어 보오.', next: '내 부동산 판단의 기준 읽기' },
+  money:{question:'열심히 버는데, 내 몫은 왜 남지 않을까?',promise:'버는 방식과 남기는 조건을 나눠 읽어요.',next:'내 돈 고민의 답과 행동 기준 읽기'},
+  work:{question:'책임은 늘어나는데, 내 자리는 그대로일까?',promise:'잘하는 일과 계속 맡아도 되는 일을 나눠 봐요.',next:'내 일 고민의 답과 선택 기준 읽기'},
+  love:{question:'마음은 주는데, 왜 나만 애쓰는 것 같을까?',promise:'내가 바라는 관계와 실제 약속을 함께 봐요.',next:'내 관계에서 확인할 조건 읽기'},
+  people:{question:'좋은 사람으로 남느라, 내 선을 넘고 있을까?',promise:'도울 수 있는 몫과 지킬 경계를 함께 봐요.',next:'내 관계의 답과 경계 읽기'},
+  dir:{question:'더 버텨야 할까, 방향을 바꿔야 할까?',promise:'계속할 이유와 바뀐 조건을 나눠 봐요.',next:'내 선택을 가르는 조건 읽기'},
+  health:{question:'요즘 몸이나 마음이 지쳐 있나요?',promise:'진단 대신 지금 쉬는 데 필요한 것을 돌아봐요.',next:'건강과 휴식의 무료 풀이 읽기'},
+  real_estate:{question:'집을 구하거나 팔려는 고민이 있나요?',promise:'매매나 이사 등 고른 상황에 맞춰 확인할 내용을 살펴봐요.',next:'집과 부동산의 무료 풀이 읽기'},
 };
 
 export default function EntryArt({ scene, caption, priority = false }: {

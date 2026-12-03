@@ -25,7 +25,7 @@ export type Ratio = "9:16" | "16:9" | "3:4" | "1:1";
  *   화면을 채워 목패가 1,168px 에서 시작하던 자리요 — 위에 장면을
  *   얹으면 값이 더 아래로 밀립니다. 이탈 1위 화면에서 그건 손해요.
  */
-export const ARCHIVED_SCENES = ["altar", "coin", "door", "fork", "ink", "mirror", "room", "tray"] as const;
+export const ARCHIVED_SCENES = ["altar", "coin", "door", "fork", "ink", "mirror", "room", "tray", "tea"] as const;
 
 /**
  * 일간 색을 입히는 방식. (docs/10 §4)
@@ -142,13 +142,13 @@ export const SCENES: SceneSpec[] = [
    */
   { id: "mirror", name: "맞대어 보는 자리", preset: "Static", ratio: "9:16", seconds: 5, bed: "study", loop: true },
   { id: "fork", name: "갈림길", preset: "Static", ratio: "16:9", seconds: 3, bed: "outside", loop: true, focus: "50% 55%" },
-  { id: "altar", name: "명식 받침", preset: "Static", ratio: "9:16", seconds: 5, bed: "altar", loop: true, tint: "recolor" },
+  { id: "altar", name: "계산한 사주 받침", preset: "Static", ratio: "9:16", seconds: 5, bed: "altar", loop: true, tint: "recolor" },
   { id: "facing", name: "마주앉은 자리", preset: "Static", ratio: "9:16", seconds: 5, bed: "hall", loop: true },
-  { id: "shelf", name: "진열대", preset: "Static", ratio: "16:9", seconds: 3, bed: "hall", loop: true },
+  { id: "shelf", name: "상담자 목록", preset: "Static", ratio: "16:9", seconds: 3, bed: "hall", loop: true },
   // ★ 16:9 로 적혀 있었는데 들어온 그림은 9:16 입니다 (2026-09-04).
   //   생성기가 세로로 내주고, 화면은 `box` 로 담아 씁니다. 선언이
   //   실물과 다르면 감사가 「비율이 틀렸다」고 짚습니다 — 실물을 따릅니다.
-  { id: "hall", name: "스무 자리", preset: "Dolly In", ratio: "9:16", seconds: 5, bed: "hall", loop: true },
+  { id: "hall", name: "상담자 20명", preset: "Dolly In", ratio: "9:16", seconds: 5, bed: "hall", loop: true },
   { id: "seat", name: "그 사람의 자리 · 앉은 뒷모습", preset: "Static", ratio: "3:4", seconds: 3, bed: "hall", loop: true, tint: "recolor" },
   // ★ 16:9 였습니다. 그런데 쓰는 자리 둘(리포트 표지 c1 · 분석지)이
   //   `.sceneart.hero` — aspect-ratio 9/16 + object-fit:cover 라

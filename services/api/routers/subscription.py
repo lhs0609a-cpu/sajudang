@@ -210,7 +210,7 @@ def register(req: RegisterRequest) -> dict:
             existing = _load(req.session_id)
             if active(existing) and not store.get_json(_registration_key(req)):
                 return {"ok": True, "already": True, "order_id": (existing.get("orders") or [""])[-1],
-                        "sub": _view(existing), "say": "이미 이용 중인 구독이오."}
+                        "sub": _view(existing), "say": "이미 구독을 이용 중이에요."}
             return _register_locked(req, check)
     except store.LeaseBusy as e:
         raise HTTPException(status_code=409, detail=str(e))
@@ -299,7 +299,7 @@ def _register_locked(req: RegisterRequest, check) -> dict:
     store.delete(journal_key)
     return {"ok": True, "order_id": order_id,
             "sub": _view(sub),
-            "say": "카드를 걸어 두었소. 오늘부터 서른 날, 그리고 그 뒤로도."}
+            "say": "결제 카드를 등록했어요. 오늘부터 30일간 이용할 수 있고, 해지하기 전까지 30일마다 자동 결제돼요."}
 
 
 def _write_order(sub: dict, order_id: str, pg_tid: Optional[str],
@@ -368,8 +368,8 @@ def _cancel_locked(req: SessionRequest) -> dict:
     ends = _at(sub.get("period_end"))
     return {
         "ok": True, "sub": _view(sub),
-        "say": ("그리 하겠소. 더 안 빠져나가오. "
-                + ("치르신 달은 %d월 %d일까지 그대로 보시오."
+        "say": ("구독 해지를 신청했어요. 다음 결제는 진행되지 않아요. "
+                + ("이미 결제한 이용 기간인 %d월 %d일까지 이용할 수 있어요."
                    % (ends.month, ends.day) if ends else "")),
     }
 
@@ -393,7 +393,7 @@ def _resume_locked(req: SessionRequest) -> dict:
     sub["ending"] = False
     sub.pop("ended_at", None)
     _save(sub)
-    return {"ok": True, "sub": _view(sub), "say": "이어 가겠소."}
+    return {"ok": True, "sub": _view(sub), "say": "구독 해지를 취소했어요. 다음 결제일부터 자동 결제가 이어져요."}
 
 
 class RestoreRequest(BaseModel):
@@ -479,7 +479,7 @@ def _restore_locked(req: RestoreRequest) -> dict:
     store.set_json(okey, orders)
 
     return {"ok": True, "sub": _view(sub),
-            "say": "찾았소. 다음 달부터는 이 자리로 오오."}
+            "say": "구독을 복구했어요. 이 계정에서 이용 내역과 다음 결제일을 확인할 수 있어요."}
 
 
 # ══════════════════════════════════════════════════════════

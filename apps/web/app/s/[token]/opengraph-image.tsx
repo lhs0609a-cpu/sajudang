@@ -14,7 +14,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "성신당 星辰堂";
+export const alt = "사주당";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,6 +40,7 @@ const ILGAN_COLOR: Record<string, string> = {
 };
 
 interface Shared {
+  reveal?: string;
   from_name: string | null;
   day_gan: string;
   ilgan_name: string;
@@ -64,7 +65,7 @@ export default async function Image({ params }: { params: { token: string } }) {
   }
 
   const c = d ? ILGAN_COLOR[d.day_gan] ?? "#E5B87A" : "#E5B87A";
-  const who = d?.from_name ? `${d.from_name}님이 보낸` : "성신당 星辰堂";
+  const who = d?.from_name ? `${d.from_name}님이 보낸` : "사주당";
 
   return new ImageResponse(
     (
@@ -101,17 +102,17 @@ export default async function Image({ params }: { params: { token: string } }) {
           display: "flex", alignItems: "baseline", gap: 20, marginTop: 12,
         }}>
           <span style={{ fontSize: 92, color: c, fontWeight: 700 }}>
-            {d?.day_gan ?? "四"}
+            {d?.reveal==='sentence' ? '“' : d?.day_gan ?? "四"}
           </span>
           <span style={{ fontSize: 44, color: "#F2ECE4" }}>
-            {d?.ilgan_name ?? "여덟 글자"}
+            {d?.reveal==='sentence' ? '너에게도 나처럼 보여?' : d?.ilgan_name ?? "출생 글자"}
           </span>
         </div>
 
         <div style={{
           display: "flex", fontSize: 34, color: "#F2ECE4", marginTop: 8,
         }}>
-          {d?.headline ?? "맞히는 집이 아니라, 근거 대는 집."}
+          {d?.headline ?? "계산한 내용과 해석의 이유를 함께 보는 사주."}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 30, gap: 12 }}>
@@ -155,7 +156,7 @@ export default async function Image({ params }: { params: { token: string } }) {
         <div style={{
           display: "flex", marginTop: 26, fontSize: 22, color: "#726A80",
         }}>
-          성신당 星辰堂 · {d ? `${d.strength} · 흐름 ${d.flow}` : "전통 명리 해석"}
+          사주당 · {d && d.reveal!=='sentence' ? `${d.strength} · 흐름 ${d.flow}` : "내 사주에서 남은 한 문장"}
         </div>
       </div>
     ),

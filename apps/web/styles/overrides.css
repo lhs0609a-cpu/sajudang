@@ -1972,7 +1972,8 @@ body.has-rail .beatskip-hint { left: calc(50% + 116px); }
   background: none; border: 1px solid var(--line);
   color: var(--paper2); padding: 3px 9px; cursor: pointer;
 }
-.adm .lnk { border: none; text-decoration: underline; padding: 0; }
+.adm .lnk { border: none; text-decoration: underline; padding: 8px 6px; min-height: 44px; min-width: 44px; }
+.adm input[type="checkbox"] { width:24px; height:24px; vertical-align:middle; }
 .admerr { color: #E08585; font-size: var(--fs-3); margin: 6px 0; }
 .admlink { display: inline-block; margin-top: 14px; color: var(--paper3); font-size: var(--fs-3); }
 

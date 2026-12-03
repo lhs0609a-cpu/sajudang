@@ -6,7 +6,7 @@ It never turns a birth configuration into proof of a person's behaviour.
 from . import guard, lens_cuts, lens, voice
 from .editorial_questions import question as concern_question
 
-VERSION=2
+VERSION=3
 # axis, perspective, falsifiable question, small action
 ROLES={
  'pungun':('deuk','버티는 힘과 빌려 쓰는 힘','내가 버텨낸 일에 도움을 준 사람이나 조건을 빼놓고 있지는 않소?','혼자 해낸 몫과 도움받은 몫을 나눠 적으시오.'),
@@ -47,13 +47,15 @@ def build(f,lens_id,concern):
     question = voice.speak(concern_question(lens_id, concern), tone)
     action = voice.speak(action, tone)
     value=lens_cuts.axis_value(f,axis,concern)
+    from .specialist_reading import decide, evidence
+    reading=decide(f,lens_id)
     label,scene,record=CONCERNS[concern]
     return {'version':VERSION,'id':f'editorial:{VERSION}:{lens_id}:{concern}:{value}',
         'title':f'{label}, 이번 해석에서 확인할 것',
-        'perspective':guard.enforce(perspective),
-        'observation':guard.enforce(lens_cuts._counted(f,[axis])),
+        'perspective':guard.enforce(reading['focus']),
+        'observation':guard.enforce(evidence(reading)),
         'question':guard.enforce(question),
         'scene':guard.enforce(f'{scene} 하나를 떠올리시오. {record} — 이 셋을 나눠 보시오.'),
-        'action':guard.enforce(action),
+        'action':guard.enforce(voice.speak(reading['action'],tone)),
         'boundary':'전통 해석을 돌아보기 위한 질문이오. 맞는 경험이 없다면 내 이야기로 받아들이지 않아도 되오.',
         'source_kind':'traditional_interpretation_and_reflection'}

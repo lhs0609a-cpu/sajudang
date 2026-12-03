@@ -76,11 +76,11 @@ def test_비유의_절반은_손에_잡히는_말이다():
 
 
 def test_비유가_화면에_실제로_붙는다():
-    """표에만 있고 화면에 안 나오면 없는 것과 같습니다."""
-    f = build_features(build_chart(1993, 11, 25, 13, 0, "M", True, "서울"))
-    r = build_report(f, "cid", "pungun", "all", "money", None)
-    boxed = [c for c in r["cuts"] if 'class="gls"' in c["html"]]
-    assert boxed, "비유 상자가 한 컷에도 안 붙었소"
+    f=build_features(build_chart(1993,11,25,13,0,'M',True,'서울'))
+    r=build_report(f,'cid','pungun','all','money',None)
+    core=next(c for c in r['cuts'] if c['id']=='spine_depth')
+    assert '예를 들어' in core['html']
+    assert '실제 성격이나 경험을 측정한 값이 아니' in core['html']
 
 
 def test_비유가_그_캐릭터_목소리로_말한다():

@@ -5,8 +5,8 @@ import LockedVeil from '@/components/LockedVeil';
 import CharacterSpeech from './CharacterSpeech';
 
 const TURNS: Record<string, { question: string; reveal: string }> = {
-  재물: { question: '다만, 돈을 좇는 힘과 내 몫으로 남기는 힘은 같지 않소.', reveal: '내 사주가 재물을 감당하는 방식과 그 이유' },
-  사랑: { question: '끌리는 마음 뒤에, 가까워질수록 드러나는 내 모습은 어떻소?', reveal: '가까운 관계에서 살펴볼 특징과 대화' },
+  재물: { question: "들어오는 돈과 쓰는 돈을 함께 확인해 볼까요?", reveal: '돈에 관한 풀이와 확인할 비용' },
+  사랑: { question: "끌리는 마음 뒤에, 가까워질수록 드러나는 내 모습은 어떤가요?", reveal: '가까운 관계에서 살펴볼 특징과 대화' },
   운명: { question: '지금과 다음 시기에는 무엇을 다르게 살펴볼까요?', reveal: '10년마다 달라지는 주제와 시기별 해석' },
   사람: { question: '같은 성향이 어떤 관계에서는 힘이 되고, 어떤 관계에서는 짐이 되는 까닭은?', reveal: '관계에서 살펴볼 사주 특징과 실제 상황' },
 };
@@ -51,10 +51,10 @@ export default function Wants({ rows, onOpen }: { rows: WantRow[]; onOpen?: () =
    *   마세요」와 같은 까닭이오. */
   const relevant = (rows ?? []).filter(r => r.primary).slice(0, 1);
   if (!relevant.length) return null;
-  return <CharacterSpeech><section className="wants" aria-label="아직 안 편 네 자리">
-    <p className="conversion-kicker">아직 안 편 자리</p>
-    <h2>여기까지 읽고도<br />마음에 남는 한 가지.</h2>
-    <p className="conversion-note">보이는 글자는 시작이오. 그 글자가 그대 삶에서 어떤 뜻으로 읽히는지, 다음 풀이에서 이어지오.</p>
+  return <CharacterSpeech><section className="wants" aria-label="추가로 읽을 수 있는 풀이">
+    <p className="conversion-kicker">추가 풀이</p>
+    <h2>여기까지 읽고도<br />더 확인하고 싶은 내용.</h2>
+    <p className="conversion-note">구매 전에 아래 첫 문장과 설명을 확인해 주세요.</p>
     {relevant.map((r) => (
       <article className="want" key={r.want}>
         <h3 className="want-name">{r.want}</h3>
@@ -68,7 +68,7 @@ export default function Wants({ rows, onOpen }: { rows: WantRow[]; onOpen?: () =
         <LockedVeil />
         <p className="want-len">{TURNS[r.want]?.reveal ?? '이 질문의 원인·갈림길·오늘 행동은 결제 뒤에 이어서 열립니다'}</p>
         {r.source && <ServerText as="span" className="src" html={`근거 · ${r.source}`} />}
-        {onOpen && <button className="btn" onClick={onOpen}>{r.want}에서 아직 가려진 답·첫 문장·가격 보기</button>}
+        {onOpen && <button className="btn" onClick={onOpen}>{r.want} 풀이 내용과 가격 보기</button>}
       </article>
     ))}
   </section></CharacterSpeech>;

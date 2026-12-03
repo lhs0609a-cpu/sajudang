@@ -40,11 +40,13 @@ class SummaryRequest(BaseModel):
     axis4: Optional[str] = Field(default=None, min_length=4, max_length=4)
     lens_id: str = "pungun"
     name: str = Field(default="", max_length=20)
+    topic: Optional[dict] = None
 
 
 class ShareRequest(SummaryRequest):
     reveal: str = "full"          # full | light
     from_name: str = Field(default="", max_length=20)
+    card_id: str = Field(default='outer_inner',max_length=32)
 
 
 def _features_and_chart(chart_id: str):
@@ -63,19 +65,23 @@ def post_summary(req: SummaryRequest) -> dict:
         lens_mod.get(req.lens_id)
     except lens_mod.LensError as e:
         raise HTTPException(status_code=404, detail=str(e))
-    return build_summary(None, f, req.concern, req.axis4, req.lens_id, req.name)
+    return build_summary(None, f, req.concern, req.axis4, req.lens_id, req.name,req.topic)
 
 
 @router.post("/share")
 def post_share(req: ShareRequest) -> dict:
-    if req.reveal not in ("full", "light"):
-        raise HTTPException(status_code=400, detail="reveal 은 full 또는 light 요.")
+    if req.reveal not in ("full", "light", "sentence"):
+        raise HTTPException(status_code=400, detail="reveal은 full, light, sentence 중 하나여야 합니다.")
     f = _features_and_chart(req.chart_id)
-    summary = build_summary(None, f, req.concern, req.axis4, req.lens_id, req.name)
-
     token = secrets.token_urlsafe(TOKEN_BYTES)
-    payload = share_payload(summary, req.reveal)
-    payload["from_name"] = req.from_name.strip() or None
+    if req.reveal=='sentence':
+        from engine.share_card import payload as sentence_payload
+        try:payload=sentence_payload(f,req.lens_id,req.card_id)
+        except (ValueError,lens_mod.LensError) as e:raise HTTPException(status_code=400,detail='공유할 문장을 다시 선택해 주세요.') from e
+    else:
+        summary = build_summary(None, f, req.concern, req.axis4, req.lens_id, req.name,req.topic)
+        payload = share_payload(summary, req.reveal)
+        payload["from_name"] = req.from_name.strip() or None
     payload["created_at"] = datetime.now(timezone.utc).isoformat()
 
     store.set_json("share:" + token, payload, ttl=SHARE_TTL_DAYS * 86400)
@@ -90,6 +96,14 @@ def post_share(req: ShareRequest) -> dict:
     }
 
 
+@router.post('/share-card/preview')
+def preview_share_card(req: SummaryRequest) -> dict:
+    from engine.share_card import preview
+    f=_features_and_chart(req.chart_id)
+    try:return preview(f,req.lens_id)
+    except lens_mod.LensError as e:raise HTTPException(status_code=404,detail=str(e)) from e
+
+
 @router.get("/share/{token}")
 def get_share(token: str) -> dict:
     data = store.get_json("share:" + token)
@@ -97,6 +111,16 @@ def get_share(token: str) -> dict:
         raise HTTPException(
             status_code=404,
             detail="지난 링크요. 90일이 넘으면 스스로 닫히오.")
+    from engine.concern_reading import VERSION
+    if data.get('reading_version')!=VERSION:
+        # Shared snapshots intentionally omit birth data. Do not pretend to
+        # recalculate them or keep showing withdrawn personality claims.
+        data={**data,'headline':'이전 버전에서 만든 공유 풀이예요.',
+              'ilgan_name':'태어난 날의 윗글자','name_word':'공유된 출생 글자',
+              'three_lines':['풀이 방식이 바뀌어 이전 해석 문장은 표시하지 않아요.',
+                             '공유 링크에는 생년월일이 없어 현재 방식으로 다시 계산할 수 없어요.',
+                             '보낸 사람이 풀이를 다시 열고 새 공유 링크를 만들면 최신 내용을 볼 수 있어요.'],
+              'sections':[],'caveats':['아래 글자는 공유 당시 저장된 계산 결과예요. 새로 계산한 결과는 아니에요.']}
     views = store.get_int("share:views:" + token)
     return {**data, "views": views}
 

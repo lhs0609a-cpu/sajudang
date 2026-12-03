@@ -218,7 +218,7 @@ def test_훅에서_사람을_맨_먼저_그린다(chart):
     assert got.status_code == 200, got.text
     segments = got.json()['segments']
     assert segments[0]['stage'] == 'portrait', [s['stage'] for s in segments]
-    assert segments[0]['label'] == P.TITLE
+    assert segments[0]['label'] == '돈에서 먼저 볼 것'
 
 
 def test_풀이에서_명식_바로_뒤에_선다(chart):

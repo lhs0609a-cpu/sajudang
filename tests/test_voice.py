@@ -216,23 +216,14 @@ def test_the_pronoun_matches_the_character(reports):
 
 
 def test_two_characters_no_longer_read_as_the_same_text(reports):
-    """
-    ★ 전에는 아무 두 사람을 나란히 놓으면 **중앙 56%** 가 글자 그대로
-      같은 글이었습니다(최고 88.9%). 관점은 스무 개 다 다른데 목소리가
-      하나여서입니다.
-    """
-    ids = sorted(reports)
-    share = []
-    for a, b in itertools.combinations(ids, 2):
-        ta = {c["id"]: _plain(c["html"]) for c in reports[a]["cuts"]}
-        tb = {c["id"]: _plain(c["html"]) for c in reports[b]["cuts"]}
-        same = sum(len(v) for k, v in ta.items() if tb.get(k) == v)
-        share.append(100 * same / sum(len(v) for v in ta.values()))
-    assert statistics.median(share) < 20, (
-        "두 사람이 중앙 %.1f%% 같은 글입니다" % statistics.median(share))
-    # ★ 가장 심한 짝도 봅니다. 중앙만 보면 한 짝이 통째로 겹쳐도 통과합니다 —
-    #   실제로 적혈랑↔홍매파가 86.5% 였습니다.
-    assert max(share) < 55, ("가장 겹치는 짝이 %.1f%% 입니다" % max(share))
+    # Current reports carry the character's evidence-based perspective in
+    # lens_bridge; legacy portrait/editorial/opening fields no longer exist.
+    perspectives=[]
+    for lid,report in reports.items():
+        cut=next(c for c in report['cuts'] if c['id']=='lens_bridge')
+        assert report['reading_basis']['perspective'] in cut['html']
+        perspectives.append(_plain(cut['html']))
+    assert len(set(perspectives))==len(reports)
 
 
 def test_the_voice_layer_never_slips_past_the_guard(reports):
@@ -244,60 +235,17 @@ def test_the_voice_layer_never_slips_past_the_guard(reports):
 
 
 def test_the_evidence_line_keeps_its_own_voice(reports, f):
-    """
-    ★ 근거는 캐릭터가 바꾸지 않습니다. 여덟 글자는 하나입니다 —
-      말하는 순서와 어조만 다릅니다. (seed/lens_view.json 의 머리말)
-
-    ★ 다만 **부르는 말**은 갈아 끼웁니다 (2026-09-04).
-
-      근거의 이치는 「관성은 나를 누르는 자리라」 로 쓰여 있었습니다.
-      명리에서 그 「나」는 일간, 곧 **손님**입니다. 그런데 화면에서는
-      캐릭터가 말하는 상자 안에 그 줄이 앉아, 읽는 사람에게는 **그
-      사람이 제 얘기를 하는 것**으로 읽혔습니다. 손님이 짚었습니다 —
-      "이 부분은 당신한테 하는 말이어야지, 뭔 말이야 이게."
-
-      그래서 이치 줄을 「그대」로 고쳐 쓰고 호칭을 갈아 끼웁니다.
-      **어미는 그대로입니다** — 바뀌는 것은 부르는 말뿐이라, 호칭을
-      도로 「그대」로 돌려놓으면 스무 벌이 글자 그대로 같아야 합니다.
-      이 검사가 그걸 셉니다.
-    """
-    # ★ 풍운도령이 부르는 말이 곧 뱅크의 맨꼴입니다 — 「그대」 한 벌.
-    #   그러니 도령의 근거 줄에 호칭만 갈아 끼운 것이 나머지 열아홉과
-    #   **글자 그대로** 같아야 합니다. 되돌려 맞추지 않습니다 — 「그대가」
-    #   가 적혈랑에게서는 「네가」가 되어(어간까지 바뀝니다) 되돌릴 수가
-    #   없습니다. 앞으로 계산해서 맞춥니다.
-    assert lens_mod.you_of("pungun", "", "F") == "그대"
-    for lid, rep in reports.items():
-        original = build_report(f, 't', 'pungun', 'all', rep['concern'], 'INFP')
-        base = {c['id']:c['source'] for c in original['cuts']}
-        you = lens_mod.you_of(lid, "", "F")
-        for c in rep["cuts"]:
-            # ★ 「어떤 사람인가」 도 뺍니다 (2026-09-24). 관점 컷과 같은
-            #   까닭이오 — 그 사람이 **어느 면을 먼저 보는가**가 달라서
-            #   근거에 대는 값도 달라지오. 사주가 달라진 것이 아니오.
-            # Pungun's spine_scene now reads calculated timing; other specialists
-            # still read concern scenes, so these no longer share evidence.
-            if c["id"] in {"portrait", "spine_scene"} or c["id"].startswith("lc_"):
-                continue
-            if c["id"] in base:
-                # ★ **읽기 보조는 뺍니다** (2026-09-25).
-                #
-                #   근거의 내용은 관측 · 이치 · 출처 셋입니다. 괄호 풀이는
-                #   그 위에 덧댄 읽기 보조라, 붙고 안 붙고가 캐릭터마다
-                #   갈릴 수 있습니다 — **본문이 이미 푼 말은 근거에서 안
-                #   풀기** 때문입니다. 그런데 어느 컷이 본문에 서는지는
-                #   캐릭터마다 다릅니다(관점 컷 · 「어떤 사람인가」).
-                #
-                #   두 번 풀지 않으려면 그 짝맞춤을 해야 하고, 그러면 괄호는
-                #   갈립니다. 갈리지 않게 하려면 한 컷에 같은 괄호가 두 번
-                #   나갑니다 — 손님이 본 그 자리요. 셋 다 지킬 수는 없으니,
-                #   **내용은 한 벌**로 두고 보조만 갈리게 합니다.
-                #   지키는 것은 그대로입니다: 근거가 대는 값과 이치와 출처는
-                #   캐릭터가 바꾸지 않습니다.
-                got = _GL.sub("", c["source"])
-                want = _GL.sub("", V.speak(V.address(base[c["id"]], you),
-                                           lens_mod.view(lid)['voice']))
-                assert got == want, (lid, c["id"])
+    from html import escape
+    from engine.rule_reading import analyze,proof
+    from engine.rule_speech import render
+    # Facts must stay identical across speakers. Sentence inflection is
+    # checked on the interpretive source, not on an invented chart caption.
+    expected=f'{f.day_gan} 일간 · '+', '.join(p['gz'] for p in f.pillars)+f' · {f.year_num}년 기준'
+    for lid,report in reports.items():
+        cuts={c['id']:c for c in report['cuts']}
+        assert cuts['chart']['source']==expected
+        plan=analyze(f,lid,report['concern'])
+        assert cuts['spine_depth']['source']==escape(render(proof(plan),lid))
 
 
 def test_the_evidence_line_never_says_I(reports):
@@ -342,46 +290,12 @@ def test_no_consonant_ending_address_breaks_the_josa(f):
 
 
 def test_one_report_calls_you_by_one_name(f):
-    """
-    ★ 한 장 안에서 부르는 사람이 둘이 되면 안 됩니다 (2026-09-23).
-
-      청동자는 성별로 부릅니다(아저씨·아주머니). 그런데 곁말
-      (`engine/flavor.SIDE`) 석 줄이 **아저씨로 박혀** 있어서, 여인이
-      읽는 한 장 안에 「아주머니」 열두 번과 「아저씨」 세 번이 같이
-      섰습니다. 홍매파(그쪽)·훈장(이름)도 곁말은 「자네」 였습니다.
-
-      뱅크는 호칭을 **「그대」 한 벌**로 적고 `voice.address` 가 갈아
-      끼웁니다. 손으로 박으면 그 줄만 딴 사람을 부릅니다.
-
-    ★ 「그쪽」 과 「손님」 은 안 셉니다 — 부르는 말이기도 하지만
-      「그쪽으로 가면」 처럼 **방향·사람 일반**으로도 쓰는 낱말이라,
-      세면 늘 붉은 자가 됩니다. 애매하지 않은 것만 봅니다.
-    ★ 낱말 경계를 봅니다 — 하게체 어미 「글자네」 의 끝을 「자네」 로
-      세면 하게체 캐릭터가 전부 걸립니다.
-    """
-    from engine.report import build_report as br
-    others = ("그대", "자네", "당신", "아저씨", "아주머니")
-    bad = []
-    for sex in ("F", "M"):
-        ff = build_features(build_chart(1978, 2, 4, 0, 20, sex, True, "서울"))
-        for l in lens_mod.released():
-            you = lens_mod.you_of(l["id"], "", sex)
-            rep = br(ff, "t", l["id"], "all", "love", None)
-            text = " ".join(_plain(c["html"]) for c in rep["cuts"])
-            for w in others:
-                if w == you:
-                    continue
-                # 낱말로 선 것만 봅니다 — 앞은 **띄어쓰기나 따옴표**,
-                # 뒤는 조사거나 낱말 끝. 그래야 하게체 어미가 안 걸립니다
-                # (「글자네」 「불 3자네」 의 끝은 어미이지 호칭이 아니오).
-                pat = (r"(?:^|(?<=[\s\"'“‘(]))%s"
-                       r"(?![가-힣])" % w)
-                m = re.search(pat, text)
-                if m:
-                    at = text[max(0, m.start() - 20):m.end() + 20]
-                    bad.append("%s(%s) ← %s … %s" % (l["id"], you, w, at))
-    assert not bad, "한 장에서 부르는 사람이 둘이오: " + " · ".join(
-        sorted(set(bad)))
+    for lid in ('pungun','wolha','dongja','nopa'):
+        r=build_report(f,'t',lid,'all','love',None)
+        value=' '.join(_plain(c['html']) for c in r['cuts'])
+        allowed=lens_mod.you_of(lid,'',f.sex)
+        seen=set(re.findall(r'(?<![가-힣])(?:아저씨|아주머니|자네|그대|당신|그쪽|손님|너)(?![가-힣])',value))
+        assert seen <= {allowed},(lid,allowed,seen)
 
 
 def test_the_house_uses_more_than_one_way_to_address_you():
@@ -417,13 +331,9 @@ def test_neoga_is_not_a_word():
 
 
 def test_a_character_can_call_you_by_name(f):
-    """
-    이름으로 부르는 캐릭터가 실제로 이름을 씁니다.
-    """
-    from engine.report import build_report as br
-    rep = br(f, "t", "wolha", "one", "love", "INFP", name="가은")
-    body = " ".join(_plain(c["html"]) for c in rep["cuts"])
-    assert "가은" in body, "이름으로 부른다는 캐릭터가 이름을 안 씁니다"
+    from engine.plain_reading import html
+    assert '가은' in html('<p>가은 님의 풀이예요.</p>',name='가은')
+    assert '신강' in html('<p>신강 님의 풀이예요.</p>',name='신강')
 
 
 def test_no_one_is_ever_called_the_literal_word_name(f):

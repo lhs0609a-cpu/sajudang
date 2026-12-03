@@ -25,4 +25,4 @@
   0.3.0  홍염을 확정표에 넣음 (docs/14 §2 · 2026-09-07)
 """
 
-ENGINE_VER = "0.3.1"  # Extend the decade table when the current age exceeds its initial range.
+ENGINE_VER = "0.3.2"  # Include the preceding solar year for supported January 1900 births.

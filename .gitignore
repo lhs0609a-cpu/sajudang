@@ -7,6 +7,9 @@ venv/
 .env.local
 node_modules/
 .next/
+.next-quality*/
+.next-dropout-review/
+.next-experience-review/
 out/
 dist/
 *.log

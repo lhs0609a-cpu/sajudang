@@ -296,9 +296,9 @@ def test_the_notice_says_all_four_things(env):
     when = datetime.now(timezone.utc) + timedelta(days=30)
     joined = " ".join(sub_mod._terms(payments.TIER_PRICE["sub"], when))
     assert format(payments.TIER_PRICE["sub"], ",") in joined, "얼마인지"
-    assert "달마다" in joined, "얼마마다인지"
+    assert "30일마다" in joined, "얼마마다인지"
     assert "%d월 %d일" % (when.month, when.day) in joined, "언제 처음 다시인지"
-    assert "그만두" in joined, "어떻게 그만두는지"
+    assert "구독 해지 버튼" in joined, "어떻게 그만두는지"
 
 
 # ══════════════════════════════════════════════════════════

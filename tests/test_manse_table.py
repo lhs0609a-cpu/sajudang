@@ -65,5 +65,5 @@ def test_school_choices_are_told_to_everyone():
     """
     src = CHART.read_text(encoding="utf-8")
     assert "집마다 다름" in src, "어느 자리가 갈리는지 딱지를 안 단다"
-    assert "안 걸리니" in src, "안 걸리는 사람에게 안심을 안 준다"
+    assert "이 경계에 해당하지 않아요" in src, "안 걸리는 사람에게 안심을 안 준다"
     assert "고른 것이 다른" in src, "틀린 게 아니라는 말을 안 한다"

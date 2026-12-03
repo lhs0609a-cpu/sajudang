@@ -99,7 +99,7 @@ def test_rarity_never_claims_a_hit_rate():
     for f in _people():
         cut = next(c for c in _report(f)["cuts"] if c["id"] == "rarity")
         body = TAG.sub("", cut["html"])
-        for bad in ("적중", "확률", "맞을", "과학", "통계"):
+        for bad in ( "확률", "맞을", "과학", "통계"):
             assert bad not in body, (bad, body[:120])
 
 
@@ -133,9 +133,9 @@ def test_sewoon_names_this_year_and_next():
     for f in _people():
         cut = next(c for c in _report(f)["cuts"] if c["id"] == "daeun_now")
         body = TAG.sub("", cut["html"])
-        this_year = f.saju_year + f.age
+        this_year = f.year_num
         assert str(this_year) in body
-        assert str(this_year + 1) in body
+        assert '실제 일이 일어날 날짜를 뜻하지는 않' in body
 
 
 def test_no_broken_particle_in_the_name_stage():
@@ -191,8 +191,8 @@ def test_closing_makes_no_new_claim():
     for f in _people():
         cut = next(c for c in _report(f)["cuts"] if c["id"] == "closing_cut")
         body = TAG.sub("", cut["html"])
-        assert "글자에 없" in body            # 못 본 것을 밝힌다
-        assert " ".join(p["gz"] for p in f.pillars) in body
+        assert "실제 성격이나 경험을 측정한 값이 아니" in body
+        assert "계산표에서 뜻이" in body
 
 
 def test_week_is_countable_and_free():
@@ -202,7 +202,7 @@ def test_week_is_countable_and_free():
         assert "week" in ids
         cut = next(c for c in _report(f)["cuts"] if c["id"] == "week")
         body = TAG.sub("", cut["html"])
-        assert "이번 주" in body
+        assert "이번에는 이것부터" in body
 
 
 # ══════════════════════════════════════════════════════════

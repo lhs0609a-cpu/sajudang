@@ -73,13 +73,15 @@ def test_existing_purchase_signup_paid_archive_and_refund():
 def test_saved_reading_keeps_the_focused_situation_without_storing_raw_topic():
     c=TestClient(app);account,headers=create(c)
     saved=c.post('/v1/account/save',headers=headers,json={
-        'birth':BIRTH,'lens_id':'pungun','concern':'love','tier':'free',
+        'birth':BIRTH,'lens_id':'wolha','concern':'love','tier':'free',
         'topic':{'choice':'married','choice2':'trust','choice3':'marry'}})
     assert saved.status_code==200,saved.text
     reading=c.get('/v1/account/reading/'+saved.json()['id'],headers=headers).json()
     focused=next(cut for cut in reading['report']['cuts'] if cut['id']=='topic_ask')
     assert all(word in focused['html'] for word in ('부부 관계','믿음·거짓말 문제','결혼 생활이 맞을지'))
-    assert 'topic' not in reading and 'topic' not in str({k:v for k,v in reading.items() if k!='report'})
+    from engine.reading_context import validated_topic
+    assert reading['topic']==validated_topic(reading['concern'],reading['lens_id'],{'choice':'married','choice2':'trust','choice3':'marry'})
+    assert set(reading['topic'])<=set(('choice','choice2','choice3','choice4','choice5'))
     c.post('/v1/account/delete',headers=headers,json={'password':PASSWORD,'confirm':True})
 
 
@@ -94,9 +96,10 @@ def paid_order(sid,lens_id='jeokhyeol',tier='one'):
 def opens(client,headers,sid,lens_id='jeokhyeol'):
     """치른 값이 실제로 열리는가 — 자격은 서버가 봅니다."""
     from routers.report import entitled_tier
+    from engine.lens import view
     chart=client.post('/v1/chart',json=BIRTH).json()
     report=client.post('/v1/report',headers=headers,json={'chart_id':chart['chart_id'],'lens_id':lens_id,
-        'concern':'love','tier':'one','session_id':sid}).json()
+        'concern':view(lens_id)['concerns'][0],'tier':'one','session_id':sid}).json()
     return entitled_tier(sid,lens_id),report['tier']
 
 

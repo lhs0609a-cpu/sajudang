@@ -38,6 +38,16 @@ def chart_id(client):
 
 
 # ── /health ────────────────────────────────────────────────
+def test_hook_agreement_is_bound_to_the_displayed_text(client, chart_id):
+    import hashlib
+    response=client.post('/v1/hook',json={'chart_id':chart_id,'concern':'work','lens_id':'pungun'})
+    assert response.status_code==200
+    for segment in response.json()['segments']:
+        digest=hashlib.sha256(segment['reader_html'].encode()).hexdigest()[:16]
+        assert segment['statement_id'].endswith(':text:'+digest)
+        assert len(segment['statement_id'])<=200
+
+
 def test_health(client):
     r = client.get("/health").json()
     assert r["ok"] is True
@@ -82,8 +92,25 @@ def test_hook_returns_segments(client, chart_id):
     segs = r.json()["segments"]
     # ★ 「어떤 사람인가」 가 맨 앞에 섭니다 (2026-09-24). 손님이 먼저
     #   바라는 것은 판정이 아니라 **알아봐 주는 것**이오.
-    assert [s["stage"] for s in segs] == ["portrait", "0", "1", "2", "2.5", "3"]
+    assert [s["stage"] for s in segs] == ["portrait", "0", "2"]
     assert all(s["statement_id"] for s in segs)
+
+
+@pytest.mark.parametrize('topic', [{'choice4':'c'}, {'choice5':'e'}, {'choice':'','choice5':'e'}])
+@pytest.mark.parametrize('misses',[0,2])
+def test_partial_answers_survive_first_reading_and_report(client, chart_id, topic, misses):
+    hook = client.post('/v1/hook', json={'chart_id':chart_id,'lens_id':'yeondam','concern':'love','topic':topic,'misses':misses})
+    assert hook.status_code == 200, hook.text
+    report = client.post('/v1/report', json={'chart_id':chart_id,'lens_id':'yeondam','concern':'love','tier':'free','extras':{'topic':topic}})
+    assert report.status_code == 200, report.text
+    result = report.json()
+    assert not result.get('extra_error')
+    assert len(result['reading_basis']['input_answers']) == 1
+    if topic.get('choice5'):
+        action = next(row for row in hook.json()['segments'] if row['stage']=='2')
+        assert '연락' in action['reader_html']
+        assert result['practice']['action'] in action['reader_html']
+        assert result['practice']['source_kind']=='selected_answers'
 
 
 def test_topic_spec_is_available_before_chart_and_love_is_specific(client):
@@ -113,26 +140,28 @@ def test_all_three_answers_reach_the_first_reading(client,chart_id):
         'chart_id':chart_id,'concern':'love','lens_id':'pungun',
         'topic':{'choice':'married','choice2':'trust','choice3':'marry'}})
     assert response.status_code==200,response.text
-    asked=next(s for s in response.json()['segments'] if s['stage']=='topic')
+    asked=next(s for s in response.json()['segments'] if s['stage']=='portrait')
     assert all(word in asked['html'] for word in ('부부 관계','믿음·거짓말 문제','결혼 생활이 맞을지'))
-    assert ':married:trust:marry:' in asked['statement_id']
+    assert asked['response_kind'] == 'continue'
+    assert asked['question'] == ''
 
 
-def test_character_answers_create_a_distinct_specialist_segment(client,chart_id):
+def test_character_answers_are_acknowledged_without_duplicate_confirmation(client,chart_id):
     response=client.post('/v1/hook',json={
         'chart_id':chart_id,'concern':'love','lens_id':'pungun',
         'topic':{'choice':'married','choice2':'trust','choice3':'marry',
                  'choice4':'a','choice5':'b'}})
     assert response.status_code==200,response.text
     segments=response.json()['segments']
-    specialist=next(row for row in segments if row['stage']=='specialist')
+    specialist=next(row for row in segments if row['stage']=='portrait')
     assert '거의 나 혼자' in specialist['html']
     assert '감정과 관계' in specialist['html']
-    assert '나눌 사람이 없는 구조' in specialist['html']
-    assert '대화를 멈출 때' in specialist['html']
+    assert '거의 나 혼자' in specialist['html'] and '감정과 관계' in specialist['html']
+    assert specialist['response_kind'] == 'continue' and specialist['question'] == ''
     action = next(row for row in segments if row['stage'] == '2')
-    assert '대화를 멈출 때' in action['html']
-    assert '다음 대화에서' in action['html']
+    assert 'first-reading-teaser' in action['html']
+    assert '이번 주에 각자 맡은 일' not in action['html']
+    assert '직급' not in action['html']
 
 
 def test_unknown_hour_hook_never_claims_eight_known_characters(client):
@@ -146,7 +175,8 @@ def test_unknown_hour_hook_never_claims_eight_known_characters(client):
     assert result.status_code == 200
     text = str(result.json()['segments'])
     assert '여덟 글자' not in text
-    assert '여섯 글자' in text
+    report = client.post('/v1/report',json={'chart_id':cid,'concern':'work','lens_id':'pungun','tier':'free'}).json()
+    assert '여섯 글자' in str(report['reading_basis'])
 
 
 def test_consultation_edition_invalidates_hook_cache(client, chart_id, monkeypatch):
@@ -167,9 +197,12 @@ def test_love_situation_changes_the_first_reading(client,chart_id,choice):
         'topic':{'choice':choice}})
     assert response.status_code==200,response.text
     segments=response.json()['segments']
-    assert [s['stage'] for s in segments][:2]==['portrait','topic']
-    assert segments[1]['statement_id'].startswith('first-reading-v3-topic:ask:love:'+choice)
-    assert len(segments)==7
+    assert [s['stage'] for s in segments]==['portrait','0','2']
+    from engine.topic import ask_spec
+    label=next(x['label'] for x in ask_spec('love')['options'] if x['id']==choice)
+    assert label in segments[0]['html']
+    assert all('first-reading-teaser' in row['html'] for row in segments)
+    assert all(row['response_kind']=='continue' for row in segments)
 
 
 def test_unknown_situation_is_rejected_instead_of_guessed(client,chart_id):
@@ -216,7 +249,8 @@ def test_a_stale_situation_does_not_break_the_hook(client, chart_id):
         "chart_id": chart_id, "concern": "love", "lens_id": "jeokhyeol",
         "topic": {"choice": "alone"}})
     assert ok.status_code == 200, ok.text
-    assert "topic" in [s["stage"] for s in ok.json()["segments"]]
+    assert "짝사랑·썸" in ok.json()["segments"][0]["html"]
+    assert "사업·장사" not in str(stale.json()["segments"])
 
 
 # ── /v1/report ─────────────────────────────────────────────
@@ -666,24 +700,20 @@ def test_hook_turns_the_axis_after_two_misses(client, chart_id):
     after = _hook(client, chart_id, bank.TURN_AT)["2"]
 
     assert before["html"] != after["html"], "방향을 안 틀었습니다"
-    # ★ v3 은 포기 문구로 바꾸지 않습니다 — **둘째 후보로 다시 가릅니다.**
-    #   손님이 지운 것은 후보를 줄인 것이지 물음을 접은 것이 아닙니다.
-    assert before["statement_id"].split(":")[2] \
-        != after["statement_id"].split(":")[2], "판정이 그대로입니다"
-    assert after["statement_id"] != before["statement_id"]
-    # 왜 바꿨는지 말하고, 계산을 바꿨다고는 말하지 않는다.
-    assert "둘째 후보" in after["source"]
-    assert "사주 셈은 안 바뀌었소" in after["source"]
-    turned = _hook(client, chart_id, bank.TURN_AT)["0"]
-    assert "다른 글자로" in _bare(turned["html"])
+    assert after['statement_id'] != before['statement_id']
+    assert '앞선 결론을 보류' in after['html']
+    assert before['source']==after['source']==''
+    assert all('first-reading-teaser' in row['html'] for row in _hook(client,chart_id,bank.TURN_AT).values())
 
 
-def test_hook_does_not_turn_before_the_threshold(client, chart_id):
+def test_one_rejected_example_changes_the_following_action(client, chart_id):
     from engine import bank
 
     plain = _hook(client, chart_id, 0)["2"]
     one = _hook(client, chart_id, bank.TURN_AT - 1)["2"]
-    assert one["html"] == plain["html"], "한 번 아니오에 방향을 틀면 성급합니다"
+    assert one["html"] != plain["html"]
+    assert "앞선 결론을 보류" in one["html"]
+    assert one["source"] == plain["source"], "Feedback must not rewrite birth facts"
 
 
 def test_turned_hook_does_not_poison_the_cache(client, chart_id):
@@ -799,11 +829,12 @@ def test_the_axis_slot_is_never_empty(client, chart_id):
 
     assert "axis" in with_a4, "넉 자를 적었는데 대조 컷이 없습니다"
     # ★ 고민 컷은 **둘 다** 있어야 합니다. 어느 쪽도 빈 자리가 없습니다.
-    assert "concern" in without, "넉 자가 없다고 그 자리가 통째로 비었습니다"
-    assert "concern" in with_a4, "넉 자를 적었다고 고민이 사라졌습니다"
+    assert "spine_depth" in without, "넉 자가 없다고 그 자리가 통째로 비었습니다"
+    assert "spine_depth" in with_a4, "넉 자를 적었다고 고민이 사라졌습니다"
 
-    cut = next(c for c in rep["cuts"] if c["id"] == "concern")
-    assert cut["statement_id"].startswith("rcax:"), cut["statement_id"]
+    cut = next(c for c in rep["cuts"] if c["id"] == "spine_depth")
+    from engine.rule_reading import VERSION as RULE_VERSION
+    assert cut["statement_id"].startswith(RULE_VERSION+":"), cut["statement_id"]
     assert cut["source"], "고민 컷에도 근거가 붙어야 합니다"
 
 
@@ -832,8 +863,8 @@ def test_the_concern_actually_changes_the_report(client, chart_id):
         r = client.post("/v1/report", json=body)
         assert r.status_code == 200, r.text
         cuts = {x["id"]: x["html"] for x in r.json()["cuts"]}
-        assert "concern" in cuts, "고민 컷이 없소"
-        seen[c] = cuts["concern"]
+        assert "spine_depth" in cuts, "고민 컷이 없소"
+        seen[c] = cuts["spine_depth"]
     assert len(set(seen.values())) == 3, "고민을 셋 다르게 골랐는데 같은 글이오"
 
 
@@ -942,7 +973,7 @@ def test_a_bad_request_never_echoes_the_birth_data(client):
     body = r.text
     for leak in ("1997", "서울", "input"):
         assert leak not in body, ("오류 응답에 %r 이(가) 샜습니다" % leak)
-    assert "sex" in body, "무엇이 빠졌는지는 말해야 합니다"
+    assert "성별" in body, "무엇이 빠졌는지는 말해야 합니다"
 
 
 def test_the_third_party_birthday_never_echoes_either(client, chart_id):
@@ -960,8 +991,8 @@ def test_the_server_refuses_in_the_house_voice(client):
       이 집이 하는 말이 아닙니다. (CLAUDE.md — 서버가 파이썬 원문으로
       대답하지 말 것)
     """
-    assert client.get("/v1/pay/tiers").json()["detail"].endswith("받소.")
-    assert client.get("/v1/그런것없소").json()["detail"] == "그런 자리는 없소."
+    assert client.get("/v1/pay/tiers").json()["detail"].endswith("다시 시도해 주세요.")
+    assert client.get("/v1/그런것없소").json()["detail"] == "요청한 내용을 찾지 못했어요. 주소를 확인해 주세요."
 
 
 def test_the_webhook_address_can_be_checked_in_a_browser(client):

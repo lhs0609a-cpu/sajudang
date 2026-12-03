@@ -127,7 +127,9 @@ def main() -> int:
                 incoming[d] += 1
 
     # 바깥에서 링크로 바로 들어오는 화면은 고아가 아니다
-    ENTRY_POINTS = {"/", "/s/[token]"}
+    # 읽을거리 글은 검색에서 바로 들어옵니다 (docs/15 §7). 목록에서 가는 길은
+    # 템플릿 문자열이라 이 자의 정규식에 안 잡힙니다.
+    ENTRY_POINTS = {"/", "/s/[token]", "/journal/[slug]"}
     orphans = [r for r, n in incoming.items() if n == 0 and r not in ENTRY_POINTS]
     dead_ends = [r for r, d in edges.items() if not (d - {r})]
 

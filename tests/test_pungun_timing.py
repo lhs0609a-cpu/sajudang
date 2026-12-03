@@ -16,19 +16,16 @@ def f():
 
 
 def test_delivered_reading_replaces_generic_scene_and_mbti(f):
-    reports = [build_report(f, 'timing', 'pungun', 'free', 'people', axis4=axis)
-               for axis in ('ENTJ', 'ISFP', None)]
-    readings = [next(c for c in r['cuts'] if c['id'] == 'spine_scene') for r in reports]
-    assert len({c['html'] for c in readings}) == 1
-    for c in readings:
-        assert '왜 하필 지금' in c['title']
-        assert 'mbti-reading' not in c['html']
-        assert '괜찮다고 답한 뒤' not in c['html']
-        assert '오늘 바로 꺼낼 수 있는 말' not in c['html']
-        assert '그 장면부터 대 보시오' not in c['html']
-        assert 'op-you' not in c['html']
-        for value in (f.year_gz, str(f.year_num), f.day_gan, f.strength, f.daeun[f.daeun_now]['gz']):
-            assert value in c['html']
+    for axis in ('ENTJ','ISFP',None):
+        report=build_report(f,'timing','pungun','free','people',axis4=axis)
+        c=next(c for c in report['cuts'] if c['id']=='spine_scene')
+        assert '사람 관계의 실제로 정할 날짜와 사주에서 나눈 10년'==c['title']
+        assert str(f.year_num) in c['html']
+        assert f.daeun[f.daeun_now]['gz'] in c['html']
+        assert '실제 일이 일어날 날짜를 뜻하지는 않' in c['html']
+        assert ('mbti-reading' in c['html'])==bool(axis)
+        if axis:assert axis in c['html']
+        assert c['html']==c['reader_html']
 
 
 def test_unknown_hour_is_not_invented(f):

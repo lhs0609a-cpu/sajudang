@@ -55,23 +55,23 @@ const WHERE: Record<string, { at: string; href: string }> = {
   fork:     { at: "a5 걸리는 것", href: "/?step=a5" },
   altar:    { at: "a6 글자가 서다", href: "/?step=a6" },
   facing:   { at: "a7 도령이 말하다", href: "/?step=a7" },
-  hall:     { at: "b2 스무 사람", href: "/lobby?tab=b2" },
+  hall:     { at: "b2 상담자 20명", href: "/lobby?tab=b2" },
   door:     { at: "d1b 엿보기 — 접힌 자리", href: "/pay" },
   seat:     { at: "b3 그 사람의 자리", href: "/lobby?tab=b3" },
-  shelf:    { at: "b1 진열대", href: "/lobby?tab=b1" },
-  scroll:   { at: "c1 두루마리 · c7 분석지", href: "/summary" },
+  shelf:    { at: "b1 상담자 목록", href: "/lobby?tab=b1" },
+  scroll:   { at: "c1 두루마리 · c7 풀이 요약", href: "/summary" },
   unbind:   { at: "c2 본문 여는 자리 (리포트)", href: "/lobby" },
-  roadmap:  { at: "c3 대운 맵 (리포트)", href: "/lobby" },
+  roadmap:  { at: "c3 10년 단위 사주 해석 (리포트)", href: "/lobby" },
   fold:     { at: "c4 페이월 (리포트)", href: "/lobby" },
   cardbg:   { at: "c5 공유 카드 (리포트)", href: "/lobby" },
   wall:     { at: "c6 후기 벽 · r1 다녀간 사람들", href: "/me" },
-  oldpaper: { at: "c4 안 파는 자리 · d0 값 없이 한 겹 더", href: "/pay" },
+  oldpaper: { at: "c4 안 파는 자리 · d0 무료로 한 겹 더", href: "/pay" },
   coin:     { at: "d2 값을 치르다", href: "/pay" },
-  untie:    { at: "d3 열렸소", href: "/pay" },
+  untie:    { at: "d3 열렸어요", href: "/pay" },
   tray:     { at: "d1 어디까지 볼지", href: "/pay" },
   handle:   { at: "h1 이어지다", href: "/relay" },
-  banner:   { at: "g1 오늘의 일진", href: "/daily" },
-  tea:      { at: "g1 오늘의 일진 · 다과상", href: "/daily" },
+  banner:   { at: "g1 오늘의 사주 해석", href: "/daily" },
+  tea:      { at: "g1 오늘의 사주 해석 · 다과상", href: "/daily" },
   sealbook: { at: "f2 인장첩", href: "/me" },
 };
 
@@ -103,7 +103,7 @@ function rows(): Row[] {
       kind: "char", id: l.id, name: l.name,
       img: [`/char/${l.id}/bust.webp`, `/char/${l.id}/bust.png`],
       clip: [`/char/${l.id}/clip.webm`],
-      at: "b2 스무 사람 · b3 그 사람", href: "/lobby?tab=b2",
+      at: "b2 상담자 20명 · b3 그 사람", href: "/lobby?tab=b2",
     });
   }
   for (const f of Object.values(FIGURES)) {
@@ -111,7 +111,7 @@ function rows(): Row[] {
       kind: "figure", id: f.key, name: f.title,
       img: [`/sinsal/${f.key}/figure.png`, `/sinsal/${f.key}/poster.jpg`],
       clip: [],
-      at: "c7 분석지 · 리포트 신살 컷", href: "/summary",
+      at: "c7 풀이 요약 · 리포트 신살 컷", href: "/summary",
     });
   }
   return out;
@@ -280,9 +280,9 @@ export default function AssetBoard() {
     <section className="assetboard">
       <h2>에셋 — 지금 나가는 그대로</h2>
       <p className="sm">
-        파일이 있으면 화면이 자동으로 그걸 쓰오. 없으면 자리표시가 나가오.
-        여기 보이는 것이 손님이 보는 것과 같소.
-        {busy && " 세는 중이오…"}
+        파일이 있으면 화면이 자동으로 그걸 써요. 없으면 자리표시가 나가요.
+        여기 보이는 것이 손님이 보는 것과 같아요.
+        {busy && " 세는 중이에요…"}
       </p>
 
       <div className="abtot">

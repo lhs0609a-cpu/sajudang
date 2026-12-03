@@ -109,6 +109,25 @@ def test_out_of_range_refuses():
         st.terms_of_saju_year(1800)
 
 
+@pytest.mark.parametrize('birth',[(1900,1,1),(1900,1,20),(1900,2,1),(2100,12,31)])
+@pytest.mark.parametrize('hour',[None,0,23])
+@pytest.mark.parametrize('sex',['M','F'])
+def test_supported_calendar_edges_have_real_neighbouring_terms(birth,hour,sex):
+    chart=build_chart(*birth,hour,0 if hour is not None else None,sex,hour is not None)
+    assert len(chart.pillars)==(3 if hour is None else 4)
+    assert 1<=chart.daeun[0].start_age<=10
+    if birth[0]==1900:
+        assert chart.saju_year==1899
+    prev,next_=st.neighbouring_jie(chart.birth_instant_utc)
+    assert prev<=chart.birth_instant_utc<next_
+
+
+@pytest.mark.parametrize('year',[1899,2101])
+def test_internal_ephemeris_margin_does_not_expand_birth_input_range(year):
+    with pytest.raises(st.SolarTermError):
+        build_chart(year,6,15,None,None,'F',False)
+
+
 # ══════════════════════════════════════════════════════════
 # 3. 표준시 · 서머타임 — 문서의 손표와 tzdata 교차검증
 # ══════════════════════════════════════════════════════════

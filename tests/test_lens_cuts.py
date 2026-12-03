@@ -182,7 +182,7 @@ def test_the_concern_axis_is_never_guessed():
                                   if l.get("released")],
                          ids=lambda l: l["id"])
 def test_price_buys_its_own_cuts(lens):
-    """값 등급이 요구하는 만큼 자기 몫 컷이 있는가."""
+    """가격별 최소 관점을 제공하되 같은 계산을 별도 컷으로 늘리지 않는다."""
     want = own_floor(int(lens["price"]))
     extras = _fill_for(lens["id"])
     for f in _people():
@@ -190,8 +190,13 @@ def test_price_buys_its_own_cuts(lens):
         own = [c for c in rep["cuts"]
                if c["id"].startswith("lc_") or c["id"] in FILL
                or c["id"] in ("blood", "image", "cards", "partner", "context")]
-        assert len(own) >= want, (lens["id"], lens["price"], want,
-                                  [c["id"] for c in own])
+        perspectives=set()
+        for cut in own:
+            if cut['id'].startswith('lc_'):
+                perspectives.update(cut['title'].removesuffix(' 비교').split(' · '))
+            else:
+                perspectives.add(cut['id'])
+        assert len(perspectives) >= want, (lens['id'],lens['price'],want,perspectives)
 
 
 def test_more_money_is_never_less_report():

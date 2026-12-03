@@ -2,5 +2,5 @@
 export const ENTRY_MEDIA: { video: string | null; voice: string | null; caption: string } = {
   video: null,
   voice: null,
-  caption: "풍운도령이오. 먼저 그대의 고민을 듣고, 무료 해석부터 안내하겠소.",
+  caption: "풍운도령이에요. 먼저 입력한 고민을 듣고, 무료 해석부터 안내할게요.",
 };

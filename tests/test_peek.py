@@ -185,15 +185,10 @@ def test_the_peek_speaks_to_the_customer_not_about_the_speaker(f):
 
 
 def test_every_question_is_asked_of_the_customer(f):
-    """
-    ★ 물음은 **손님을 부르는 말**을 달고 나가야 합니다. 「격을 잡는다」는
-      목차지 물음이 아닙니다.
-    """
     for lid in LENSES:
-        you = _you_of(lid)
-        for r in build_peek(f, "t", [lid], "work", "INTJ", limit=6):
-            assert you in r["ask"], (
-                "%s 의 물음에 손님이 없소: 「%s」" % (r["lens_name"], r["ask"]))
+        for row in build_peek(f,'t',[lid],'work','INTJ',limit=6):
+            assert row['ask'].endswith('?')
+            assert not any(w in row['ask'] for w in ('격을 잡는다','하오','하시오'))
 
 
 def test_the_question_and_the_answer_call_the_customer_the_same_thing(f):

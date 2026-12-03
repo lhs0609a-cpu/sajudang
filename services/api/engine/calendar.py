@@ -234,6 +234,8 @@ def build_chart(year: int, month: int, day: int,
     #   나갔습니다. 화면(apps/web/lib/birth.ts)은 우리말로 막는데 서버만
     #   영어로 말하고 있었습니다 — 방어선 둘의 말이 달랐습니다.
     check_birth_date(year, month, day)
+    if not st.MIN_YEAR <= year <= st.MAX_YEAR:
+        raise st.SolarTermError(f"지원 범위 밖입니다: {year}년 ({st.MIN_YEAR}~{st.MAX_YEAR})")
 
     lon = longitude if longitude is not None else CITY_LON.get(city, CITY_LON[DEFAULT_CITY])
 

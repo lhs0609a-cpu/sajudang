@@ -1,5 +1,5 @@
 import profiles from './character-profiles.json';
-import { youOf } from './lenses';
+import dialogue from './character-speech.json';
 export type Voice = 'hao'|'hapsyo'|'hage'|'banmal'|'haeyo';
 const base=0xac00, last=0xd7a3;
 const jong=(s:string)=>{const n=s.charCodeAt(s.length-1);return n>=base&&n<=last?(n-base)%28:null;};
@@ -53,16 +53,29 @@ export function voiceWord(word:string,tone:Voice,ask=false):string{
   const add=ae(stem);return stem+(add?add+(tone==='haeyo'?'요':''):tone==='haeyo'?'네요':'지');
 }
 export function characterText(text:string,lensId:string,name='',sex?:'M'|'F'|null):string{
-  const tone=(profiles[lensId as keyof typeof profiles]?.voice??'hao') as Voice;
-  const you=youOf(lensId,name,sex);
-  // Tags, URLs and explicitly quoted example dialogue retain their original meaning.
-  return text.split(/(<[^>]*>|https?:\/\/[^\s<]+|“[^”]*”|「[^」]*」|『[^』]*』)/g).map(part=>{
-    if(/^(<|https?:\/\/|“|「|『)/.test(part))return part;
-    const addressed=you==='그대'?part:part.replace(/그대(?!로)([가는를와라]|요(?=[.!?…\s<]|$))?/g,(_,josa='')=>{
-      if(you==='너'&&josa==='가')return '네가';
-      const particles:Record<string,string>={가:'이',는:'은',를:'을',와:'과',라:'이라',요:'이오'};
-      return you+(jong(you)&&particles[josa]?particles[josa]:josa);
+  const p=(profiles as Record<string,{voice:Voice;you:string;you_else?:string;you_m?:string;you_f?:string}>)[lensId]??profiles.pungun;
+  const you=p.you==='이름'?(name.trim()||p.you_else||'그대'):p.you==='성별'?(sex==='M'?p.you_m:sex==='F'?p.you_f:p.you_else)||'그대':p.you;
+  const escaped=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const endings=dialogue.endings as Record<string,string>;
+  const pattern=new RegExp('(?:'+Object.keys(endings).sort((a,b)=>b.length-a.length).map(escaped).join('|')+')(?=$|[^가-힣])','g');
+  function prose(value:string):string{
+    if(name&&value.includes(name))return value.split(name).map(prose).join(name);
+    for(const [before,after] of Object.entries(dialogue.concrete).sort((a,b)=>b[0].length-a[0].length))value=value.split(before).join(after);
+    value=value.replace(pattern,word=>endings[word]);
+    value=value.replace(/([가-힣]+)나요(?=[?]|$)/g,(_,stem)=>stem+(jong(stem)?'소':'오'));
+    value=value.replace(/[가-힣]+(?=[.!?…,:;\s<]|$)/g,(word,offset)=>voiceWord(word,p.voice as Voice,value.slice(offset+word.length).trimStart().startsWith('?')));
+    const questions:Record<string,Record<string,string>>={
+      banmal:{'보겠지?':'볼까?','하겠지?':'할까?','되겠지?':'될까?','했지?':'했어?','있지?':'있어?','없지?':'없어?','남지?':'남아?','맞지?':'맞아?','같지?':'같아?','않지?':'않아?'},
+      haeyo:{'보겠나요?':'볼까요?','하겠나요?':'할까요?','되겠나요?':'될까요?'},
+      hapsyo:{'보겠습니까?':'보시겠습니까?','하겠습니까?':'하시겠습니까?'}};
+    for(const [before,after] of Object.entries(questions[p.voice]??{}))value=value.split(before).join(after);
+    return value.replace(/(?<![가-힣])(?:그대|당신|자네|너|그쪽|손님|아저씨|아주머니)(가|는|를|와|이|은|을|과|의|에게|도)?(?=$|[^가-힣])/g,(_,particle='')=>{
+      if(you==='너'&&['가','이'].includes(particle))return '네가';
+      const pairs:Record<string,[string,string]>={가:['가','이'],이:['가','이'],는:['는','은'],은:['는','은'],를:['를','을'],을:['를','을'],와:['와','과'],과:['와','과']};
+      return you+(pairs[particle]?.[jong(you)?1:0]??particle);
     });
-    return addressed.replace(/([^\s.!?…—–〔,]+)(?=\s*(?:([.!?…])|[—–,]|〔|$))/g,(_,w,p)=>voiceWord(w,tone,p==='?'));
-  }).join('');
+  }
+  // Preserve attributes, quoted answers, code and explicit fixed-voice blocks.
+  const pieces=text.split(/(<(?:q|code|pre|script|style)\b[^>]*>[\s\S]*?<\/(?:q|code|pre|script|style)>|<[^>]+>|“[^”]*”|「[^」]*」|‘[^’]*’|"[^"]*")/g);
+  return pieces.map((piece,i)=>i%2?piece:prose(piece)).join('');
 }

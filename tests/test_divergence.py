@@ -95,7 +95,7 @@ def test_the_other_answer_is_shown_too():
         encoding="utf-8")
     assert "divergence" in src, "화면이 안 받는다"
     assert "c.alt" in src, "저쪽 답을 안 보여 준다"
-    assert "이 서비스는 위의 첫 번째 명식으로 해석하오" in src, "어느 쪽을 쓰는지 안 밝힌다"
+    assert "이 서비스는 위의 첫 번째 계산한 사주로 해석해요" in src, "어느 쪽을 쓰는지 안 밝힌다"
     assert "c.mine" in src
 
 
@@ -103,8 +103,10 @@ def test_doubts_has_an_answer_ready():
     """명식까지 안 온 사람에게도 답이 있어야 한다."""
     src = (ROOT / "apps" / "web" / "components" / "Doubts.tsx").read_text(
         encoding="utf-8")
-    assert "다른 만세력과 다르게 나오면" in src, "물음이 없다"
-    assert "조자시" in src and "야자시" in src, "무엇이 갈리는지 안 말한다"
+    assert "다른 사주 계산기와 결과가 달라요" in src, "물음이 없다"
+    assert "밤 11시 이후를 다음 날로 보는지" in src
+    assert "출생 도시로 시각을 보정하는지" in src
+    assert "절기 시각을 어떤 기준으로 비교하는지" in src
 
 
 def test_we_never_claim_the_other_house_is_wrong():

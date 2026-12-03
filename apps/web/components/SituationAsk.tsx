@@ -1,12 +1,20 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
+import TarotDraw from './TarotDraw';
+import visuals from "../../../seed/counselor-visuals.json";
+import {track} from '@/lib/track';
 import type {TopicAskSpec} from './TopicAsk';
 
-export default function SituationAsk({spec,current,onSubmit,busy}:{
+export default function SituationAsk({spec,specialty,questions,lensId,sunSigns,current,onSubmit,onDraft,busy}:{
   spec:TopicAskSpec;
-  current?:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string}|null;
-  onSubmit:(topic:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string})=>void;
+  questions:string[];
+  lensId:string;
+  sunSigns?:string[];
+  specialty?:{label:string;question:string};
+  current?:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;reaction?:string;note?:string;intent?:string}|null;
+  onSubmit:(topic:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;reaction?:string;note?:string;intent?:string})=>void;
+  onDraft?:(topic:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;reaction?:string;note?:string;intent?:string})=>void;
   busy?:boolean;
 }){
   const [pick,setPick]=useState(current?.choice??'');
@@ -14,29 +22,66 @@ export default function SituationAsk({spec,current,onSubmit,busy}:{
   const [pick3,setPick3]=useState(current?.choice3??'');
   const [pick4,setPick4]=useState(current?.choice4??'');
   const [pick5,setPick5]=useState(current?.choice5??'');
-  const ready=!!pick&&(!spec.options2||!!pick2)&&(!spec.options3||!!pick3)&&(!spec.options4||!!pick4)&&(!spec.options5||!!pick5);
+  const [reaction,setReaction]=useState(current?.reaction??'');
+  const [note,setNote]=useState(current?.note??'');
+  const [intent,setIntent]=useState(current?.intent??'');
+  const visualSet=visuals[lensId as keyof typeof visuals];
+  const [visual,setVisual]=useState(current?.visual??'');
+  const observation=visualSet?.options.find(o=>o.id===visual)?.observation;
+  const [tarot,setTarot]=useState(current?.tarot??'');
+  const draft={tarot,visual,intent,reaction:reaction.trim(),choice:pick,choice2:pick2,choice3:pick3,choice4:pick4,choice5:pick5,note:note.trim()};
+  useEffect(()=>{onDraft?.(draft);},[pick,pick2,pick3,pick4,pick5,note,intent,reaction,visual,tarot]);
+  const ready=Object.values(draft).some(Boolean)&&(!tarot||tarot.split(',').length===3);
+  const selected=spec.options.find(option=>option.id===pick)?.label;
   return <section className="extraask entry-situation" aria-labelledby="situation-title">
-    <p className="entry-eyebrow">02 · 지금 놓인 장면</p>
-    <h1 id="situation-title" className="conversion-title">조금 더 구체적으로<br/>알려주시오.</h1>
-    <p className="conversion-lead">같은 고민도 처한 상황에 따라 볼 자리가 다르오.<br/>고른 답은 첫 해석부터 모든 해석자에게 이어집니다.</p>
-    <p className="ttl">{spec.title}</p>
-    <p className="q">{spec.q}</p>
-    <div className="og c2" role="group" aria-label={spec.q}>
-      {spec.options.map(option=><button type="button" key={option.id} className={`op ${pick===option.id?'on':''}`} aria-pressed={pick===option.id} onClick={()=>setPick(option.id)}><b>{option.label}</b></button>)}
-    </div>
-    {spec.q2&&spec.options2&&<><p className="q">{spec.q2}</p><div className="og c2" role="group" aria-label={spec.q2}>
-      {spec.options2.map(option=><button type="button" key={option.id} className={`op ${pick2===option.id?'on':''}`} aria-pressed={pick2===option.id} onClick={()=>setPick2(option.id)}><b>{option.label}</b></button>)}
+    <h2 id="situation-title">지금 딱 하나만 묻는다면?</h2>
+    <div className="og" role="group" aria-label="첫풀이에서 먼저 볼 질문">{questions.map(q=><button type="button" key={q} className={`op ${intent===q?'on':''}`} aria-pressed={intent===q} onClick={()=>setIntent(intent===q?'':q)}>{q}</button>)}</div>
+    {lensId==='paeseon'&&<TarotDraw value={tarot} change={setTarot}/>}
+    {lensId==='seoyeok'&&<section className="entry-selection"><h3>{sunSigns?.length?sunSigns.join(' · '):'나의 태양 별자리'}</h3>
+      <div style={{display:'flex',gap:8}}>{sunSigns?.map(sign=>{
+        const id=['양','황소','쌍둥이','게','사자','처녀','천칭','전갈','사수','염소','물병','물고기'].findIndex(name=>sign.includes(name+'자리')||(name==='사수'&&sign.includes('궁수')));
+        return id>=0?<figure key={sign} style={{margin:0,maxWidth:220}}><img style={{width:'100%',borderRadius:10}} src={`/choices/reading/sign-${id}.webp`} alt={sign+' 삽화'}/><img style={{width:'100%',height:78}} src={`/choices/reading/stars-${id}.svg`} alt={sign+' 별 연결도'}/></figure>:null;
+      })}</div><p>{sunSigns?.length===2?'별자리가 바뀐 날이라 출생 시간에 따라 두 별자리가 가능해요.':sunSigns?.length?'태어난 순간의 태양 별자리와 사주의 월주를 함께 읽어요.':'생년월일을 입력하면 태양 별자리를 계산해 사주와 함께 읽어요.'}</p></section>}
+    {visualSet&&<fieldset className="visual-pick"><legend>{visualSet.title}</legend>
+      <div>{visualSet.options.map(o=><button key={o.id} type="button" aria-pressed={visual===o.id} onClick={()=>setVisual(visual===o.id?'':o.id)}>
+        <span aria-hidden="true" style={{backgroundImage:`url(${o.image})`,backgroundSize:o.panel<0?'cover':'300% 100%',backgroundPosition:o.panel<0?'center':`${o.panel*50}% center`}}/>
+        <b>{o.label}</b></button>)}</div>
+      {lensId==='nopa'&&<small aria-live="polite">{observation||'빨간 선의 위치를 내 손과 비교해 보세요. 함께 읽고 싶은 선 하나를 고르면 됩니다.'}</small>}
+    </fieldset>}
+    <style jsx>{`
+      .visual-pick{padding:0;border:0;margin:1.5rem 0;min-width:0}
+      legend{font-weight:700;margin-bottom:.65rem}
+      .visual-pick div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(105px,45%),1fr));gap:.55rem}
+      .visual-pick button{padding:0;overflow:hidden;background:#31292b;color:#fff5ea;border:2px solid #675759;border-radius:.7rem;text-align:left;cursor:pointer}
+      .visual-pick button[aria-pressed=true]{border-color:#ffd3ac;background:#563a37}
+      .visual-pick span{display:block;aspect-ratio:1}
+      .visual-pick b{display:block;padding:.55rem;font-size:.87rem;line-height:1.5;word-break:keep-all}
+      .visual-pick small{display:block;margin-top:.6rem}
+    `}</style>
+    {!specialty&&<p className="q">{spec.q}</p>}
+    {!specialty&&<div className="og c2" role="group" aria-label={spec.q}>
+      {spec.options.map(option=><button type="button" key={option.id} className={`op ${pick===option.id?'on':''}`} aria-pressed={pick===option.id} onClick={()=>setPick(pick===option.id?'':option.id)}>{option.label}</button>)}
+    </div>}
+    <label htmlFor="situation-note" className="q">{selected?`‘${selected}’라고 고르셨네요. 가장 최근에 그런 생각이 든 순간은 언제였나요?`:specialty?`${specialty.label} 고민을 하게 된 계기가 있었나요? 지금 망설이는 선택을 들려주세요.`:'최근 어떤 일이 있었고, 어느 대목이 가장 마음에 걸렸나요?'}</label>
+    <textarea id="situation-note" className="input" rows={3} maxLength={400} value={note} onChange={e=>setNote(e.target.value)} placeholder="기억나는 장면 한 줄이면 충분해요 (선택)" style={{width:'100%',boxSizing:'border-box'}}/>
+    <details><summary>그때 내가 한 말이나 행동도 들려주기</summary>
+      <label htmlFor="situation-reaction" className="q">마지막으로 비슷한 일이 있었을 때 어떻게 했나요? 평소와 달랐다면 그 차이도 좋아요.</label>
+      <textarea id="situation-reaction" rows={2} maxLength={300} value={reaction} onChange={e=>setReaction(e.target.value)} placeholder="기억나는 행동이나 대사 한 줄 (선택)" className="input" style={{width:'100%',boxSizing:'border-box'}}/>
+    </details>
+    <details><summary>상담자의 추가 질문 보기</summary>
+    {!specialty&&spec.q2&&spec.options2&&<><p className="q">{spec.q2}</p><div className="og c2" role="group" aria-label={spec.q2}>
+      {spec.options2.map(option=><button type="button" key={option.id} className={`op ${pick2===option.id?'on':''}`} aria-pressed={pick2===option.id} onClick={()=>{setPick2(pick2===option.id?'':option.id);track("situation_answer","a5b",{stage:2});}}><b>{option.label}</b></button>)}
     </div></>}
-    {spec.q3&&spec.options3&&<><p className="q">{spec.q3}</p><div className="og c2" role="group" aria-label={spec.q3}>
-      {spec.options3.map(option=><button type="button" key={option.id} className={`op ${pick3===option.id?'on':''}`} aria-pressed={pick3===option.id} onClick={()=>setPick3(option.id)}><b>{option.label}</b></button>)}
+    {!specialty&&spec.q3&&spec.options3&&<><p className="q">{spec.q3}</p><div className="og c2" role="group" aria-label={spec.q3}>
+      {spec.options3.map(option=><button type="button" key={option.id} className={`op ${pick3===option.id?'on':''}`} aria-pressed={pick3===option.id} onClick={()=>{setPick3(pick3===option.id?'':option.id);track("situation_answer","a5b",{stage:3});}}><b>{option.label}</b></button>)}
     </div></>}
-    {spec.q4&&spec.options4&&<><p className="ttl">선택한 상담자의 전문 관점 · {spec.character_axis}</p><p className="q">{spec.q4}</p><div className="og c2" role="group" aria-label={spec.q4}>
-      {spec.options4.map(option=><button type="button" key={option.id} className={`op ${pick4===option.id?'on':''}`} aria-pressed={pick4===option.id} onClick={()=>setPick4(option.id)}><b>{option.label}</b></button>)}
+    {spec.q4&&spec.options4&&<><p className="ttl">이 상담자와 함께 볼 내용 · {spec.character_axis}</p><p className="q">{spec.q4}</p><div className="og c2" role="group" aria-label={spec.q4}>
+      {spec.options4.map(option=><button type="button" key={option.id} className={`op ${pick4===option.id?'on':''}`} aria-pressed={pick4===option.id} onClick={()=>{setPick4(pick4===option.id?'':option.id);track("situation_answer","a5b",{stage:4});}}><b>{option.label}</b></button>)}
     </div></>}
     {spec.q5&&spec.options5&&<><p className="q">{spec.q5}</p><div className="og c2" role="group" aria-label={spec.q5}>
-      {spec.options5.map(option=><button type="button" key={option.id} className={`op ${pick5===option.id?'on':''}`} aria-pressed={pick5===option.id} onClick={()=>setPick5(option.id)}><b>{option.label}</b></button>)}
+      {spec.options5.map(option=><button type="button" key={option.id} className={`op ${pick5===option.id?'on':''}`} aria-pressed={pick5===option.id} onClick={()=>{setPick5(pick5===option.id?'':option.id);track("situation_answer","a5b",{stage:5});}}><b>{option.label}</b></button>)}
     </div></>}
-    <p className="ask-status" role="status">{ready?'이 상황을 기준으로 첫 풀이부터 좁혀 보겠습니다.':'가장 가까운 상황을 하나 골라주시오.'}</p>
-    <button className="btn" disabled={!ready||busy} onClick={()=>onSubmit({choice:pick,...(pick2?{choice2:pick2}:{}),...(pick3?{choice3:pick3}:{}),...(pick4?{choice4:pick4}:{}),...(pick5?{choice5:pick5}:{})})}>{busy?'준비하는 중':'이 상황으로 분석하기'}</button>
+    </details>
+    <button className="btn" disabled={!ready||busy} onClick={()=>{track("situation_complete","a5b");onSubmit(draft);}}>이 이야기로 풀이 읽기</button>
   </section>;
 }

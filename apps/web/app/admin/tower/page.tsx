@@ -17,7 +17,7 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
-const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
+import { API_BASE as BASE } from '@/lib/api';
 const KEY = "sd.adminkey";
 const TOK = "sd.admintoken";
 
@@ -29,7 +29,7 @@ const AXES: Axis[] = ["spec", "ui_design", "frontend", "backend", "database",
                       "api", "analytics", "qa", "security", "admin"];
 const AXIS_KO: Record<Axis, string> = {
   spec: "정의", ui_design: "설계", frontend: "화면", backend: "서버",
-  database: "저장", api: "문", analytics: "계측", qa: "검사",
+  database: "저장", api: "서버 요청", analytics: "이용 기록 수집", qa: "검사",
   security: "보안", admin: "운영",
 };
 
@@ -64,7 +64,7 @@ const pct = (n: number) => Math.round(n * 1000) / 10 + "%";
 function Dot({ v }: { v: string | null }) {
   if (v === null || v === undefined) return <i className="tdot na" title="해당 없음">·</i>;
   const label: Record<string, string> = {
-    live: "됨", partial: "절반", spec: "정의만", none: "없음", broken: "끊김",
+    live: "됨", partial: "일부 완료", spec: "정의만", none: "없음", broken: "끊김",
   };
   return <i className={"tdot " + v} title={label[v] ?? v}>{v === "live" ? "●" : v === "partial" ? "◐" : v === "broken" ? "✕" : "○"}</i>;
 }
@@ -90,13 +90,13 @@ export default function TowerPage() {
       if (tok) h["x-admin-token"] = tok;
       const r = await fetch(BASE + "/v1/admin/tower", { headers: h, cache: "no-store" });
       if (r.status === 401 || r.status === 503) {
-        setErr("주인 자리에 먼저 들어오시오.");
+        setErr("관리자에 먼저 들어와 주세요.");
         return;
       }
       if (!r.ok) throw new Error(String(r.status));
       setTower(await r.json());
     } catch {
-      setErr("관제탑을 불러오지 못했소.");
+      setErr("운영 현황을 불러오지 못했어요.");
     } finally {
       setBusy(false);
     }
@@ -107,17 +107,17 @@ export default function TowerPage() {
   if (err) {
     return (
       <main className="adm">
-        <h1>항해 관제탑</h1>
+        <h1>기능 준비 현황</h1>
         <p className="admbad">{err}</p>
-        <Link className="admlink" href="/admin">주인 자리로</Link>
+        <Link className="admlink" href="/admin">관리자로</Link>
       </main>
     );
   }
   if (!tower) {
     return (
       <main className="adm">
-        <h1>항해 관제탑</h1>
-        <p role="status">세는 중이오…</p>
+        <h1>기능 준비 현황</h1>
+        <p role="status">세는 중이에요…</p>
       </main>
     );
   }
@@ -133,11 +133,11 @@ export default function TowerPage() {
   return (
     <main className="adm tower">
       <div className="admtop">
-        <h1>항해 관제탑</h1>
+        <h1>기능 준비 현황</h1>
         <div className="admmode">
           <Link className="admlink" href="/admin">현황판으로</Link>
           <button onClick={() => void load()} disabled={busy}>
-            {busy ? "세는 중…" : "다시 세기"}
+            {busy ? "세는 중…" : "상태 새로고침"}
           </button>
         </div>
       </div>
@@ -146,11 +146,11 @@ export default function TowerPage() {
       <section className="tsum">
         <div className="tbig">
           <b>{pct(tower.overall)}</b>
-          <span>전체 준비도</span>
+          <span>등록된 기능의 준비 상태</span>
         </div>
         <ul className="ttally">
           <li className="live"><b>{tower.tally.live ?? 0}</b><span>됨</span></li>
-          <li className="partial"><b>{tower.tally.partial ?? 0}</b><span>절반</span></li>
+          <li className="partial"><b>{tower.tally.partial ?? 0}</b><span>일부 완료</span></li>
           <li className="none"><b>{tower.tally.none ?? 0}</b><span>없음</span></li>
           <li className="broken"><b>{tower.tally.broken ?? 0}</b><span>끊김</span></li>
           <li className="na"><b>{tower.na}</b><span>의도적 제외</span></li>
@@ -168,14 +168,14 @@ export default function TowerPage() {
           {tower.next.map((n, i) => (
             <li key={i}><span className={"tp p" + n.p}>P{n.p}</span> {n.what}<em>{n.why}</em></li>
           ))}
-          {!tower.next.length && <li>지금 급한 것은 없소.</li>}
+          {!tower.next.length && <li>지금 급한 것은 없어요.</li>}
         </ol>
       </section>
 
       {/* ── 끊긴 배선 (§9) ─────────────────────────────── */}
       <section className="tcard">
-        <h2>끊긴 배선 <small>critical {crit.length} · 전체 {tower.wires.length}</small></h2>
-        {!tower.wires.length && <p>끊긴 데가 없소.</p>}
+        <h2>연결을 확인할 기능 <small>critical {crit.length} · 전체 {tower.wires.length}</small></h2>
+        {!tower.wires.length && <p>끊긴 데가 없어요.</p>}
         <table className="tw">
           <tbody>
             {tower.wires.map((w, i) => (
@@ -210,10 +210,10 @@ export default function TowerPage() {
         ))}
       </section>
 
-      {/* ── 기능 × 구현축 (§17.2) ──────────────────────── */}
+      {/* ── 기능별 구현 상태 (§17.2) ──────────────────────── */}
       <section className="tcard">
         <h2>
-          기능 × 구현축
+          기능별 구현 상태
           <span className="tfilter">
             {(["todo", "all", "na"] as const).map((k) => (
               <button key={k} className={only === k ? "on" : ""} onClick={() => setOnly(k)}>
@@ -256,9 +256,9 @@ export default function TowerPage() {
                       )}
                       <dl className="tlinks">
                         {!!f.screens.length && <><dt>화면</dt><dd>{f.screens.join(" ")}</dd></>}
-                        {!!f.apis.length && <><dt>문</dt><dd>{f.apis.join(" · ")}</dd></>}
-                        {!!f.entities.length && <><dt>표</dt><dd>{f.entities.join(" ")}</dd></>}
-                        {!!f.events.length && <><dt>사건</dt><dd>{f.events.join(" ")}</dd></>}
+                        {!!f.apis.length && <><dt>서버 요청</dt><dd>{f.apis.join(" · ")}</dd></>}
+                        {!!f.entities.length && <><dt>저장 자료</dt><dd>{f.entities.join(" ")}</dd></>}
+                        {!!f.events.length && <><dt>이용 기록</dt><dd>{f.events.join(" ")}</dd></>}
                         {!!f.qa.length && <><dt>검사</dt><dd>{f.qa.join(" ")}</dd></>}
                       </dl>
                     </td>
@@ -270,9 +270,9 @@ export default function TowerPage() {
         </table>
       </section>
 
-      {/* ── 릴리스 게이트 (§36) ────────────────────────── */}
+      {/* ── 배포 전 확인 (§36) ────────────────────────── */}
       <section className="tcard">
-        <h2>릴리스 게이트</h2>
+        <h2>배포 전 확인</h2>
         <ul className="tgatelist">
           {tower.gate.checks.map((c) => (
             <li key={c.name} className={c.pass ? "ok" : "no"}>

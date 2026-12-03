@@ -87,7 +87,8 @@ def test_mbti_does_not_append_conflicting_tasks(features):
     assert report['practice']['version'] == 4
     assert 'mbti' not in report['practice']
     assert report['practice']['specialist_review'] == report['practice']['steps'][2]
-    assert any('답변으로 좁힌 첫 해석' in cut['html'] for cut in report['cuts'])
+    assert any('직접 고른 답' in cut['html'] for cut in report['cuts'])
+    assert '다른 계정' in report['practice']['action']
 
 
 def test_missing_answers_keep_the_original_general_practice():

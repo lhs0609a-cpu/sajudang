@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "../styles/reading-priority.css";
+import "../styles/reading-recovery.css";
+import "../styles/quiet-layout.css";
+import "../styles/salon-pages.css";
+import SiteMenu from "@/components/SiteMenu";
 import WebVitals from '@/components/WebVitals';
-import SeatsShortcut from '@/components/SeatsShortcut';
-import FortuneShortcut from '@/components/FortuneShortcut';
 
 /*
  * ★ 공유되는 링크가 **카드로 서야** 합니다.
@@ -18,7 +21,22 @@ import FortuneShortcut from '@/components/FortuneShortcut';
 // ★ 주소·이름·한 줄은 `lib/site.ts` 한 자리에서 받습니다 (2026-09-24).
 //   여기와 robots · sitemap 이 각자 예비값을 들고 있어서, 환경변수가
 //   안 걸린 배포에서 고유 도메인이 제 주소를 사본이라 말했습니다.
-import { SITE, SITE_DESC } from "@/lib/site";
+import { GOOGLE_SITE_VERIFICATION, SITE, SITE_BRAND, SITE_DESC } from "@/lib/site";
+
+/*
+ * 이 집이 무엇인지 기계가 읽는 말 (docs/15 §8).
+ * 검색엔진이 결과에 **집 이름**을 달 때 여기를 봅니다 — 주소만 뜨지 않게.
+ * 없는 것은 안 적습니다: 찾기 칸이 없으니 SearchAction 도 없소.
+ */
+const SITE_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`,
+      name: SITE_BRAND, description: SITE_DESC, inLanguage: "ko",
+      publisher: { "@id": `${SITE}/#org` } },
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: SITE_BRAND, url: `${SITE}/` },
+  ],
+};
 
 const OG_DESC = SITE_DESC;
 
@@ -27,10 +45,10 @@ export const metadata: Metadata = {
   // ★ 첫 화면 제목에 한 줄을 붙입니다 (2026-09-24). 이름만 있으면 검색
   //   결과에서 무엇을 하는 집인지 안 보이고, 피드의 첫 항목 제목과도
   //   어긋납니다 (lib/site.PUBLIC_PAGES 의 첫 줄).
-  title: { default: "성신당 星辰堂 — 별에 묻고, 나를 읽다",
-           template: "%s · 성신당 星辰堂" },
+  title: { default: "사주당 — 고민과 선택을 살펴보는 사주 풀이",
+           template: "%s · 사주당" },
   description: OG_DESC,
-  applicationName: "성신당 星辰堂",
+  applicationName: "사주당",
   alternates: {
     canonical: "/",
     // 크롤러와 피드 읽는 프로그램이 찾아갈 자리 (app/rss.xml)
@@ -38,17 +56,17 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "성신당 星辰堂",
+    siteName: "사주당",
     locale: "ko_KR",
     url: "/",
-    title: "성신당 星辰堂 — 맞히는 집이 아니라, 근거 대는 집",
+    title: "사주당 — 계산한 내용과 해석의 이유를 함께 보는 사주",
     description: OG_DESC,
     images: [{ url: "/og.jpg", width: 1200, height: 630,
-               alt: "밤의 성신당" }],
+               alt: "밤의 사주당" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "성신당 星辰堂 — 맞히는 집이 아니라, 근거 대는 집",
+    title: "사주당 — 계산한 내용과 해석의 이유를 함께 보는 사주",
     description: OG_DESC,
     images: ["/og.jpg"],
   },
@@ -65,6 +83,8 @@ export const metadata: Metadata = {
    *   끝나도 지우지 마시오 — 지우면 소유 확인이 풀립니다.
    */
   verification: {
+    // 구글 서치 콘솔 — 값이 없으면 태그를 안 찍습니다 (lib/site).
+    ...(GOOGLE_SITE_VERIFICATION ? { google: GOOGLE_SITE_VERIFICATION } : {}),
     other: {
       "naver-site-verification": "ec83b596f60365be0bfc51d163e49c134d7f6c6d",
     },
@@ -79,9 +99,6 @@ export const viewport: Viewport = {
 };
 
 import MemberSync from '@/components/MemberSync';
-import AccountBar from '@/components/AccountBar';
-import BackgroundMusic from '@/components/BackgroundMusic';
-import LiveActivity from '@/components/LiveActivity';
 import InvitationArrival from '@/components/InvitationArrival';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -135,7 +152,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }
         />
       </head>
-      <body spellCheck={false}><BackgroundMusic /><MemberSync /><AccountBar /><InvitationArrival />{children}<FortuneShortcut /><SeatsShortcut /><LiveActivity /><WebVitals /></body>
+      <body className="quiet-site" spellCheck={false}><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD).replace(/</g, "\\u003c") }} /><SiteMenu/><MemberSync/><InvitationArrival/>{children}<a className="cast-shortcut" href="/?step=a5#entry-counselor">상담자 20명 선택</a><WebVitals/></body>
     </html>
   );
 }

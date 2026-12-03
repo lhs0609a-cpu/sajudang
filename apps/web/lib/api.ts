@@ -9,6 +9,7 @@ import type {
   HookResponse, RelayResponse, ReportResponse, Shared, Summary,
 } from "@shared/chart";
 import {saveCurrentReading} from './member';
+import {loadSelfResponse} from './self-response';
 
 const UPSTREAM = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000";
 const BASE = typeof window==='undefined' ? UPSTREAM : window.location.origin+'/api/backend';
@@ -111,7 +112,7 @@ export interface Granted {
 }
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public progress?:number) {
     super(message);
   }
 }
@@ -123,13 +124,13 @@ async function rebuildSavedChart(chartId: string): Promise<void> {
     let saved;
     try { saved = JSON.parse(localStorage.getItem("sajudang-session") || "null")?.state; } catch {}
     if (!saved || saved.chartId !== chartId || !saved.year || !saved.month || !saved.day) {
-      throw new ApiError(409, "명식을 다시 입력해 주시오. 구매 내역은 내 첩에서 그대로 확인할 수 있소.");
+      throw new ApiError(409, "계산한 사주를 다시 입력해 주세요. 구매 내역은 내 보관함에서 그대로 확인할 수 있어요.");
     }
     const result = await call<ChartResponse>("/v1/chart", {method:"POST", body:JSON.stringify({
       year:saved.year, month:saved.month, day:saved.day, hour:saved.hourKnown ? saved.hour : null,
       minute:saved.hourKnown ? saved.minute : null, hour_known:saved.hourKnown, sex:saved.sex, birth_city:saved.city,
     })}, false);
-    if (result.chart_id !== chartId) throw new ApiError(409, "입력 정보가 변경됐소. 처음 화면에서 명식을 다시 확인해 주시오. 구매 내역은 유지되오.");
+    if (result.chart_id !== chartId) throw new ApiError(409, "입력 정보가 변경됐어요. 처음 화면에서 계산한 사주를 다시 확인해 주세요. 구매 내역은 유지돼요.");
   })();
   rebuilding.set(chartId, task);
   try { await task; } finally { rebuilding.delete(chartId); }
@@ -145,7 +146,7 @@ async function rebuildSavedChart(chartId: string): Promise<void> {
  *
  * ★ 브레이크는 이걸로 안 풀립니다 — 릴레이 2명·하루 결제 2건은 그대로요.
  */
-function adminHead(): Record<string, string> {
+export function adminHead(): Record<string, string> {
   if (typeof window === "undefined") return {};
   const h: Record<string, string> = {};
   try {
@@ -164,12 +165,17 @@ async function call<T>(path: string, init?: RequestInit, recover = true): Promis
   // Bound read/calculation waits; payment mutations keep their own reconciliation flow.
   const bounded = !path.startsWith("/v1/pay/") || /^\/v1\/pay\/(tiers|peek)(?:[?]|$)/.test(path);
   const controller = bounded ? new AbortController() : null;
+  const forwardAbort = () => controller?.abort();
+  if (controller && init?.signal) {
+    if (init.signal.aborted) controller.abort();
+    else init.signal.addEventListener('abort', forwardAbort, {once:true});
+  }
   let timedOut = false;
   const timeout = controller ? setTimeout(() => {timedOut=true;controller.abort();}, 20000) : null;
   try {
     const res = await fetch(BASE + path, {
       ...init,
-      signal: controller ? (init?.signal ? AbortSignal.any([init.signal,controller.signal]) : controller.signal) : init?.signal,
+      signal: controller?.signal ?? init?.signal,
       headers: { "Content-Type": "application/json", ...adminHead(), ...(init?.headers ?? {}) },
     });
     if (!res.ok) {
@@ -184,25 +190,28 @@ async function call<T>(path: string, init?: RequestInit, recover = true): Promis
         if (chartId) { await rebuildSavedChart(chartId); return call<T>(path, init, false); }
       }
       let detail = res.statusText;
+      let progress:number|undefined;
       try {
         const body = await res.json();
+        if(res.status===425 && typeof body.detail?.progress==="number")progress=body.detail.progress;
         detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
       } catch {
         /* 본문이 JSON 이 아니면 statusText 로 둔다 */
       }
-      throw new ApiError(res.status, detail);
+      throw new ApiError(res.status, detail, progress);
     }
     return await res.json() as T;
   } catch (error) {
-    if (timedOut) throw new ApiError(408, "연결이 오래 걸리고 있소. 입력은 남아 있으니 다시 불러와 주시오.");
+    if (timedOut) throw new ApiError(408, "연결이 오래 걸리고 있어요. 입력은 남아 있으니 다시 불러와 주세요.");
     throw error;
   } finally {
+    init?.signal?.removeEventListener('abort', forwardAbort);
     if (timeout) clearTimeout(timeout);
   }
 }
 
-const post = <T>(path: string, body: unknown) =>
-  call<T>(path, { method: "POST", body: JSON.stringify(body) });
+const post = <T>(path: string, body: unknown, signal?:AbortSignal) =>
+  call<T>(path, { method: "POST", body: JSON.stringify(body),signal });
 
 export const api = {
   chart: (req: ChartRequest) => post<ChartResponse>("/v1/chart", req),
@@ -250,7 +259,10 @@ export const api = {
      * 서버가 계산하고 버립니다. (engine/extras.py · docs/11)
      */
     extras?: Record<string, unknown> | null;
-  }) => post<ReportResponse>("/v1/report", req).then(report=>{void saveCurrentReading(report).catch(()=>{});return report;}),
+  },signal?:AbortSignal) => {
+    const self=req.lens_id==='pungun'?loadSelfResponse(req.chart_id):undefined;
+    return post<ReportResponse>("/v1/report",{...req,extras:{...(self?{self_knowledge:self}:{}),...req.extras}},signal).then(report=>{void saveCurrentReading(report).catch(()=>{});return report;});
+  },
 
   /**
    * 추가 입력에서 고를 수 있는 것들.
@@ -313,14 +325,14 @@ export const api = {
   /* ── 분석지 · 공유 ── */
   summary: (req: {
     chart_id: string; concern: string; axis4?: string | null;
-    lens_id?: string; name?: string;
+    lens_id?: string; name?: string; topic?: Record<string,string> | null;
   }) => post<Summary>("/v1/summary", req),
 
   /** 공유 링크 발급. 생년월일시는 담기지 않는다. */
   share: (req: {
     chart_id: string; concern: string; axis4?: string | null;
     lens_id?: string; name?: string; from_name?: string;
-    reveal?: "full" | "light";
+    reveal?: "full" | "light" | "sentence"; topic?: Record<string,string> | null; card_id?: string;
   }) => post<{
     token: string; path: string; expires_days: number;
     includes: string[]; excludes: string[];
@@ -328,6 +340,9 @@ export const api = {
 
   openShare: (token: string) =>
     call<Shared>(`/v1/share/${encodeURIComponent(token)}`),
+  shareCardPreview: (req: {chart_id: string; lens_id: string}) => post<{
+    version: string; cards: {id:string;label:string;headline:string;detail:string}[]; notice:string; excludes:string[];
+  }>('/v1/share-card/preview',req),
 
   countShareOpen: (token: string) =>
     post<{ views: number }>(`/v1/share/${encodeURIComponent(token)}/open`, {}),
@@ -348,9 +363,11 @@ export const api = {
     session_id?: string;
     chart_id: string; lens_id: string;
     concern?: string; axis4?: string | null;
+    only_one?: boolean;
+    extras?: Record<string, unknown>;
   }) =>
     post<{ tiers: TierCard[]; lens_id: string;
-            refund_notice: string; refund_say: string }>("/v1/pay/tiers", req),
+            refund_notice: string; refund_say: string }>("/v1/pay/tiers", {...req, extras: {...(req.lens_id === "pungun" ? {self_knowledge: loadSelfResponse(req.chart_id)} : {}), ...req.extras}}),
 
   /*
    * 엿보기 — 목패를 고른 뒤, 값을 치르기 전.
@@ -359,13 +376,14 @@ export const api = {
    *   블러가 아니라 서버가 안 보내는 것이라, 개발자도구로 벗겨도
    *   나올 게 없습니다 (docs/02 §7).
    */
-  fortuneCalculate: (req: {session_id:string; chart_id:string; product_id:string; year?:number; month?:number; partner_chart_id?:string; dates?:string[]}) => post<any>("/v1/fortune/calculate", req),
+  fortuneCalculate: (req: {session_id:string; chart_id:string; product_id:string; year?:number; month?:number; partner_chart_id?:string; partner?:ChartRequest; dates?:string[]}) => post<any>("/v1/fortune/calculate", req),
 
   fortuneProducts: () => call<{products: {id: string; name: string; price: number; kind: string; summary: string; requires_partner?: boolean}[]; bundles: {id: string; name: string; price: number; includes: string[]}[]; currency: string}>("/v1/fortune/products"),
 
   payPeek: (req: {
     chart_id: string; lens_id: string; tier: string;
     concern?: string; axis4?: string | null;
+    extras?: Record<string, unknown>;
   }) => post<{
     tier: string; tier_name: string; lenses: number; hidden: number;
     rows: {
@@ -373,7 +391,7 @@ export const api = {
       ask: string; head: string; reader_head?: string; mask: number;
       source: string | null; chars: number;
     }[];
-  }>("/v1/pay/peek", req),
+  }>("/v1/pay/peek", {...req, extras: {...(req.lens_id === "pungun" ? {self_knowledge: loadSelfResponse(req.chart_id)} : {}), ...req.extras}}),
 
   payPrepare: (req: {
     session_id: string; chart_id: string; lens_id: string;

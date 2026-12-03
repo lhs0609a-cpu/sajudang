@@ -87,7 +87,7 @@ export default function JourneyGuide(){
 
     const more=scrollY+innerHeight<doc.scrollHeight-110;
     if(more){
-      setGuide({mode:"scroll",title:"아래로 내려 다음 판정 읽기",detail:"누르면 다음 제목이나 선택 버튼까지 바로 이동합니다.",progress});
+      setGuide({mode:"scroll",title:"아래로 내려 다음 판단 읽기",detail:"누르면 다음 제목이나 선택 버튼까지 바로 이동합니다.",progress});
     }else{
       setGuide({mode:"done",title:"이 화면을 모두 읽었습니다",detail:"마지막 선택지나 이동 버튼을 확인해 보세요.",progress:100});
     }

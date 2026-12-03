@@ -1,0 +1,3663 @@
+{
+  "version": 1,
+  "rubric_sha256": "e17d8564bc5057fd5569e014151de8c6d63e2169ea51a362f48669cf9fa3bfb0",
+  "evidence_id": "e16801e9ee46c86c733f8d878793f276fb4d8ffa261784d34da5f959333c4d99",
+  "measured_at": "2026-10-01T01:39:12.2221119Z",
+  "published_at": "2026-10-01T01:39:12.386642+00:00",
+  "revision": "dpl_7QtTV1StThrnhMpBijuceJq6kTiM + editorial95-20261001-fast-price; unchanged routes retain their recorded tested_url",
+  "source_routes": [
+    "/admin",
+    "/admin/tower",
+    "/daily",
+    "/fortune",
+    "/fortune/result",
+    "/legal",
+    "/library/[id]",
+    "/lobby",
+    "/me",
+    "/",
+    "/pay",
+    "/relay",
+    "/report/[id]",
+    "/s/[token]",
+    "/summary"
+  ],
+  "pages": [
+    {
+      "name": "/?step=a1",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a2",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a3",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a4",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a4b",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a5",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a5b",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a6",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/?step=a7",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/lobby?tab=b1",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/lobby?tab=b2",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/lobby?tab=b3",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/lobby?tab=b4",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/report/pungun?tab=c1",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/report/pungun?tab=c2",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/report/pungun?tab=c3",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/report/pungun?tab=c4",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/report/pungun?tab=c5",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/report/pungun?tab=c6",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/summary",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/fortune",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/fortune/result?product=annual_flow",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/daily",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/relay",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/me",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/me?tab=r1",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/legal",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/pay?step=d0",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/pay?step=d1",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/pay?step=d2",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/missing-quality-test",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/library/quality-audit-missing",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/s/quality-audit-missing",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/me?mode=login",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/me?mode=signup",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": false,
+      "additional_checks": []
+    },
+    {
+      "name": "/admin",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": true,
+      "additional_checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "/admin/tower",
+      "evidence": [
+        {
+          "width": 390,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 390,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 320,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "top",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "width": 1366,
+          "position": "middle",
+          "passed": 6,
+          "checked": 6,
+          "criteria": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "authenticated": true,
+      "additional_checks": []
+    }
+  ],
+  "metrics": {
+    "generation": 100.0,
+    "calendar": 99.99,
+    "unknown_time": 100.0,
+    "input_answers": 100.0,
+    "grounding": 100.0,
+    "sentence_length": 99.64,
+    "paragraph_length": 100.0,
+    "within_report_repetition": 95.93,
+    "plain_words": 100.0,
+    "concrete_opening": 100.0,
+    "free_lock": 100.0,
+    "honest_preview": 100.0,
+    "safety_fallback": 100.0,
+    "test_admin_auth": 100.0,
+    "test_admin_gate": 100.0,
+    "test_admin_measurements": 100.0,
+    "test_admin_rail": 100.0,
+    "test_admin_sales": 100.0,
+    "test_admin_view": 100.0,
+    "test_ambience": 100.0,
+    "test_analytics": 100.0,
+    "test_api": 100.0,
+    "test_asset_prompts": 100.0,
+    "test_assets": 100.0,
+    "test_audit_regressions": 100.0,
+    "test_backup": 100.0,
+    "test_bank": 100.0,
+    "test_bust_align": 100.0,
+    "test_bust_assets": 66.67,
+    "test_calendar": 100.0,
+    "test_char_stage": 100.0,
+    "test_character_contracts": 100.0,
+    "test_chart_synthesis": 100.0,
+    "test_chart_version": 100.0,
+    "test_claim_title": 100.0,
+    "test_claims": 100.0,
+    "test_concern_spread": 100.0,
+    "test_concern_tables_are_full": 100.0,
+    "test_consultation_decisions": 100.0,
+    "test_consultation_depth": 100.0,
+    "test_conversion_contracts": 100.0,
+    "test_conversion_integrity": 100.0,
+    "test_conversion_segments": 100.0,
+    "test_daeun_lifetime": 100.0,
+    "test_dict_unique": 100.0,
+    "test_divergence": 100.0,
+    "test_drama_axes": 100.0,
+    "test_editorial": 100.0,
+    "test_editorial_fit": 100.0,
+    "test_element_count": 100.0,
+    "test_errors": 100.0,
+    "test_evidence": 100.0,
+    "test_experiments": 100.0,
+    "test_extras": 100.0,
+    "test_falsifiable": 100.0,
+    "test_first_reading": 100.0,
+    "test_flavor": 100.0,
+    "test_fold": 100.0,
+    "test_free_preview_scope": 100.0,
+    "test_guard_words": 100.0,
+    "test_heart": 100.0,
+    "test_hook_concern": 100.0,
+    "test_hook_editorial": 100.0,
+    "test_inline_offer_analytics": 100.0,
+    "test_jobs": 100.0,
+    "test_launch": 100.0,
+    "test_lens_cuts": 98.89,
+    "test_lens_sources_agree": 100.0,
+    "test_loop_seam": 100.0,
+    "test_manse_table": 100.0,
+    "test_mbti_reading": 100.0,
+    "test_member_library": 100.0,
+    "test_motion_generation": 100.0,
+    "test_no_overlap": 100.0,
+    "test_opener": 100.0,
+    "test_paragraph_layout": 100.0,
+    "test_pay_flow": 100.0,
+    "test_pay_retention": 100.0,
+    "test_peek": 100.0,
+    "test_personal_reading": 100.0,
+    "test_pick_affordance": 100.0,
+    "test_plain": 100.0,
+    "test_plain_reading": 100.0,
+    "test_portrait": 100.0,
+    "test_privacy": 100.0,
+    "test_production_origins": 100.0,
+    "test_prompt_fit": 100.0,
+    "test_prompt_gate": 100.0,
+    "test_provider_recovery": 100.0,
+    "test_pungun_timing": 100.0,
+    "test_quality95": 100.0,
+    "test_quality_dashboard": 100.0,
+    "test_rarity": 100.0,
+    "test_reading2": 100.0,
+    "test_reading_context": 100.0,
+    "test_reading_facts": 100.0,
+    "test_reading_insight": 100.0,
+    "test_reading_layout": 100.0,
+    "test_reading_scenarios": 100.0,
+    "test_reading_workbook": 100.0,
+    "test_refund_access": 100.0,
+    "test_relay_concern": 100.0,
+    "test_safety": 100.0,
+    "test_say_length": 100.0,
+    "test_scene_matches_words": 100.0,
+    "test_scene_not_shared": 100.0,
+    "test_screen_back": 100.0,
+    "test_screen_beat": 100.0,
+    "test_screen_copy": 100.0,
+    "test_screen_declares_name": 100.0,
+    "test_screen_snapshot": 100.0,
+    "test_screen_top": 100.0,
+    "test_seen_page": 100.0,
+    "test_seo_surface": 100.0,
+    "test_shipos": 100.0,
+    "test_sinsal_figure": 100.0,
+    "test_sinsal_figures": 100.0,
+    "test_sinsal_read": 100.0,
+    "test_sinsal_share": 100.0,
+    "test_skim": 100.0,
+    "test_source_hides_rules": 100.0,
+    "test_specialist_reading": 100.0,
+    "test_spine": 100.0,
+    "test_subscription": 100.0,
+    "test_support": 100.0,
+    "test_terms_concern": 100.0,
+    "test_topic": 100.0,
+    "test_topic_facts": 100.0,
+    "test_topic_reach": 100.0,
+    "test_topic_sub": 100.0,
+    "test_typo": 100.0,
+    "test_visual_consultation": 100.0,
+    "test_voice": 100.0,
+    "test_voice_clean": 100.0,
+    "test_who_speaks": 100.0,
+    "test_widow": 100.0,
+    "test_wiring": 100.0,
+    "test_worth": 100.0,
+    "journeys": 100.0,
+    "load_timing": 100
+  },
+  "loading": {
+    "measured_at": "2026-10-01T01:38:55.848Z",
+    "base": "https://sajudang-kavjc0oir-fewfs-projects-83cc0821.vercel.app",
+    "method": "Unthrottled Edge lab navigation, browser cache disabled; one run per width. Not field performance, INP, or concurrent load.",
+    "thresholds": {
+      "lcp_ms": 2500,
+      "cls": 0.1,
+      "ttfb_ms": 800
+    },
+    "results": [
+      {
+        "lcp": 860,
+        "cls": 0,
+        "ttfb": 49.79999999701977,
+        "ready": true,
+        "width": 320,
+        "checks": {
+          "ready": true,
+          "lcp": true,
+          "cls": true,
+          "ttfb": true
+        }
+      },
+      {
+        "lcp": 388,
+        "cls": 0,
+        "ttfb": 7.600000008940697,
+        "ready": true,
+        "width": 390,
+        "checks": {
+          "ready": true,
+          "lcp": true,
+          "cls": true,
+          "ttfb": true
+        }
+      },
+      {
+        "lcp": 348,
+        "cls": 0,
+        "ttfb": 7.5,
+        "ready": true,
+        "width": 1366,
+        "checks": {
+          "ready": true,
+          "lcp": true,
+          "cls": true,
+          "ttfb": true
+        }
+      }
+    ],
+    "score": 100,
+    "complete": true
+  },
+  "browser_complete": true
+}

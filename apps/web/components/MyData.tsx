@@ -28,7 +28,7 @@ interface Topic { id: string; say: string }
 
 async function jsonOf(r: Response) {
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d?.detail ?? "잘 안 되었소.");
+  if (!r.ok) throw new Error(d?.detail ?? "잘 안 됐어요.");
   return d;
 }
 
@@ -51,7 +51,7 @@ export default function MyData({ sessionId }: { sessionId: string }) {
       setPlan(d.plan);
       if (d.done) setGone(true);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "지우지 못했소.");
+      setErr(e instanceof Error ? e.message : "지우지 못했어요.");
     } finally {
       setBusy(false);
     }
@@ -72,7 +72,7 @@ export default function MyData({ sessionId }: { sessionId: string }) {
       a.click();
       URL.revokeObjectURL(a.href);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "내려받지 못했소.");
+      setErr(e instanceof Error ? e.message : "내려받지 못했어요.");
     } finally {
       setBusy(false);
     }
@@ -116,7 +116,7 @@ export default function MyData({ sessionId }: { sessionId: string }) {
       setSent(true);
       setReload((n) => n + 1);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "보내지 못했소.");
+      setErr(e instanceof Error ? e.message : "보내지 못했어요.");
     } finally {
       setBusy(false);
     }
@@ -135,10 +135,10 @@ export default function MyData({ sessionId }: { sessionId: string }) {
       <div className="mdbox">
         <h3>이 집에 말 걸기</h3>
         <p className="sm">
-          답은 여기서 보시오. 연락처는 안 묻소 — 안 받아도 될 것을
-          받지 않으려는 것이오.
+          답은 여기서 보세요. 연락처는 안 물어요 — 안 받아도 될 것을
+          받지 않으려는 거예요.
         </p>
-        <div className="mdtopics" role="group" aria-label="무엇에 대한 말이오">
+        <div className="mdtopics" role="group" aria-label="무엇에 대한 말이에요">
           {topics.map((t) => (
             <button key={t.id} type="button"
                     className={topic === t.id ? "on" : ""}
@@ -146,23 +146,23 @@ export default function MyData({ sessionId }: { sessionId: string }) {
                     onClick={() => setTopic(t.id)}>{t.say}</button>
           ))}
         </div>
-        <label className="mdlabel" htmlFor="md-body">무슨 일이오</label>
+        <label className="mdlabel" htmlFor="md-body">무슨 일이에요</label>
         <textarea id="md-body" className="fld" rows={4} maxLength={1000}
                   value={body} onChange={(e) => setBody(e.target.value)}
-                  placeholder="겪으신 일을 적어 주시오." />
+                  placeholder="겪으신 일을 적어 주세요." />
         <p className="sm">{body.length} / 1000자</p>
         <button className="btn" disabled={busy || !topic || body.trim().length < 5}
                 onClick={() => void ask()}>
           {busy ? "보내는 중…" : "문의를 보내겠습니다"}
         </button>
-        {sent && <p role="status">받았소. 답이 오면 아래에 뜨오.</p>}
+        {sent && <p role="status">받았어요. 답이 오면 아래에 떠요.</p>}
 
         {!!threads.length && (
           <ul className="mdthreads">
             {threads.map((t) => (
               <li key={t.id}>
                 <b>{topicSay(t.topic)}</b>
-                <small>{t.status === "closed" ? "답했소" : "보는 중"}</small>
+                <small>{t.status === "closed" ? "답했어요" : "보는 중"}</small>
                 <p className="mdask">{t.body}</p>
                 {t.reply && <p className="mdreply">{t.reply}</p>}
               </li>
@@ -175,9 +175,7 @@ export default function MyData({ sessionId }: { sessionId: string }) {
       <div className="mdbox">
         <h3>맡긴 것 되가져가기</h3>
         <p className="sm">
-          이 집이 그대에 대해 들고 있는 것을 받아 가거나 지울 수 있소.
-          생년월일시는 여기 없소 — 그건 그대 브라우저에만 있고 셈할 때만
-          받아 쓰오.
+          이용 기록을 내려받거나 삭제할 수 있어요. 비회원의 출생 정보는 브라우저에 저장됩니다. 로그인해서 보관한 출생 정보와 풀이는 계정에도 저장되며, 보관함에서 별도로 삭제할 수 있어요.
         </p>
         <div className="mdrow">
           <button className="btn gh" disabled={busy} onClick={() => void download()}>
@@ -205,7 +203,7 @@ export default function MyData({ sessionId }: { sessionId: string }) {
         )}
         {gone && (
           <p className="mddone" role="status">
-            지웠소. 이 브라우저와 이어진 자리는 더 없소.
+            지웠어요. 이 브라우저와 이어진 자리는 더 없어요.
           </p>
         )}
       </div>

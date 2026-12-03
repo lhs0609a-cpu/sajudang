@@ -132,52 +132,18 @@ def build_daily(f, on: date | None = None,
     elif ji == f.day_ji:
         notes.append("그대 일지 %s — 오늘 날의 아랫글자와 같소." % f.day_ji)
 
-    # ── 본문을 곱한다 ────────────────────────────────────
-    #
-    # ★ 일진은 **매일, 다수에게 동시에** 나갑니다. 그래서 캡처를 나란히
-    #   놓고 비교하기 가장 쉬운 자리입니다. 전에는 관계 5가지가 상한이라
-    #   같은 날 다섯 명 중 한 명꼴로 글자 하나 안 틀리고 같았습니다.
-    #
-    #   반복 자체가 위험한 게 아닙니다 — Barnum 효과 연구가 말하듯 사람은
-    #   여럿이 받은 문장도 제 얘기로 느낍니다. **다만 개인화되었다고 믿을
-    #   때만** 그렇습니다. 진짜 위험은 반복이 들통나는 것입니다.
-    #   알림 채널을 붙이기 전에 손봐야 하는 이유가 이것입니다.
-    #
-    #   곱하는 축: 관계(5) × 내 일간(10) × 신강약(3) × 태어난 계절(4)
-    B = bank()
     season = born_season(f)
-    body = [RELATION_TEXT[rel], B["DAILY_ME"][f.day_gan],
-            B["DAILY_TONE"][f.strength], B["DAILY_SEASON"][season],
-            B["DAILY_CARE"][f.yongsin]]
 
-    # ★ 물으신 자리에서 오늘을 읽는 한 줄.
-    #
-    #   축을 하나 더 곱하는 자리이기도 합니다 — 관계(5) × 고민(6).
-    #   다만 **점수는 안 바꿉니다.** 오늘 간지와 여덟 글자가 맞물린
-    #   수는 무엇을 물었든 같습니다. 바뀌는 것은 읽는 자리뿐이오.
-    ask_line = ""
-    if concern:
-        ask_line = (B.get("DAILY_ASK", {}).get(concern, {}) or {}).get(rel, "")
-        if ask_line:
-            body.append(ask_line)
-
-    # ★ 훑어읽기 — 이 화면의 결론 한 줄 (2026-09-16).
-    #
-    #   `engine/skim` 이 다는 강조 넷이 여태 **리포트에만** 걸려
-    #   있었습니다. 일진은 1,415자에 굵은 글씨 열셋인데 형광펜이
-    #   한 줄도 없었습니다 — 다 안 읽는 손님에게는 크기가 하나뿐인
-    #   글이오.
-    #
-    #   그렇다고 아무 줄에나 칠하지 않습니다. 이 화면의 결론은
-    #   **구조로 정해져 있습니다** — 물으신 자리가 있으면 그 줄이고
-    #   (`ask_line`), 없으면 오늘과 여덟 글자의 관계 줄(`body[0]`)
-    #   입니다. 관점 컷의 `key` 문단 마지막 문장을 쓰는 것과 같은
-    #   까닭이오. 짐작이 아니라 **지어진 자리**입니다.
-    key = len(body) - 1 if ask_line else 0
-    body = list(body)
-    body[key] = "<mark>%s</mark>" % body[key]
-
+    from .fortune_reading import period_row
+    from .reading_context import CONCERN_GROUP
+    from .rule_reading import RuleContext as ReadingContext
+    from .guard import enforce
+    from .plain_reading import text as readable
+    ctx=ReadingContext(f,'pungun',concern if concern in CONCERN_GROUP else 'dir')
+    reading=period_row(ctx,gan+ji)
+    reader_lines=[readable(enforce(line)) for line in (reading['reading'],reading['explanation'])]
     return {
+        "reader_lines":reader_lines,
         "date": on.isoformat(),
         "gz": gan + ji,
         "gan": gan,
@@ -187,16 +153,16 @@ def build_daily(f, on: date | None = None,
         "score": score,
         # 이 점수가 무엇을 센 것인가. 화면이 그대로 펼쳐 보입니다.
         "score_why": why,
-        "score_says": ("오늘 일진이 그대 여덟 글자와 몇 군데서 돕고 부딪히는지 센 점수요. "
-                       "좋은 날·나쁜 날을 정하는 점수가 아니오."),
-        "text": " ".join(body),
-        "lines": body,
+        "score_says": ("출생 글자와 오늘 날짜의 글자를 비교한 내부 계산 점수예요. "
+                       "실제 운이나 하루의 좋고 나쁨을 측정한 값은 아니에요."),
+        "text": " ".join(reader_lines),
+        "lines": reader_lines,
         "notes": notes,
-        "source": "%s일간 ↔ 오늘 %s(%s) · %s · %s생"
+        "source": reading["basis"]+" "+"%s일간 ↔ 오늘 %s(%s) · %s · %s생"
                   % (f.day_gan, gan + ji, element_word(el), f.strength, season),
         # 이 화면에서 나온 어려운 말의 **그림 한 줄**. 리포트 컷이
         # 하는 것과 같은 상자입니다 — 모르는 말을 만난 그 자리에 둡니다.
-        "terms_html": _pictures(body, notes, f),
+        "terms_html": "<p>위 점수는 사주 글자의 관계에 정해 둔 값을 더하고 뺀 결과예요. 실제 생활에서 확인할 조건은 본문의 질문을 참고해 주세요.</p>",
         # 물으신 자리. 안 물었으면 None — 지어내지 않습니다.
         "concern": concern,
         "statement_id": "daily:%s:%s:%s:%s:%s:%s"

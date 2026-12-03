@@ -322,7 +322,7 @@ def test_report_cuts_pass_guard(f):
 def test_report_without_hour_marks_three_pillars(f_no_hour):
     rep = build_report(f_no_hour, "cid", "pungun", "all", "work")
     chart_cut = next(c for c in rep["cuts"] if c["id"] == "chart")
-    assert "세 기둥으로 계산" in chart_cut["html"]
+    assert "태어난 해·달·날" in chart_cut["html"]
 
 
 # ══════════════════════════════════════════════════════════

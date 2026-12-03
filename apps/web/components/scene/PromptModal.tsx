@@ -47,7 +47,7 @@ function Block({ n, label, text, dir }: {
           setCopied(true);
           setTimeout(() => setCopied(false), 1600);
         }}>
-          {copied ? "베꼈소" : "복사"}
+          {copied ? "복사했어요" : "복사"}
         </button>
       </div>
       {dir && <div className="pdir">{dir}</div>}
@@ -72,7 +72,7 @@ export default function PromptModal({
     let alive = true;
     loadPrompts()
       .then((d) => { if (alive) setData(d); })
-      .catch(() => { if (alive) setErr("프롬프트를 불러오지 못했소."); });
+      .catch(() => { if (alive) setErr("프롬프트를 불러오지 못했어요."); });
     return () => { alive = false; };
   }, []);
 
@@ -117,7 +117,7 @@ export default function PromptModal({
         <button className="x" onClick={onClose}>닫기 ✕</button>
 
         {err && <p className="sm">{err}</p>}
-        {!data && !err && <p className="sm">프롬프트를 펴는 중이오…</p>}
+        {!data && !err && <p className="sm">프롬프트를 펴는 중이에요…</p>}
 
         {e && (
           <>
@@ -155,10 +155,10 @@ export default function PromptModal({
                 <>
                   ① 제미나이로 그림 1장 (3:4 세로)<br />
                   ② <b>{dir}</b> 에 <code>figure.png</code> 로 넣으면 코드
-                  수정 없이 교체되오<br />
+                  수정 없이 교체돼요<br />
                   <span style={{ opacity: .7 }}>
-                    인물은 움직이지 않소 — 글 옆에 서 있는 초상이라
-                    스물여섯이 한꺼번에 움직이면 글을 못 읽소.
+                    인물은 움직이지 않아요 — 글 옆에 서 있는 초상이라
+                    스물여섯이 한꺼번에 움직이면 글을 못 읽어요.
                   </span>
                 </>
               ) : (
@@ -166,21 +166,21 @@ export default function PromptModal({
                   ① 제미나이로 시작 이미지 1장<br />
                   ② 힉스필드 업로드 → 아래 ② 프롬프트 + 프리셋 <b>{e.preset}</b><br />
                   ③ webm(VP9) + mp4(H.264) + poster.jpg<br />
-                  ④ <b>{dir}</b> 에 배치하면 코드 수정 없이 교체되오
+                  ④ <b>{dir}</b> 에 배치하면 코드 수정 없이 교체돼요
                 </>
               )}
             </div>
 
             {seasonal && (
               <div className="hint" style={{ borderColor: "var(--teal)" }}>
-                <b>한 장이면 되오.</b> 이 그림이 사계절 내내 나오오.<br />
+                <b>한 장이면 돼요.</b> 이 그림이 사계절 내내 나와요.<br />
                 지금 보이는 것은 <b>{SEASON_KO[season] ?? season}</b> 이고,
-                레일에서 계절을 바꾸면 다른 꽃으로 갈아 보실 수 있소.
-                마음에 드는 걸로 한 장만 뽑으시오.<br />
+                레일에서 계절을 바꾸면 다른 꽃으로 갈아 보실 수 있어요.
+                마음에 드는 걸로 한 장만 골라 주세요.<br />
                 <span style={{ opacity: 0.7 }}>
                   나중에 계절마다 다르게 하고 싶어지면
                   <code> /scene/{id}/{"{계절}"}/ </code>
-                  에 넣기만 하면 그때부터 그게 우선하오.
+                  에 넣기만 하면 그때부터 그게 우선해요.
                 </span>
               </div>
             )}
@@ -191,7 +191,7 @@ export default function PromptModal({
             */}
             {e.use && (
               <div className="hint" style={{ borderColor: "var(--teal)" }}>
-                <b>이 화면에서 이렇게 걸리오</b><br />
+                <b>이 화면에서 이렇게 걸려요</b><br />
                 <span dangerouslySetInnerHTML={{
                   __html: e.use.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") }} />
               </div>
@@ -203,7 +203,7 @@ export default function PromptModal({
                   ? `시작 이미지 · 제미나이 · ${SEASON_KO[season] ?? season}`
                   : "시작 이미지 · 제미나이"}
                 text={fullImage}
-                dir="공통 촬영 규칙이 붙어 있소. 통째로 복사하시오 — 빼면 글자·워터마크가 섞여 나오오." />
+                dir="공통 촬영 규칙이 붙어 있어요. 통째로 복사하세요 — 빼면 글자·워터마크가 섞여 나와요." />
             )}
             {/*
               ★ 신살 인물은 **그림 한 장**이면 됩니다 (2026-09-03).
@@ -225,16 +225,16 @@ export default function PromptModal({
               ([k, m]) => (
                 <Block key={k} n="①" label={`표정 · ${m.ko} 얼굴 · 제미나이`}
                        text={m.image}
-                       dir={`위 ① 과 같은 사람이오. 머리·옷·빛은 그대로 두고 눈과 입만 바꾸시오. ${m.file} 로 두시오.`} />
+                       dir={`위 ① 과 같은 사람이에요. 머리·옷·빛은 그대로 두고 눈과 입만 바꿔 주세요. ${m.file} 로 두세요.`} />
               ))}
             {e.motion && kind !== "figure" && (
               <Block n="②" label="모션 · 힉스필드" text={e.motion}
-                     dir="영상 앵커가 붙어 있소. 통째로 복사하시오 — 빼면 3초 안에 얼굴이 사진처럼 변하오." />
+                     dir="영상 앵커가 붙어 있어요. 통째로 복사하세요 — 빼면 3초 안에 얼굴이 사진처럼 변해요." />
             )}
             {/* ★ 첫 대면 인사 — 코드에는 자리가 있는데 명령어가 없었습니다. */}
             {kind === "char" && e.greet && (
               <Block n="③" label="첫 대면 인사 · 힉스필드" text={e.greet}
-                     dir="한 번만 도오. 끝이 ① 그림과 같아야 도는 초상으로 넘어갈 때 안 튀오. greet.webm · greet.mp4 · greet.webp 로 두시오." />
+                     dir="한 번만 돌아요. 끝이 ① 그림과 같아야 도는 초상으로 넘어갈 때 안 튀어요. greet.webm · greet.mp4 · greet.webp 로 두세요." />
             )}
             {e.tint && data && (
               <Block n="③" label="착색 · CSS" text={data.TINT} />

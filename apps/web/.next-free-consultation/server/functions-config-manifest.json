@@ -1,0 +1,1 @@
+{"version":1,"functions":{"/api/sales-status":{},"/api/backend/[...path]":{"maxDuration":60},"/s/[token]/opengraph-image":{}}}
