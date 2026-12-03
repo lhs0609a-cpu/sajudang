@@ -49,3 +49,12 @@ output/
 # 광고 소재 — 63MB. **일부러 안 담습니다** (CLAUDE.md). `git add -A` 가
 # 끌고 가려 한 적이 있어 여기에 적어 둡니다.
 광고용 이미지/
+
+# 빌드 산출물·캐시 (커밋 금지)
+apps/web/.next*/
+**/.next*/
+apps/web/.next-*/
+*.pack.gz
+*.pack.gz_
+*.pack.gz.old
+*.pack

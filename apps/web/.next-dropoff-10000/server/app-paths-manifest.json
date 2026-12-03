@@ -1,8 +1,0 @@
-{
-  "/pay/page": "app/pay/page.js",
-  "/page": "app/page.js",
-  "/me/page": "app/me/page.js",
-  "/_not-found/page": "app/_not-found/page.js",
-  "/api/sales-status/route": "app/api/sales-status/route.js",
-  "/api/backend/[...path]/route": "app/api/backend/[...path]/route.js"
-}
