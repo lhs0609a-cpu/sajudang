@@ -4,6 +4,7 @@ import "../styles/reading-priority.css";
 import "../styles/reading-recovery.css";
 import "../styles/quiet-layout.css";
 import "../styles/salon-pages.css";
+import "../styles/writing-fields.css";
 import SiteMenu from "@/components/SiteMenu";
 import WebVitals from '@/components/WebVitals';
 
