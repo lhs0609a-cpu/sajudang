@@ -1,4 +1,5 @@
 "use client";
+import profiles from "../../../../seed/first-portrait-profiles.json";
 import decisionQuestions from "../../../../seed/character-paid-questions.json";
 import PaidConcern from "@/components/PaidConcern";
 import ReaderSuggestions from '@/components/ReaderSuggestions';
@@ -794,6 +795,7 @@ function PayInner() {
             <h2>{tier.id === "one" ? `${charName} 해석` : tier.name}</h2>
             <section aria-labelledby="paid-contents">
               <h3 id="paid-contents">{charName}에게 듣는 여섯 가지 답</h3>
+              <p>{profiles[s.cur as keyof typeof profiles]?.유료결과}</p>
               {keptFits && kept.note && <blockquote>{kept.note}</blockquote>}
               <ol>
                 {decisionQuestions[s.cur as keyof typeof decisionQuestions]?.map(item=>

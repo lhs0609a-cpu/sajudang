@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from 'react';
 import TarotDraw from './TarotDraw';
+import profiles from "../../../seed/first-portrait-profiles.json";
 import visuals from "../../../seed/counselor-visuals.json";
 import {track} from '@/lib/track';
 import type {TopicAskSpec} from './TopicAsk';
@@ -12,9 +13,9 @@ export default function SituationAsk({spec,specialty,questions,lensId,sunSigns,c
   lensId:string;
   sunSigns?:string[];
   specialty?:{label:string;question:string};
-  current?:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;reaction?:string;note?:string;intent?:string}|null;
-  onSubmit:(topic:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;reaction?:string;note?:string;intent?:string})=>void;
-  onDraft?:(topic:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;reaction?:string;note?:string;intent?:string})=>void;
+  current?:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;stage?:string;reaction?:string;note?:string;intent?:string}|null;
+  onSubmit:(topic:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;stage?:string;reaction?:string;note?:string;intent?:string})=>void;
+  onDraft?:(topic:{choice:string;choice2?:string;choice3?:string;choice4?:string;choice5?:string;tarot?:string;visual?:string;stage?:string;reaction?:string;note?:string;intent?:string})=>void;
   busy?:boolean;
 }){
   const [pick,setPick]=useState(current?.choice??'');
@@ -22,6 +23,7 @@ export default function SituationAsk({spec,specialty,questions,lensId,sunSigns,c
   const [pick3,setPick3]=useState(current?.choice3??'');
   const [pick4,setPick4]=useState(current?.choice4??'');
   const [pick5,setPick5]=useState(current?.choice5??'');
+  const [stage,setStage]=useState(current?.stage??'');
   const [reaction,setReaction]=useState(current?.reaction??'');
   const [note,setNote]=useState(current?.note??'');
   const [intent,setIntent]=useState(current?.intent??'');
@@ -29,13 +31,19 @@ export default function SituationAsk({spec,specialty,questions,lensId,sunSigns,c
   const [visual,setVisual]=useState(current?.visual??'');
   const observation=visualSet?.options.find(o=>o.id===visual)?.observation;
   const [tarot,setTarot]=useState(current?.tarot??'');
-  const draft={tarot,visual,intent,reaction:reaction.trim(),choice:pick,choice2:pick2,choice3:pick3,choice4:pick4,choice5:pick5,note:note.trim()};
-  useEffect(()=>{onDraft?.(draft);},[pick,pick2,pick3,pick4,pick5,note,intent,reaction,visual,tarot]);
+  const draft={stage,tarot,visual,intent,reaction:reaction.trim(),choice:pick,choice2:pick2,choice3:pick3,choice4:pick4,choice5:pick5,note:note.trim()};
+  useEffect(()=>{onDraft?.(draft);},[stage,pick,pick2,pick3,pick4,pick5,note,intent,reaction,visual,tarot]);
   const ready=Object.values(draft).some(Boolean)&&(!tarot||tarot.split(',').length===3);
-  const selected=spec.options.find(option=>option.id===pick)?.label;
+  const profile=profiles[lensId as keyof typeof profiles];
+  const menu=specialty ? questions : [...new Set([profile.핵심물음,...questions])];
   return <section className="extraask entry-situation" aria-labelledby="situation-title">
     <h2 id="situation-title">지금 딱 하나만 묻는다면?</h2>
-    <div className="og" role="group" aria-label="첫풀이에서 먼저 볼 질문">{questions.map(q=><button type="button" key={q} className={`op ${intent===q?'on':''}`} aria-pressed={intent===q} onClick={()=>setIntent(intent===q?'':q)}>{q}</button>)}</div>
+    <div className="og" role="group" aria-label="첫풀이에서 먼저 볼 질문">{menu.map(q=><button type="button" key={q} className={`op ${intent===q?'on':''}`} aria-pressed={intent===q} onClick={()=>setIntent(intent===q?'':q)}>{q}</button>)}</div>
+    <label htmlFor="situation-note" className="q">내가 진짜 알고 싶은 건 뭐예요?</label>
+    <textarea id="situation-note" className="input" rows={2} maxLength={400} value={note} onChange={e=>setNote(e.target.value)} placeholder="직접 묻고 싶으면 적어주세요 (선택)"/>
+    {profile.상황선택.length>0&&<div className="og" role="group" aria-label="지금 내 상황">{profile.상황선택.map(option=><button key={option} type="button" className={`op ${stage===option?'on':''}`} aria-pressed={stage===option} onClick={()=>setStage(stage===option?'':option)}>{option}</button>)}</div>}
+    <label htmlFor="situation-reaction" className="q">{profile.상황질문}</label>
+    <textarea id="situation-reaction" className="input" rows={2} maxLength={300} value={reaction} onChange={e=>setReaction(e.target.value)} placeholder="아는 만큼만 적어주세요 (선택)"/>
     {lensId==='paeseon'&&<TarotDraw value={tarot} change={setTarot}/>}
     {lensId==='seoyeok'&&<section className="entry-selection"><h3>{sunSigns?.length?sunSigns.join(' · '):'나의 태양 별자리'}</h3>
       <div style={{display:'flex',gap:8}}>{sunSigns?.map(sign=>{
@@ -62,12 +70,6 @@ export default function SituationAsk({spec,specialty,questions,lensId,sunSigns,c
     {!specialty&&<div className="og c2" role="group" aria-label={spec.q}>
       {spec.options.map(option=><button type="button" key={option.id} className={`op ${pick===option.id?'on':''}`} aria-pressed={pick===option.id} onClick={()=>setPick(pick===option.id?'':option.id)}>{option.label}</button>)}
     </div>}
-    <label htmlFor="situation-note" className="q">{selected?`‘${selected}’라고 고르셨네요. 가장 최근에 그런 생각이 든 순간은 언제였나요?`:specialty?`${specialty.label} 고민을 하게 된 계기가 있었나요? 지금 망설이는 선택을 들려주세요.`:'최근 어떤 일이 있었고, 어느 대목이 가장 마음에 걸렸나요?'}</label>
-    <textarea id="situation-note" className="input" rows={3} maxLength={400} value={note} onChange={e=>setNote(e.target.value)} placeholder="기억나는 장면 한 줄이면 충분해요 (선택)" style={{width:'100%',boxSizing:'border-box'}}/>
-    <details><summary>그때 내가 한 말이나 행동도 들려주기</summary>
-      <label htmlFor="situation-reaction" className="q">마지막으로 비슷한 일이 있었을 때 어떻게 했나요? 평소와 달랐다면 그 차이도 좋아요.</label>
-      <textarea id="situation-reaction" rows={2} maxLength={300} value={reaction} onChange={e=>setReaction(e.target.value)} placeholder="기억나는 행동이나 대사 한 줄 (선택)" className="input" style={{width:'100%',boxSizing:'border-box'}}/>
-    </details>
     <details><summary>상담자의 추가 질문 보기</summary>
     {!specialty&&spec.q2&&spec.options2&&<><p className="q">{spec.q2}</p><div className="og c2" role="group" aria-label={spec.q2}>
       {spec.options2.map(option=><button type="button" key={option.id} className={`op ${pick2===option.id?'on':''}`} aria-pressed={pick2===option.id} onClick={()=>{setPick2(pick2===option.id?'':option.id);track("situation_answer","a5b",{stage:2});}}><b>{option.label}</b></button>)}

@@ -2,8 +2,9 @@
 import ReadingWait from "./ReadingWait";
 import {adminHead} from "@/lib/api";
 import {useEffect,useId,useState} from "react";
+import profiles from "../../../seed/first-portrait-profiles.json";
 import paidQuestions from "../../../seed/character-paid-questions.json";
-type Chapter={title:string;section?:string;paragraphs:string[];highlight?:string;underline?:string;question?:string};
+type Chapter={title:string;takeaway?:string;section?:string;paragraphs:string[];highlight?:string;underline?:string;question?:string};
 function emphasized(line:string,chapter:Chapter){
   const primary=chapter.highlight && line.includes(chapter.highlight);
   const phrase=primary ? chapter.highlight : chapter.underline;
@@ -93,6 +94,7 @@ export default function LongPortrait({chart,lens,concern,topic,paidSession,reade
       ? <article className="first-reading-preview-card answer-card" id={`${answerGroup}-${i}`} tabIndex={-1} key={i}>
           <h2>{chapter.title}</h2>
           <p>{emphasized(chapter.paragraphs[0],chapter)}</p>
+          {chapter.takeaway&&<blockquote>{chapter.takeaway}</blockquote>}
           {chapter.paragraphs.slice(1).map((line,j)=>line.startsWith("명식 근거 · ")
             ? <details key={j}><summary>사주에서 어디를 보고 이렇게 말했나요?</summary>
                 <p>{line.slice("명식 근거 · ".length)}</p>
@@ -105,6 +107,7 @@ export default function LongPortrait({chart,lens,concern,topic,paidSession,reade
           {chapter.question&&ready&&<aside><small>유료 풀이에서 이어갈 질문</small><h3>{chapter.question}</h3></aside>}
         </article>)}
     {!paidSession&&ready&&question&&chapters.length>0&&<article className="first-reading-preview-card"><h2>유료로 보면 뭘 알 수 있나요?</h2>
+      <p>{profiles[lens as keyof typeof profiles]?.유료결과}</p>
       <ul>{(paidQuestions[lens as keyof typeof paidQuestions] ?? []).map(item=><li key={item.question}>{item.question}</li>)}</ul>
       {children}</article>}
   </section>;

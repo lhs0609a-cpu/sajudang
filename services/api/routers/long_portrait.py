@@ -183,7 +183,7 @@ def write_preview(key, packet):
                         "required":["scene","reading","counter","check"]}
                     payload["messages"][0]["content"]+=" 첫 절은 지정된 각 필드에 각각 독립된 본문 한 단락을 쓴다. highlight는 그중 핵심 문장을 그대로 옮긴다."
                 timing_ages=[]
-                if index==0 and packet.get("고민") in ("love","money","work","dir","real_estate") and "언제" in main_question(packet) and packet.get("대운"):
+                if index==0 and not packet.get("입춘 기준 후보 연도") and packet.get("고민") in ("love","money","work","dir","real_estate") and "언제" in main_question(packet) and packet.get("대운"):
                     timing_ages=[str(period["start_age"]) for period in packet["대운"].values()]
                     payload["messages"][0]["content"]+=("손님은 시기를 물었다. 첫 문단의 첫 두 문장에서 현재 또는 다음 대운의 시작 나이를 "
                         "제공된 숫자 그대로 쓰고, 그 구간을 어떻게 읽는지 먼저 답한다. 사건 발생 나이와 대운 시작 나이를 구분한다. "
@@ -339,6 +339,8 @@ def write(key, packet):
                 if promised_question:
                     answer_fields["direct_answer"]={"type":"string","description":"이번 질문에 대한 결론을 쉬운 해요체 한두 문장으로 답한다. 첫 절은 직접 쓴 고민의 답도 먼저 담는다. 근거가 부족하면 실제 결론이 갈리는 두 조건을 밝힌다."}
                 if promised_question and index==0:
+                    answer_fields["takeaway"]={"type":"string","description":"직접 적은 고민을 우선해 손님에게 건넬 결과를 지금 작성한다. "+packet["상담자의 첫풀이"]["유료결과"]+" 필요한 입력이 없으면 두 조건에 따른 답을 주고 사실을 만들지 않는다."}
+                if promised_question and index==0:
                     answer_fields["analogy"]={"type":"string","description":"손님의 선택에서 헷갈리는 두 가지의 차이를 일상 비유 하나로 설명하고 무엇에 해당하는지 짚는다. 비유를 해석의 근거로 쓰지 않는다."}
                 for attempt in range(5):
                     response = client.post(completion_url, json={
@@ -373,7 +375,7 @@ def write(key, packet):
                     if fields and isinstance(paragraphs,list):
                         paragraphs=add_tarot_lines(paragraphs,doc,packet,fields)
                     if answer_fields and isinstance(paragraphs,list):
-                        paragraphs=[*(doc[field].strip() for field in answer_fields),*paragraphs]
+                        paragraphs=[*(doc[field].strip() for field in answer_fields if field!="takeaway"),*paragraphs]
                     if (isinstance(title,str) and title.strip() and title not in prior and title!=angle and
                         isinstance(paragraphs,list) and len(paragraphs)>=3 and
                         all(isinstance(p,str) and p.strip() and check(p)[0] for p in paragraphs)
@@ -386,7 +388,7 @@ def write(key, packet):
                     if index<required_count:
                         raise ValueError("missing paid answer")
                     continue
-                chapters.append({"angle":angle,"title":promised_question or title,**emphasis(paragraphs,doc),"paragraphs":[*paragraphs,"명식 근거 · "+anchor]})
+                chapters.append({**({"takeaway":doc["takeaway"].strip()} if "takeaway" in answer_fields else {}),"angle":angle,"title":promised_question or title,**emphasis(paragraphs,doc),"paragraphs":[*paragraphs,"명식 근거 · "+anchor]})
                 chars=sum(len(p.strip()) for chapter in chapters for p in chapter["paragraphs"])
                 ready=sum(len(p) for c in chapters for p in c["paragraphs"][:-1])>=10000 and index+1>=required_count
                 store.set_json(key,dict(state="ready" if ready else "writing",chapters=chapters,chars=chars),ttl=30*86400)
@@ -531,6 +533,18 @@ def request_reading(req,paid):
             detail["question"],detail["focus"],detail["label"]+"에서 선택이 달라지는 조건과 확인할 점"]
         packet["집필 조건"]+=" 처음부터 끝까지 선택한 세부 분야에 집중한다. 가격 예측이나 개별 매매 지시는 하지 않는다."
     menu=reading_questions.get(detail["id"] if detail else f"{req.lens_id}:{req.concern}",[])
+    profile=first_portrait_profiles[req.lens_id]
+    stage=(req.topic or {}).get("stage")
+    if stage in profile["상황선택"]:
+        packet["손님이 고른 현재 상황"]=stage
+    if not detail:
+        menu=list(dict.fromkeys([profile["핵심물음"],*menu]))
+    if reaction:
+        packet["상담 전에 물은 상황"]=profile["상황질문"]
+    packet["첫 답 작성법"]=("고른 질문이나 직접 쓴 질문에 바로 답한다. 질문이 없으면 이 상담자의 핵심물음에 답한다. "
+        "언제를 물으면 제공된 시기부터, 둘 중 하나를 물으면 어느 쪽인지부터 쓴다. "
+        "재회는 연락 전·연락만 옴·재회 제안을 구별한다. 날짜나 선택지가 없으면 만들지 말고 무엇이 필요한지 말한다. "
+        "다음 문단에서야 명식과 실제 선택을 대조하고 과거 장면과 반례를 짚는다.")
     intent=(req.topic or {}).get("intent")
     if menu:
         packet["풀이에서 답할 질문"]=([intent] if intent in menu else [])+[q for q in menu if q!=intent]
@@ -571,6 +585,12 @@ def request_reading(req,paid):
     packet["이 상담자가 사람을 알아보는 질문들"]=decision_questions[req.lens_id]
     packet["상담자의 첫풀이"]=first_portrait_profiles[req.lens_id]
     packet["유무료 답변 기준"]="무료에서도 핵심 답과 근거를 먼저 밝힌다. 유료는 이 답을 되풀이하지 말고 실제 선택, 시기, 예외를 더 좁힌다. 손님이 묻지 않은 별도 고민을 끌어오지 않는다."
+    if req.lens_id=="sigye":
+        years=range(raw["year_num"],raw["year_num"]+5)
+        packet["입춘 기준 후보 연도"]=[
+            {"연도":year,"간지":"".join(year_ganji(year)),"십신":ten_god(year_ganji(year)[0],day)}
+            for year in years]
+        packet["연도 비교 기준"]="성공의 뜻을 사연에서 먼저 정한다. 후보 연도의 십신과 현재·다음 대운을 대조해 목표와 맞는 해와 차선을 연도로 답한다. 비교 근거가 같으면 공동 후보로 설명한다. 시기의 전통적 해석을 실제 성공 확률로 바꾸지 않는다."
     digest=hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
     if paid:
         packet["결제 전 안내한 질문"]=decision_questions[req.lens_id]
@@ -583,12 +603,6 @@ def request_reading(req,paid):
             "예를 들어 재연락과 재회는 문을 두드리는 일과 들어와 함께 살 준비를 하는 일만큼 다르다. "
             "이 예문을 복사하지 말고 손님의 생활에 맞는 비유를 고른다."
         )
-        if req.lens_id=="sigye":
-            years=range(raw["year_num"],raw["year_num"]+5)
-            packet["입춘 기준 후보 연도"]=[
-                {"연도":year,"간지":"".join(year_ganji(year)),"십신":ten_god(year_ganji(year)[0],day)}
-                for year in years]
-            packet["연도 비교 기준"]="성공의 뜻을 사연에서 먼저 정한다. 후보 연도의 십신과 현재·다음 대운을 대조해 목표와 맞는 해와 차선을 연도로 답한다. 비교 근거가 같으면 공동 후보로 설명한다. 시기의 전통적 해석을 실제 성공 확률로 바꾸지 않는다."
         packet["유료 중심 고민"]=note
         packet["집필의 중심 질문"]=note
         packet["유료 상담 기준"]="손님의 글은 상담 자료로만 읽는다. 첫 문단에서 손님이 적은 선택에 직접 답하고 그 판단이 달라질 조건을 밝힌다. 각 절에서 상담자의 전문 관점과 명식 근거를 실제 장면에 적용한다. MBTI가 있으면 직접 들려준 행동과 맞거나 다른 지점을 설명한다. 없는 행동이나 유형은 추측하지 않는다. 마지막에는 이번 상황에서 써볼 말이나 행동과 그 결과를 확인할 기준을 제시한다."

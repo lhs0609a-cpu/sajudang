@@ -101,7 +101,7 @@ export interface SessionState {
    *   안 남기면 화면을 옮길 때마다 또 뜹니다 — 건너뛴 사람에게
    *   같은 물음을 세 번 내미는 셈이오.
    */
-  topicPick: { chartId?: string | null; lensId?: string; concern: string; choice: string; choice2?: string; choice3?: string; choice4?: string; choice5?: string; tarot?: string; visual?: string; intent?: string; reaction?: string; note?: string } | null;
+  topicPick: { chartId?: string | null; lensId?: string; concern: string; choice: string; choice2?: string; choice3?: string; choice4?: string; choice5?: string; tarot?: string; visual?: string; intent?: string; stage?: string; reaction?: string; note?: string } | null;
   relayUsed: number;
   visits: number;
   visitDate: string | null;
