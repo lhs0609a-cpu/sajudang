@@ -93,17 +93,19 @@ export default function LongPortrait({chart,lens,concern,topic,paidSession,reade
       ? <article className="first-reading-preview-card answer-card" id={`${answerGroup}-${i}`} tabIndex={-1} key={i}>
           <h2>{chapter.title}</h2>
           <p>{emphasized(chapter.paragraphs[0],chapter)}</p>
-          {promised.some(item=>item.question===chapter.title)
-            ? <details><summary>이렇게 읽은 이유와 판단이 달라지는 경우</summary>
-                {chapter.paragraphs.slice(1).map((line,j)=><p key={j}>{emphasized(line,chapter)}</p>)}
+          {chapter.paragraphs.slice(1).map((line,j)=>line.startsWith("명식 근거 · ")
+            ? <details key={j}><summary>사주에서 어디를 보고 이렇게 말했나요?</summary>
+                <p>{line.slice("명식 근거 · ".length)}</p>
               </details>
-            : chapter.paragraphs.slice(1).map((line,j)=><p key={j}>{emphasized(line,chapter)}</p>)}
+            : <p key={j}>{emphasized(line,chapter)}</p>)}
         </article>
       : <article className="first-reading-preview-card letter" key={i}>
           <header>{(chapter.section||(i===0&&readerName?.trim()))&&<small>{[i===0&&address ? address+"께" : "",chapter.section].filter(Boolean).join(" · ")}</small>}<h2>{chapter.title}</h2></header>
           <div className="prose">{chapter.paragraphs.map((p,j)=><p key={j}>{address && (i===0||i===2) && j===Math.max(0,chapter.paragraphs.findIndex(line=>!!chapter.highlight&&line.includes(chapter.highlight))) ? address+", " : ""}{emphasized(p,chapter)}</p>)}</div>
-          {chapter.question&&ready&&<aside><h3>{chapter.question}</h3><div className="locked-lines" aria-hidden="true"><i/><i/></div><small>상세 풀이에서 공개되는 선택 기준</small></aside>}
+          {chapter.question&&ready&&<aside><small>유료 풀이에서 이어갈 질문</small><h3>{chapter.question}</h3></aside>}
         </article>)}
-    {ready&&question&&chapters.length>0&&<article className="first-reading-preview-card"><h2>내 사주 상세 풀이</h2><p>앞에서 남겨 둔 질문의 답부터 1만 자 이상으로 풀어드려요.</p>{children}</article>}
+    {!paidSession&&ready&&question&&chapters.length>0&&<article className="first-reading-preview-card"><h2>유료로 보면 뭘 알 수 있나요?</h2>
+      <ul>{(paidQuestions[lens as keyof typeof paidQuestions] ?? []).map(item=><li key={item.question}>{item.question}</li>)}</ul>
+      {children}</article>}
   </section>;
 }

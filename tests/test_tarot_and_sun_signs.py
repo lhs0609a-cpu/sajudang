@@ -32,6 +32,8 @@ def test_same_draw_and_birth_sign_in_both_readings(monkeypatch):
     for paid in (False,True):
         for lens in ("paeseon","seoyeok"):
             topic={"tarot":"4:0,1:13,3:21"} if lens=="paeseon" else {}
+            if paid:
+                topic["note"]="지금 하는 일을 계속할지 궁금해요."
             req=portrait.PortraitRequest(chart_id="example",lens_id=lens,concern="dir",topic=topic)
             portrait.request_reading(req,paid)
             if lens=="paeseon":

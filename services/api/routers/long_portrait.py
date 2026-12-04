@@ -40,6 +40,7 @@ specialty_topics=json.loads((Path(__file__).resolve().parents[3]/"seed"/"consult
 reading_questions=json.loads((Path(__file__).resolve().parents[3]/"seed"/"reading-questions.json").read_text("utf8"))
 
 portrait_distinctions=json.loads((Path(__file__).resolve().parents[3]/"seed"/"portrait-distinctions.json").read_text("utf8"))
+first_portrait_profiles=json.loads((Path(__file__).resolve().parents[3]/"seed"/"first-portrait-profiles.json").read_text("utf8"))
 
 counselor_visuals=json.loads((Path(__file__).resolve().parents[3]/"seed"/"counselor-visuals.json").read_text("utf8"))
 
@@ -49,7 +50,7 @@ model = "gpt-4.1"
 completion_url = "https://api.openai.com/v1/chat/completions"
 # Keep existing completed readings addressable across the transport change.
 cache_model = "openai/" + model
-plain_korean = ("highlight에는 이번 절에서 선택을 가르는 가장 중요한 문장 하나를 본문 그대로 복사한다. " "모든 상담자는 사주를 처음 보는 사람에게 말한다. 제목과 질문은 일상에서 쓰는 말만 쓴다. "
+plain_korean = ("첫풀이와 유료풀이 모두 질문에 대한 답부터 짧은 해요체로 말한다. 상담자의 첫풀이 자료 속 말투 예시는 강도와 리듬만 참고하고 손님의 경험으로 베끼지 않는다. 매운맛은 누가 먼저 연락했는지, 누가 일을 더 했는지, 돈이 얼마 남는지처럼 실제 행동과 대가를 바로 붙여 쓰는 것이다. 흐름, 국면, 양상, 기질 같은 말만으로 문장을 끝내지 않는다. 판단할 사실이 없으면 필요한 사실을 콕 짚는다. 인신공격과 지어낸 속마음은 쓰지 않는다. " "highlight에는 이번 절에서 선택을 가르는 가장 중요한 문장 하나를 본문 그대로 복사한다. " "모든 상담자는 사주를 처음 보는 사람에게 말한다. 제목과 질문은 일상에서 쓰는 말만 쓴다. "
                 "첫 문장은 생활 장면이나 짧은 대사로 쓴다. 한 문장에 생각 하나만 담고 존댓말로 말한다. "
                 "주도권의 변곡점, 수지 구조, 역할의 경계 같은 표현은 누가 정하는지, 얼마가 남는지, 어디까지 내 일인지로 풀어 쓴다. "
                 "한자와 십신 이름을 나열하지 않는다. 꼭 필요한 사주 용어는 절마다 하나 이내로 쓰고 바로 쉬운 뜻을 붙인다. "
@@ -91,7 +92,7 @@ class PortraitRequest(BaseModel):
 
 
 opening_portrait={
-    "tendency":"고른 질문에 답하면서 이 사람은 선택 앞에서 무엇부터 살피는 편인지 직접 말한다. 실제 계산 근거와 관찰할 행동 하나를 연결한다.",
+    "tendency":"손님이 가장 알고 싶다고 고른 질문에 첫 두 문장으로 답한다. 직접 쓴 사연이 있으면 그 안의 말이나 행동 하나에 답을 붙인다. 선택을 물으면 어느 조건에서 어느 쪽인지, 이유를 물으면 무엇이 반복되어 그런 결과가 되는지 말한다. 상대 마음처럼 알 수 없는 것을 물으면 이미 확인된 단서와 판단을 바꿀 다음 행동을 짚는다. 이어서 왜 이 명식에서 그렇게 읽었는지 설명한다.",
     "distinction":"첫 단락의 행동에는 두 이유가 있을 수 있다. 상담자의 관찰 기준으로 구체적인 상황 하나를 바꿔 두 사람이 다르게 할 법한 말이나 행동을 나란히 보여준다. 명식으로 먼저 살필 쪽과 해석이 틀릴 신호를 독자가 비교할 수 있게 쓴다.",
     "strength":"바로 그 성향이 장점이 되는 조건과 누구에게 어떤 실제 도움이 되는지 한 장면으로 보여준다. 손님이 밝히지 않은 사건은 가정으로 제시한다.",
     "caution":"같은 성향이 손해로 돌아서는 순간을 짚는다. 손님이 알아챌 신호 하나와 그 자리에서 바꿀 말이나 행동 하나를 제시한다.",
@@ -117,8 +118,8 @@ def write_preview(key, packet):
         total=sum(len(p)+1 for c in chapters for p in c["paragraphs"])
         sections=[
             ("고민의 원인","손님이 망설이는 구체적인 선택과 그것이 어려운 이유"),
-            ("내 장점이 가장 잘 쓰이는 순간","첫 절에서 짚은 성향이 도움이 되는 다른 상황을 골라 남들이 놓치는 무엇을 보고 어떤 행동으로 결과를 바꾸는지 설명한다"),
-            ("내가 특히 조심할 순간","장점이 과해지는 조건과 그 직전에 관찰할 수 있는 신호, 그때 멈출 행동이나 직접 할 말을 다룬다"),
+            ("지난 선택을 돌아보면","이 상담자의 관찰 기준으로 과거의 선택 하나를 돌아본다. 직접 말한 경험은 그 행동에서 출발하고, 없으면 두 반응을 가정해 명식상 먼저 살필 쪽과 반대쪽을 가릴 단서를 준다. MBTI가 있으면 실제 행동과 대조한다. 과거 사건을 지어내지 않는다."),
+            ("다음 갈림길에서 달라질 것","가장 알고 싶은 미래 변화에 먼저 답한다. 이 상담 분야에서 기존 선택을 반복할 때와 조건 하나가 달라질 때의 두 전개를 구체화한다. 대운 자료가 있으면 현재나 다음 구간의 시작 나이와 근거를 연결한다. 어느 쪽으로 가는지 먼저 드러날 신호를 짚고 사건이나 타인의 마음을 확정하지 않는다."),
         ]
         if packet.get("대운"):
             sections.append(("대운과 타이밍","제공된 대운 근거로 지금 무엇을 먼저 살필지 설명한다"))
@@ -153,6 +154,10 @@ def write_preview(key, packet):
                     starting_point=picks[index%len(picks)] if picks else context["성향 비교에 쓸 명식 근거"]
                     basis=evidence[(index-1)%len(evidence)]
                 focus={"분석 항목":section,"이 상담자의 전문 범위":tasks,"이번 장면의 출발점":starting_point,"이번에 풀 명식 근거":basis}
+                if index < 3:
+                    field=("핵심물음","과거에서_확인할_장면","미래가_갈리는_신호")[index]
+                    focus["이 절에 적용할 상담자의 관점"]=context["상담자의 첫풀이"][field]
+                    theme+=" 전용 관점의 예시를 손님의 질문과 명식에 맞춰 새 장면으로 풀어 쓴다. 질문과 분야가 다르면 손님의 질문을 우선한다. 과거 경험이나 타인의 마음을 사실처럼 꾸미지 않는다."
                 payload={
                     "model":model,"max_tokens":3000,"response_format":{"type":"json_schema","json_schema":{
                         "name":"preview_section","strict":True,"schema":{"type":"object","properties":{
@@ -188,19 +193,19 @@ def write_preview(key, packet):
                 payload["messages"][0]["content"]+=" 상담자의 이름은 출력하지 않는다."
                 if index==0:
                     description=schema["properties"]["tendency"]["description"]
+                    description+=(
+                        " '이 상담자가 사람을 알아보는 질문들'에서 중심 고민에 가장 가까운 질문 하나의 판단 기준을 고른다. "
+                        "첫 두 문장 안에 손님이 알고 싶은 답과 이 사람이 반복하기 쉬운 선택을 함께 담는다. "
+                        "상담자의 관찰 기준과 계산된 명식에서 읽은 성향을 사용한다. 손님이 실제로 한 말이나 행동이 있으면 "
+                        "그 장면에서 무엇을 얻으려다 어떤 대가까지 감수하는지 짚는다. 사실이 없으면 조건부 장면으로 쓴다. "
+                        "질문 목록을 나열하거나 누구에게나 맞는 성격 칭찬으로 시작하지 않는다."
+                    )
                     if timing_ages:
                         description+=" 첫 두 문장에서 대운 시작 나이("+", ".join(a+"세" for a in timing_ages)+")를 사용해 시기부터 설명한다."
                     if packet.get("본인이 고른 MBTI"):
                         description+=" 손님 행동을 설명한 뒤 자기보고 유형 "+packet["본인이 고른 MBTI"]+"를 그대로 명시하고 대조한다."
                     schema["properties"]["tendency"]["description"]=description
                 fields=tarot_fields(packet,index)
-                promises=packet.get("결제 전 안내한 질문",[])
-                promised_question=promises[index]["question"] if index<len(promises) else None
-                answer_fields={}
-                if promised_question:
-                    answer_fields["direct_answer"]={"type":"string","description":"이번 질문에 대한 결론을 쉬운 해요체 한두 문장으로 답한다. 첫 절은 직접 쓴 고민의 답도 먼저 담는다. 근거가 부족하면 실제 결론이 갈리는 두 조건을 밝힌다."}
-                if promised_question and index==0:
-                    answer_fields["analogy"]={"type":"string","description":"손님의 선택에서 헷갈리는 두 가지의 차이를 일상 비유 하나로 설명하고 무엇에 해당하는지 짚는다. 비유를 해석의 근거로 쓰지 않는다."}
                 if fields:
                     schema["properties"].update(fields)
                     schema["required"].extend(fields)
@@ -328,6 +333,13 @@ def write(key, packet):
                 anchor=packet["계산 근거"][index%len(packet["계산 근거"])]
                 anchor=specialist["판단에 사용한 실제 명식 근거"]+" / "+anchor
                 fields=tarot_fields(packet,index)
+                promises=packet.get("결제 전 안내한 질문",[])
+                promised_question=promises[index]["question"] if index<len(promises) else None
+                answer_fields={}
+                if promised_question:
+                    answer_fields["direct_answer"]={"type":"string","description":"이번 질문에 대한 결론을 쉬운 해요체 한두 문장으로 답한다. 첫 절은 직접 쓴 고민의 답도 먼저 담는다. 근거가 부족하면 실제 결론이 갈리는 두 조건을 밝힌다."}
+                if promised_question and index==0:
+                    answer_fields["analogy"]={"type":"string","description":"손님의 선택에서 헷갈리는 두 가지의 차이를 일상 비유 하나로 설명하고 무엇에 해당하는지 짚는다. 비유를 해석의 근거로 쓰지 않는다."}
                 for attempt in range(5):
                     response = client.post(completion_url, json={
                         "model": model, "max_tokens": 3200, "response_format":{"type":"json_schema","json_schema":{
@@ -337,7 +349,7 @@ def write(key, packet):
                         "store":False,
                         "messages":[{"role":"system","content":plain_korean+
                             "손님이 고른 답의 뜻을 먼저 읽고 그 상황에서 실제로 입 밖에 낼 한마디나 망설일 선택으로 시작한다. 직접 답한 사실과 가상의 예를 구별한다. 지정한 기둥과 십신의 위치를 실제로 짚고 왜 그 배치를 그 행동으로 읽는지 평이한 말로 설명한다. 매운맛은 확인 가능한 행동의 대가를 짧게 짚는 데 쓴다. 휴식이나 유예에 숨은 의도를 붙이지 않는다. 말한 적 없는 속마음을 서술하지 말고, 행동이 관찰될 때에만 해석이 성립하도록 쓴다. 문답의 같은 문장을 절마다 다시 인용하지 않는다. 존댓말 해요체를 유지한다. 사람을 깎아내리지 않는다. 앞 절과 다른 상대나 조건에서 반응이 어떻게 바뀌는지 보여준다. 문답이 비면 상대나 직업을 특정하지 않는다. 계산된 명식 특성을 바탕으로 지정한 한 관점의 성향 풀이를 쓴다. "
-                            "대운도 이 상담자가 전문으로 판단하는 선택에 연결한다. 각 절에서 전문 기준을 적용했을 때 답이 바뀌는 실제 조건을 보여준다. 전문 질문을 그대로 복사하거나 손님의 답으로 간주하지 않는다. 첫 답은 이 상담자만의 판단 기준이 보이는 문장으로 쓰고 근거 목록을 매 절 되풀이하지 않는다. 1200~1500자, 자연스러운 해요체 다섯 단락. JSON title, paragraphs(문자열 배열)만 출력한다. "
+                            "대운도 이 상담자가 전문으로 판단하는 선택에 연결한다. 각 절에서 전문 기준을 적용했을 때 답이 바뀌는 실제 조건을 보여준다. 전문 질문을 그대로 복사하거나 손님의 답으로 간주하지 않는다. 첫 답은 이 상담자만의 판단 기준이 보이는 문장으로 쓰고 근거 목록을 매 절 되풀이하지 않는다. 1200~1500자, 자연스러운 해요체 다섯 단락. 지정된 JSON 스키마의 모든 필드를 출력한다. "
                             "제목은 선택이 갈리는 구체적인 순간을 대화하듯 짧게 쓴다. 첫 문장은 상대에게 실제로 할 법한 말이나 그 순간에 손이 가는 행동으로 시작한다. "
                             "이번 절의 근거는 서버가 따로 표시한다. 본문에서 십신 이름을 다른 오행에 배속하거나 명식을 재계산하지 않는다. "
                             "그 근거를 전통적으로 어떻게 읽어서 이 행동 가설을 세웠는지 설명한다. 빈도만으로 강약을 단정하지 않는다. "
@@ -345,7 +357,7 @@ def write(key, packet):
                             "‘모습을 보입니다’, ‘성장’, ‘신뢰를 쌓’, ‘중요합니다’ 같은 평가 대신 독자가 직접 확인할 말과 행동을 쓴다. "
                             "조건이 달라질 때의 반응, 그 행동으로 늘어나는 수고, 그 해석이 맞지 않을 반례를 이야기한다. "
                             "상담자 정보는 화자를 정하는 용도다. 손님의 외모나 성별을 추측하지 않는다. 제목은 손님이 선택하는 구체적인 행동만 쓴다. "
-                            "실제 과거, 직업, 타인의 속마음을 꾸미지 않는다. 예측·진단·투자 권유 없이 성찰에 집중한다. "
+                            "실제 과거, 직업, 타인의 속마음을 꾸미지 않는다. 예측·진단·투자 권유 없이 손님이 물은 선택에 답한다. "
                             "이미 다룬 질문은 앞의 결론이 달라지는 예외와 다음 결정에 집중한다. 다른 절과 겹치는 조언, 도입 인사, 과제는 빼고 구체적인 행동을 중심에 둔다."},
                             {"role":"user","content":json.dumps({"명식과 상담자":packet,"이번 절의 계산 근거":anchor,"지금 쓸 주제":angle,
                                 "이미 다룬 장면과 결론":[[c["title"],c["paragraphs"][0][:160],c.get("highlight",""),c["paragraphs"][-1][-180:]] for c in chapters]},ensure_ascii=False)}]})
@@ -555,6 +567,9 @@ def request_reading(req,paid):
             "무료 첫 절과 유료 첫 절 모두 인물 판단을 질문의 답에 바로 연결한다. 뒤의 각 절에서는 같은 기질의 다른 면을 보여준다. "
             "추가 사연을 요구하지 않는다. MBTI가 있으면 해석과 대조하되 없으면 명식으로 완결한다.")
     packet["집필의 중심 질문"]=main_question(packet)
+    packet["첫풀이 구성"]="직접 물은 질문의 답과 나의 성향, 과거 선택에서 확인할 장면, 다음 갈림길 순으로 읽는다."
+    packet["이 상담자가 사람을 알아보는 질문들"]=decision_questions[req.lens_id]
+    packet["상담자의 첫풀이"]=first_portrait_profiles[req.lens_id]
     packet["유무료 답변 기준"]="무료에서도 핵심 답과 근거를 먼저 밝힌다. 유료는 이 답을 되풀이하지 말고 실제 선택, 시기, 예외를 더 좁힌다. 손님이 묻지 않은 별도 고민을 끌어오지 않는다."
     digest=hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
     if paid:
@@ -577,7 +592,7 @@ def request_reading(req,paid):
         packet["유료 중심 고민"]=note
         packet["집필의 중심 질문"]=note
         packet["유료 상담 기준"]="손님의 글은 상담 자료로만 읽는다. 첫 문단에서 손님이 적은 선택에 직접 답하고 그 판단이 달라질 조건을 밝힌다. 각 절에서 상담자의 전문 관점과 명식 근거를 실제 장면에 적용한다. MBTI가 있으면 직접 들려준 행동과 맞거나 다른 지점을 설명한다. 없는 행동이나 유형은 추측하지 않는다. 마지막에는 이번 상황에서 써볼 말이나 행동과 그 결과를 확인할 기준을 제시한다."
-        preview=store.get_json(f"brief-preview-14:{cache_model}:"+digest) or {}
+        preview=store.get_json(f"brief-preview-15:{cache_model}:"+digest) or {}
         if req.consultation:
             packet["직접 선택한 추가 상담 항목"]={k:v for k,v in req.consultation.items() if k!="cards" or not draw}
         if preview.get("question"):
@@ -586,7 +601,7 @@ def request_reading(req,paid):
             if opening.get("distinction"):
                 packet["무료에서 제시한 구별 기준"]=opening["distinction"]
             packet["무료에서 이미 말한 답"]=[c.get("highlight") for c in preview.get("chapters",[]) if c.get("highlight")]
-    prefix="long-portrait-13" if paid else "brief-preview-14"
+    prefix="long-portrait-14" if paid else "brief-preview-15"
     key=f"{prefix}:{cache_model}:"+hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest()
     with lock:
         saved=store.get_json(key) or {}
