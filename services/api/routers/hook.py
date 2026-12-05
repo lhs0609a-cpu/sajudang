@@ -23,6 +23,16 @@ router = APIRouter(prefix="/v1", tags=["hook"])
 HOOK_TTL = 24 * 3600
 
 
+def use_authored() -> bool:
+    """바깥 글쓰기 서버를 쓸 것인가 — **명시적으로 켰을 때만.**
+
+    SAJU_READING_ENGINE=authored 이고 SAJU_AUTHOR_MODEL 이 있어야 합니다.
+    둘 중 하나라도 없으면 셈으로 짓는 풀이(engine/insight)가 나갑니다."""
+    import os
+    from engine import authored_reading as author
+    return os.environ.get("SAJU_READING_ENGINE") == "authored" and author.enabled()
+
+
 @router.post("/hook", response_model=HookResponse)
 def post_hook(req: HookRequest) -> HookResponse:
     raw = load_features(req.chart_id)
@@ -62,10 +72,23 @@ def post_hook(req: HookRequest) -> HookResponse:
                        req.lens_id or "",
                        "%s#%d#%s#%s#%s" % (req.name, req.misses, READING_VERSION,
                                            ':'.join((character_consultation_mod.VERSION,PLAIN_VERSION,CONTEXT_VERSION,CONCERN_VERSION,TEASER_VERSION,INTERPRETATION_VERSION,ENGINE_VER)), topic_key))
-    from engine import authored_reading as author
-    if not author.enabled():
-        raise HTTPException(503, "맞춤 풀이 서버가 준비되지 않았습니다.")
+    from engine import insight
     import os
+    if not use_authored():
+        # ★ 셈으로 짓는 첫풀이가 기본입니다 (2026-12-05).
+        #   바깥 글쓰기 서버가 없으면 503 이 나가던 자리였습니다 — 배포본에는
+        #   그 설정이 없어 첫 화면이 통째로 막혀 있었습니다.
+        key += ":" + insight.VERSION
+        cached = store.get_json(key)
+        if cached is not None:
+            return HookResponse(chart_id=req.chart_id, segments=cached, cached=True)
+        f = Features(**raw)
+        segs = insight.hook(f, req.lens_id or "pungun", concern,
+                            you=lens_mod.you_word(req.lens_id, req.name, raw.get("sex")),
+                            misses=req.misses)
+        store.set_json(key, segs, ttl=HOOK_TTL)
+        return HookResponse(chart_id=req.chart_id, segments=segs, cached=False)
+    from engine import authored_reading as author
     key += ":"+author.VERSION+":"+os.environ["SAJU_AUTHOR_MODEL"]
     cached = store.get_json(key)
     if cached is not None:

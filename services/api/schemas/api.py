@@ -141,6 +141,9 @@ class ReportResponse(BaseModel):
     #   닿지 않았습니다. (engine/lens.view 의 open/close)
     opening: Optional[str] = None
     closing: Optional[str] = None
+    # ★ 어느 엔진이 지었는가 · 무료 본문에서 맛보기 상자를 세울 컷 (engine/insight)
+    engine: Optional[str] = None
+    inline_after: Optional[str] = None
     # 이 캐릭터가 더 받아야 하는 입력이 있으면 그 이름. 없으면 None.
     needs_input: Optional[str] = None
     # ★ 물으신 자리가 묻는 것 — 캐릭터 몫과 **다른 자리**입니다.

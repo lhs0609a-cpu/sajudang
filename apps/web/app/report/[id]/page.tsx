@@ -717,7 +717,7 @@ function ReportInner() {
           : (c.reader_html??c.html).includes('data-self-id=') ? <SelfKnowledgeReading html={c.reader_html??c.html}/> : <div className="cutbody" dangerouslySetInnerHTML={{ __html: c.reader_html ?? c.html }} />}
         </ReadingVoice>
         <details className="reading-evidence"><summary>왜 이렇게 읽었나요?</summary><ServerText className="src" html={c.source} /></details>
-        {rep.tier === 'free' && rep.sells && <InlinePaidReading after={c.id} cuts={rep.locked} lensId={lensId} onOpen={openPrice} />}
+        {rep.tier === 'free' && rep.sells && <InlinePaidReading after={rep.inline_after === c.id ? "lens_bridge" : c.id} cuts={rep.locked} lensId={lensId} onOpen={openPrice} />}
       </div>
     </Reveal>
   );
@@ -725,7 +725,7 @@ function ReportInner() {
 
   return (
     <Shell screen="c2" title={rep.lens.name}>
-      {rep.tier!=="free" && paidTopic && s.chartId && <LongPortrait key={JSON.stringify([s.chartId,lensId,paidTopic,s.axis4])}
+      {rep.tier!=="free" && rep.engine!=="insight" && paidTopic && s.chartId && <LongPortrait key={JSON.stringify([s.chartId,lensId,paidTopic,s.axis4])}
         chart={s.chartId} lens={lensId} concern={s.concern} topic={JSON.stringify(topicAnswers(paidTopic))}
         paidSession={s.sessionId} readerName={s.name} mbti={s.axis4}/>}
       {/*

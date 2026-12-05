@@ -22,8 +22,13 @@ export default function LongPortrait({chart,lens,concern,topic,paidSession,reade
   const [ready,setReady]=useState(false);
   const [progress,setProgress]=useState(0);
   const [chapters,setChapters]=useState<Chapter[]>([]);
+  // ★ 서버가 「값을 치르면 무엇이 열리는지」를 셈으로 내려보내면 그것을 씁니다.
+  //   고정 목록(seed/character-paid-questions.json)은 사주로 답할 수 없는 물음
+  //   (상대의 속마음 등)을 약속하고 있어, 셈 엔진(insight)에서는 쓰지 않습니다.
+  const [offer,setOffer]=useState<{result:string;questions:{question:string;answer?:string}[]}|null>(null);
+  const [serverPromised,setServerPromised]=useState<{question:string}[]|null>(null);
   const answerGroup=useId();
-  const promised=paidSession ? paidQuestions[lens as keyof typeof paidQuestions] ?? [] : [];
+  const promised=paidSession ? serverPromised ?? paidQuestions[lens as keyof typeof paidQuestions] ?? [] : [];
   const [message,setMessage]=useState(paidSession?"구매한 상세 풀이를 준비하고 있어요.":"사주 미리보기를 준비하고 있어요.");
   useEffect(()=>{
     if(!running)return;
@@ -40,6 +45,8 @@ export default function LongPortrait({chart,lens,concern,topic,paidSession,reade
         setProgress(data.progress??0);
         setChapters(data.chapters);
         setQuestion(data.question || "");
+        setOffer(data.offer ?? null);
+        if(Array.isArray(data.promised))setServerPromised(data.promised);
         if(data.state==="ready"){setReady(true);setRunning(false);setMessage(paidSession?`본문 ${data.chars.toLocaleString()}자`:"");return;}
         if(data.state==="unavailable")throw new Error();
         setMessage(data.chapters.length?`${data.chapters.length}개 절을 읽을 수 있어요. 다음 절을 작성하고 있어요.`:paidSession?"첫 번째 절을 작성하고 있어요.":"사주 미리보기를 준비하고 있어요.");
@@ -107,8 +114,8 @@ export default function LongPortrait({chart,lens,concern,topic,paidSession,reade
           {chapter.question&&ready&&<aside><small>유료 풀이에서 이어갈 질문</small><h3>{chapter.question}</h3></aside>}
         </article>)}
     {!paidSession&&ready&&question&&chapters.length>0&&<article className="first-reading-preview-card"><h2>유료로 보면 뭘 알 수 있나요?</h2>
-      <p>{profiles[lens as keyof typeof profiles]?.유료결과}</p>
-      <ul>{(paidQuestions[lens as keyof typeof paidQuestions] ?? []).map(item=><li key={item.question}>{item.question}</li>)}</ul>
+      <p>{offer?.result ?? profiles[lens as keyof typeof profiles]?.유료결과}</p>
+      <ul>{(offer?.questions ?? paidQuestions[lens as keyof typeof paidQuestions] ?? []).map((item:{question:string;answer?:string})=><li key={item.question}><b>{item.question}</b>{item.answer&&<><br/><small>{item.answer}</small></>}</li>)}</ul>
       {children}</article>}
   </section>;
 }

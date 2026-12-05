@@ -344,6 +344,10 @@ export interface DecisionWorkbench {
 }
 
 export interface ReportResponse {
+  /** 어느 엔진이 지었는가 — "insight-v1" 이면 셈으로 지은 풀이 */
+  engine?: string;
+  /** 무료 본문에서 맛보기 상자를 세울 컷 */
+  inline_after?: string | null;
   self_response_applied?: boolean;
   decision_workbench?: DecisionWorkbench | null;
   free_workbench?: DecisionWorkbench | null;

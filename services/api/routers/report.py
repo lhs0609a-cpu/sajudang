@@ -184,6 +184,22 @@ def post_report(req: ReportRequest) -> ReportResponse:
     tier = _granted_tier(req)
     from routers.specialties import require_specialty
     require_specialty(req.lens_id,req.concern)
+    from routers.hook import use_authored
+    if not use_authored():
+        from engine import insight
+        f = Features(**raw)
+        data = insight.report(f, req.chart_id, req.lens_id, tier, req.concern,
+                              you=lens_mod.you_word(req.lens_id, req.name, raw.get("sex")))
+        for cut in data["locked"]:
+            cut["need_tier_name"] = payments.TIER_NAME[cut["need_tier"]]
+        from engine.rule_reading import NAMES
+        data['wants']=[dict(want=NAMES[data['concern']],primary=i==0,
+            fact=c['source'],reader_fact=c['source'],ask=c.get('reader_question') or c['title'],
+            head=c['teaser'],reader_head=c['teaser'],mask=max(1,c['chars']-len(c['teaser'])),
+            source=c['source'],chars=c['chars']) for i,c in enumerate(data['locked'][:4])]
+        if tier != "free" and req.session_id:
+            _mark_opened(req.session_id, tier, req.lens_id)
+        return ReportResponse(**data)
     if tier != "free":
         from html import escape
         from hashlib import sha256
