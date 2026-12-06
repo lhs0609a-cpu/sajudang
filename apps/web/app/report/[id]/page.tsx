@@ -501,7 +501,7 @@ function ReportInner() {
         */}
         <ReadingSymbols lens={lensId} tarot={topicFits?keptTopic?.tarot:undefined} sunSigns={s.features?.sun_signs}/>
         {rep.tier === 'free' && <ReadingBasis basis={rep.reading_basis} />}
-        {rep.tier === 'free' && <FreeReadingDetail cuts={rep.cuts} lensId={lensId} locked={rep.locked} workbench={rep.free_workbench} onOpen={openPrice} />}
+        {rep.tier === 'free' && <FreeReadingDetail cuts={rep.cuts} lensId={lensId} locked={rep.locked} workbench={rep.free_workbench} onOpen={openPrice} inlineAfter={null} />}
         <NextReading lensId={lensId} cuts={rep.locked} onOpen={openPrice} />
         {/*
           ★ 막이 그냥 끝나고 있었습니다. 접힌 목록 다음에 곧바로

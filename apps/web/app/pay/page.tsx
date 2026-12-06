@@ -524,7 +524,7 @@ function PayInner() {
     const same = review?.chartId === s.chartId && review.concern === s.concern && review.lensId === s.cur;
     const rejected = same ? Object.entries(review.answers).filter(([, answer]) => answer === false).map(([stage]) => stage) : [];
     const stageNames: Record<string,string> = {"0":"비교해 본 생활 예시", "1":"고민을 대하는 방식", "2":"제안한 행동", "2.5":"고민과 타고난 성향의 차이", "3":"마지막 확인 질문"};
-    const additionalCuts = cuts.filter(c => rejected.length > 0 || !FREE_DETAIL_IDS.has(c.id));
+    const additionalCuts = cuts.filter(c => rejected.length > 0 || (!FREE_DETAIL_IDS.has(c.id) && !c.insight));
     const openPrice = () => {track("price_click", "d0"); router.push("/pay?step=d1");};
     return (
       <Shell screen="d0" title="고민에 관한 무료 상세 풀이">
@@ -555,7 +555,7 @@ function PayInner() {
             <p>맞지 않았던 설명은 결론에서 빼고 읽어도 돼요. 다른 경험을 찾아 맞추거나 다시 설명해야 할 의무는 없어요.</p>
             <button className="btn gh" onClick={() => {track("reading_mismatch", "d0", {n: 1}); router.push("/?step=a3");}}>태어난 정보 다시 확인하기</button>
             <button className="btn gh" onClick={() => {track("reading_mismatch", "d0", {n: 2}); router.push("/lobby");}}>다른 기준으로 판단하는 해석자 고르기</button>
-          </section> : <FreeReadingDetail cuts={cuts} locked={free.locked} lensId={s.cur} workbench={free.free_workbench} onOpen={openPrice} />}
+          </section> : <FreeReadingDetail cuts={cuts} locked={free.locked} lensId={s.cur} workbench={free.free_workbench} onOpen={openPrice} inlineAfter={free.inline_after} />}
           {/*
             ★ 되묻는 자리. 목패 **앞**에 둡니다 — 답이 무료 구간 안에서
               값을 해야 「묻고 처방한다」가 되오. 값을 치른 뒤에 물으면

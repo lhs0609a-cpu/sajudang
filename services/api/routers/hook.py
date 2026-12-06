@@ -28,9 +28,8 @@ def use_authored() -> bool:
 
     SAJU_READING_ENGINE=authored 이고 SAJU_AUTHOR_MODEL 이 있어야 합니다.
     둘 중 하나라도 없으면 셈으로 짓는 풀이(engine/insight)가 나갑니다."""
-    import os
-    from engine import authored_reading as author
-    return os.environ.get("SAJU_READING_ENGINE") == "authored" and author.enabled()
+    from engine import authored_reading as author, insight
+    return insight.use_authored() and author.enabled()
 
 
 @router.post("/hook", response_model=HookResponse)
@@ -85,7 +84,7 @@ def post_hook(req: HookRequest) -> HookResponse:
         f = Features(**raw)
         segs = insight.hook(f, req.lens_id or "pungun", concern,
                             you=lens_mod.you_word(req.lens_id, req.name, raw.get("sex")),
-                            misses=req.misses)
+                            misses=req.misses, topic=req.topic)
         store.set_json(key, segs, ttl=HOOK_TTL)
         return HookResponse(chart_id=req.chart_id, segments=segs, cached=False)
     from engine import authored_reading as author

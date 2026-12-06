@@ -8,6 +8,7 @@ import { ReadingSpeaker } from './ReadingVoice';
 import CharacterSpeech from './CharacterSpeech';
 import ReadingShareCard from './ReadingShareCard';
 import { LENS_BY_ID } from '@/lib/lenses';
+import InlinePaidReading from './InlinePaidReading';
 
 export const FREE_DETAIL_IDS = new Set(['spine_depth', 'concern_scale', 'concern_turn', 'spine_scene', 'lens_bridge', 'solace', 'closing_cut']);
 
@@ -20,7 +21,24 @@ const CHAPTERS = [
 ];
 
 /** Lead with the personal verdict. Supplementary analysis remains free to open. */
-export default function FreeReadingDetail({cuts, lensId, workbench}: {cuts: ReportCut[]; lensId?: string; locked?: LockedCut[]; onOpen?: () => void; workbench?: DecisionWorkbench | null}) {
+export default function FreeReadingDetail({cuts, lensId, workbench, locked, onOpen, inlineAfter}: {cuts: ReportCut[]; lensId?: string; locked?: LockedCut[]; onOpen?: () => void; workbench?: DecisionWorkbench | null; inlineAfter?: string | null}) {
+  /*
+   * ★ 셈으로 지은 풀이(engine/insight)는 장 이름이 옛 목록(spine_depth …)에 없습니다.
+   *   여기서 안 그리면 무료 풀이 전부가 「추가 무료 풀이」 접힌 상자 안으로 들어가
+   *   손님 눈에는 빈 화면이었소. 받은 차례 그대로 펴고, 고민 장 뒤에 맛보기 상자를 세웁니다.
+   */
+  const insightCuts = cuts.filter(c => c.insight);
+  if (insightCuts.length) return <CharacterSpeech lensId={lensId}><section className="free-reading-detail free-reading-story" aria-label="무료 풀이 본문">
+    <FreeReadingAnchors revision={insightCuts.map(c=>c.id+':'+(c.reader_html??c.html)).join('|')}/>
+    <ReadingSpeaker lensId={lensId} label="당신의 사주와 지금 고른 고민" />
+    {insightCuts.map((c, i) => <section className="reading-chapter" key={c.id} data-free-chapter={c.id} id={i === 0 ? 'free-core' : undefined} tabIndex={-1}>
+      <h2>{c.reader_title ?? c.title}</h2>
+      <article className="cutbody" dangerouslySetInnerHTML={{__html: c.reader_html ?? c.html}} />
+      <details className="reading-evidence"><summary>이 내용의 자세한 근거</summary><ServerText as="p" className="conversion-note" html={c.source} /></details>
+      {lensId && locked && onOpen && c.id === inlineAfter && <InlinePaidReading after="lens_bridge" cuts={locked} lensId={lensId} onOpen={onOpen} />}
+    </section>)}
+    <ReadingShareCard lensId={lensId}/>
+  </section></CharacterSpeech>;
   const rows = CHAPTERS.flatMap(chapter => cuts.filter(c => c.id === chapter.id).map(c => ({...c, chapter})));
   const ending = ['solace', 'closing_cut'].flatMap(id => cuts.filter(c => c.id === id))
     .map(c => c.reader_html ?? c.html).join('');

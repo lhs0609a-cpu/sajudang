@@ -427,13 +427,13 @@ def request_reading(req,paid):
     require_specialty(req.lens_id,req.concern)
     # ★ 셈으로 짓는 풀이가 기본입니다 (2026-12-05) — 바깥 글쓰기 서버가 없으면
     #   이 문이 「unavailable」 만 내서 첫 화면이 「작성 중 연결이 멈췄어요」 였습니다.
-    from routers.hook import use_authored
-    if not use_authored():
-        from engine import insight
-        from engine.features import Features
-        f=Features(**raw)
+    from engine import insight
+    if not insight.use_authored():
+        from engine.features import Features as _Features
+        f=_Features(**raw)
         you=lens.you_word(req.lens_id,"",raw.get("sex"))
-        return insight.paid_portrait(f,req.lens_id,req.concern,you) if paid else insight.first_portrait(f,req.lens_id,req.concern,you)
+        topic=req.topic if isinstance(req.topic,dict) else None
+        return insight.paid_portrait(f,req.lens_id,req.concern,you,topic) if paid else insight.first_portrait(f,req.lens_id,req.concern,you,topic)
     person=lens.get(req.lens_id)
     packet={k:raw[k] for k in ("day_gan","hour_known","strength","elements","ten_gods")}
     day=raw["day_gan"]

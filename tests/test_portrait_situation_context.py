@@ -13,6 +13,7 @@ def test_situation_changes_free_and_paid_generation(monkeypatch):
     monkeypatch.setattr(portrait.store, "get_json", lambda _: None)
     monkeypatch.setattr(portrait.store, "set_json", lambda *args, **kwargs: None)
     monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    monkeypatch.setenv("SAJU_READING_ENGINE", "authored")  # 바깥 글쓰기 경로를 재는 검사
 
     def capture(writer, key, packet):
         jobs[key] = (writer, packet)
@@ -41,6 +42,7 @@ def test_each_counselor_carries_the_free_distinction_into_paid(monkeypatch):
     monkeypatch.setattr(portrait.store, "get_json", saved.get)
     monkeypatch.setattr(portrait.store, "set_json", lambda key, value, **kwargs: saved.update({key: value}))
     monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    monkeypatch.setenv("SAJU_READING_ENGINE", "authored")  # 바깥 글쓰기 경로를 재는 검사
 
     def capture(writer, key, packet):
         jobs.append((key, packet))

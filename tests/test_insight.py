@@ -102,7 +102,7 @@ def test_첫화면은_핵심_한_줄을_가리고_값을_치르면_연다(lens_i
         for f in FEATS[:3]:
             you = lens.you_word(lens_id)
             first = insight.first_portrait(f, lens_id, concern, you)
-            assert first["state"] == "ready" and len(first["chapters"]) == 3
+            assert first["state"] == "ready" and len(first["chapters"]) >= 3
             core = first["chapters"][1]
             assert any(p.startswith("🔒") for p in core["paragraphs"]), "핵심 한 줄이 무료로 샘"
             assert core["question"].endswith("?")

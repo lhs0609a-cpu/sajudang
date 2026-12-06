@@ -28,7 +28,10 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 import re
+from pathlib import Path
 from collections import Counter
 from html import escape
 
@@ -36,7 +39,13 @@ from .constants import (CHUNG, HAP, ELEMENT_OF_GAN, ELEMENT_OF_JI, GAN, GAN_SOUN
                         JI, JI_SOUND, TEN_GOD_GROUP, ten_god)
 from .bank import josa
 
-VERSION = "insight-v1"
+VERSION = "insight-v2"
+SEED = Path(__file__).resolve().parents[3] / "seed"
+
+
+def use_authored() -> bool:
+    """바깥 글쓰기 경로를 쓸 것인가 — **명시적으로 켰을 때만** (SAJU_READING_ENGINE=authored)."""
+    return os.environ.get("SAJU_READING_ENGINE") == "authored"
 GROUPS = ("비겁", "식상", "재성", "관성", "인성")
 GW = {"비겁": "나와 같은 기운", "식상": "내보내는 기운", "재성": "쥐고 굴리는 기운",
       "관성": "책임과 틀의 기운", "인성": "받아들이고 기대는 기운"}
@@ -153,6 +162,45 @@ FIX = {
  "관성": "거절을 한 번 해 보시오. 그 한 번으로 그대 평판은 무너지지 않고, 그대 시간은 돌아오오.",
  "인성": "칠 할만 알면 움직이시오. 나머지 삼 할은 해 보면서 알게 되는 것이오.",
 }
+FIRST_SEEN = {
+ "비겁": "처음 보는 사람은 그대를 「자기 주관이 뚜렷한 사람」으로 보오. 석 달쯤 지나면 그 말이 「의리 있는 사람」으로 바뀌오.",
+ "식상": "처음 보는 사람은 그대를 「재미있고 말 잘하는 사람」으로 보오. 석 달쯤 지나면 「생각보다 예민한 사람」이 되오.",
+ "재성": "처음 보는 사람은 그대를 「빠르고 똑똑한 사람」으로 보오. 석 달쯤 지나면 「계산이 분명한 사람」이 되는데, 그대는 그 말이 서운하오.",
+ "관성": "처음 보는 사람은 그대를 「믿음직하고 반듯한 사람」으로 보오. 석 달쯤 지나면 「자기에게 엄격한 사람」이 되오.",
+ "인성": "처음 보는 사람은 그대를 「조용하고 생각 깊은 사람」으로 보오. 석 달쯤 지나면 「알고 보면 고집 있는 사람」이 되오.",
+}
+NEED = {"신강": "그대가 가장 들어야 할 말은 「다 맞는데, 한 번만 기다려 보자」요.",
+        "신약": "그대가 가장 들어야 할 말은 「그만하면 충분히 했다」요.",
+        "중화": "그대가 가장 들어야 할 말은 「그래서 네가 원하는 건 뭐야」요."}
+FIGHT = {
+ "비겁": "다툼은 대개 「누구 방식대로 하느냐」에서 시작하오. 이기고 나서 관계를 잃는 쪽이 그대요.",
+ "식상": "다툼은 말에서 시작하오. 그대는 맞는 말을 정확하게 해서 상대가 반박을 못 하게 만들고, 그게 상처로 남소.",
+ "재성": "다툼은 시간과 돈의 셈에서 시작하오. 그대에게는 계획이 곧 마음인데, 상대에게는 계산으로 들리오.",
+ "관성": "다툼은 약속에서 시작하오. 그대는 작은 약속이 깨지는 것을 큰 신호로 읽소.",
+ "인성": "다툼은 침묵에서 시작하오. 그대는 서운하면 말 대신 거리를 두고, 상대는 그 거리를 이별의 신호로 읽소.",
+}
+SPEND = {
+ "목": "그대 지갑은 **배움과 새 시작**에 잘 열리오 — 책·강의·새로 벌이는 일.",
+ "화": "그대 지갑은 **사람과 분위기**에 잘 열리오 — 한턱·선물·모임.",
+ "토": "그대 지갑은 **안전**에 잘 열리오 — 모아 두고 쟁여 두기. 쓰는 것보다 못 쓰는 것이 문제인 결이오.",
+ "금": "그대 지갑은 **좋은 물건 하나**에 열리오 — 싸게 여럿보다 제대로 된 하나.",
+ "수": "그대 지갑은 **정보와 경험**에 열리오 — 여행·공부·새로운 판.",
+}
+BOSS = {0: "그대는 윗사람이 없는 자리에서 가장 잘하오. 윗사람이 있어야 한다면, 과정 말고 결과만 보는 윗사람을 고르시오.",
+        1: "그대는 기준이 분명한 윗사람 아래서 크오. 기분으로 일하는 윗사람 아래서는 그대 장점이 꺼지오.",
+        3: "그대는 윗사람의 기대를 지나치게 짊어지오. 윗사람이 바라는 것의 칠 할만 해도 충분하다는 것을 익혀야 하오."}
+KIND_DO = {"관성": "이름을 걸 일을 이해에 꺼내시오.", "식상": "하고 싶던 것을 작게 시작해 보시오.",
+           "재성": "새 수입 통로 하나를 시험해 보시오.", "인성": "자격·계약·공부를 이해에 매듭지으시오.",
+           "비겁": "같이 하는 일은 몫부터 정하고 시작하시오."}
+SIGN = {
+ "양자리": ("불", "먼저 뛰어드는 사람"), "황소자리": ("흙", "천천히 단단하게 쌓는 사람"),
+ "쌍둥이자리": ("바람", "말과 생각이 빠른 사람"), "게자리": ("물", "내 사람을 품는 사람"),
+ "사자자리": ("불", "드러나서 빛나야 사는 사람"), "처녀자리": ("흙", "작은 것까지 바로잡는 사람"),
+ "천칭자리": ("바람", "균형과 관계를 재는 사람"), "전갈자리": ("물", "깊게 파고들어 놓지 않는 사람"),
+ "사수자리": ("불", "멀리 보고 떠나는 사람"), "염소자리": ("흙", "오래 걸려도 끝내 오르는 사람"),
+ "물병자리": ("바람", "남과 다른 길을 고르는 사람"), "물고기자리": ("물", "스며들고 공감하는 사람"),
+}
+SIGN_MATCH = {"불": "화", "흙": "토", "물": "수", "바람": "목"}
 SPOUSE_DO = {
  "비겁": "그대에게 맞는 관계의 시험은 「이 사람 앞에서 내 방식대로 해도 되는가」요. 처음 석 달 안에 그것을 보시오.",
  "식상": "상대를 고치고 싶어질 때가 고비라 했소. 그 말이 목까지 차오르면, 바라는 것 하나만 골라 부탁의 꼴로 말하시오.",
@@ -328,7 +376,9 @@ def ch_self(x: Facts):
     if x.missing:
         g = x.missing[0]
         ps.append(f"그리고 그대 글자 어디에도 **{GW[g]}이 하나도 없소**. " + MISSING[g])
-    src = (f"근거 · 일간 {f.day_gan} · {GW[x.top]}({x.top}) {top_n}자 · "
+    ps.append(FIRST_SEEN[x.top])
+    ps.append(NEED[f.strength])
+    src = (f"근거 · 일간 {f.day_gan} · 가장 많은 기운 {x.top} {top_n}자 · "
            f"강약 {f.strength}(태어난 달이 {'받쳐 줌' if f.deuk_ryeong else '안 받쳐 줌'}, 발밑이 {'받쳐 줌' if f.deuk_ji else '안 받쳐 줌'})"
            + (f" · 없는 기운 {', '.join(x.missing)}" if x.missing else "")
            + ("" if f.hour_known else " · 태어난 시를 몰라 여섯 글자로 셈"))
@@ -350,7 +400,7 @@ def ch_shadow(x: Facts):
     over = max(GROUPS, key=lambda g: x.grp[g])
     if x.grp[over] >= 3:
         ps.append(f"**{GW[over]}**이 {x.grp[over]}자로 넘치는 것도 그림자요. 넘치는 기운은 장점이 지나쳐 단점이 되는 자리이오.")
-    ps.append("그대가 바꿀 한 가지만 꼽겠소. " + FIX[x.top])
+    ps.append("그대가 바꿀 한 가지는 이것이오. " + FIX[x.top])
     return dict(id="shadow", title="내가 모르는 나 — 무너지는 순간과 바꿀 한 가지", paragraphs=ps,
                 source=f"근거 · 일간 {f.day_gan} · 강약 {f.strength} · 가장 많은 기운 {x.top} {x.grp[x.top]}자"
                        + (f" · 없는 기운 {', '.join(x.missing)}" if x.missing else ""),
@@ -377,6 +427,7 @@ def ch_love(x: Facts):
     ps.append(SPOUSE[x.spouse])
     key = len(ps)
     ps.append(f"그러면 맞는 사람은 누구인가. 그대를 살리는 기운(용신)은 **{_io(f.yongsin)}**. 그대 곁에 오래 남는 사람은 **{FIT[f.yongsin]}**이오. 끌리는 사람과 맞는 사람이 같다면 다행이고, 다르다면 그 차이가 그대 연애의 숙제요.")
+    ps.append(FIGHT[x.top])
     ps.append(SPOUSE_DO[x.spouse])
     if f.ilji_chung:
         ps.append("그리고 배우자 자리가 다른 글자와 **부딪치고 있소**. 가까울수록 사소한 일로 크게 부딪히고, 거리를 두어야 다시 애틋해지는 결이오. 함께 지내는 거리를 어떻게 두느냐가 이 자리를 푸는 열쇠요.")
@@ -434,7 +485,10 @@ def ch_money(x: Facts):
         ps.append("기운이 여린 쪽이라, 혼자 버는 것보다 **함께 버는 판**에서 몫이 커지오.")
     else:
         ps.append("어느 한쪽으로 기울지 않아, 큰 한 방보다 꾸준함이 그대 그릇을 키우오.")
-    src = f"근거 · 쥐는 기운(재성) {jae}자(정재 {x.n('정재')} · 편재 {x.n('편재')}) · 내보내는 기운(식상) {sik}자 · 나와 같은 기운(비겁) {bi}자 · 강약 {f.strength}"
+    src = f"근거 · 재성 {jae}자(정재 {x.n('정재')} · 편재 {x.n('편재')}) · 식상 {sik}자 · 비겁 {bi}자 · 강약 {f.strength}"
+    ps.append(SPEND[ELEMENT_OF_GAN[f.day_gan]])
+    first_step = "들어오는 길을 하나 더 만드는 것" if not jae else "새는 구멍을 막는 것"
+    ps.append(f"돈이 모이는 순서는 셋이오 — 들어오는 길을 늘리고, 새는 구멍을 막고, 남는 것을 칸에 묶는 것. 그대는 **{first_step}**부터요.")
     ps.append("들어온 날 바로 떼어 두는 칸 하나를 만드시오. 그대 결에서는 의지보다 **칸**이 돈을 지키오.")
     return dict(id="money", title="돈이 들어오는 길과 새는 구멍", paragraphs=ps, source=src, key=key, key_q=KEY_Q["money"],
                 question="나는 돈을 어떻게 버는 사람이고, 돈은 어디로 새고 있나?")
@@ -458,6 +512,7 @@ def ch_work(x: Facts):
     if mc:
         ps.append(f"**문창귀인**이 {', '.join(mc['at'])}에 있소 — 글·말·배움으로 길이 열리는 별이오.")
     ps.append(STRENGTH_WORK[f.strength])
+    ps.append(BOSS[0 if gwan == 0 else 3 if gwan >= 3 else 1])
     ps.append(WORK_DO[x.top])
     src = f"근거 · 가장 많은 기운 {x.top} {x.grp[x.top]}자 · 관성 {gwan}자(정관 {x.n('정관')} · 편관 {x.n('편관')}) · 상관 {x.n('상관')}자 · 강약 {f.strength}" + (" · 문창귀인" if mc else "")
     return dict(id="work", title="내게 맞는 일과 나를 지치게 하는 자리", paragraphs=ps, source=src, key=1, key_q=KEY_Q["work"],
@@ -509,7 +564,7 @@ def ch_rhythm(x: Facts):
         ps.append(f"{f.weak_el} 기운은 그대 {x.chars_word} 글자 겉에 **한 자도 없소**. 그래서 이 기운은 타고난 것으로 채워지지 않고, 생활로 들여야 들어오오.")
     ps.append(f"지칠 때의 그대는 이렇소. {DAY[f.day_gan]['stress']}")
     ps.append("이 풀이는 몸의 병을 말하지 않소. 몸이 보내는 신호는 의사에게 보이시오. 여기서 말하는 것은 **리듬** — 언제 무너지고 무엇으로 채우는가요.")
-    src = f"근거 · 기운 셈(가중치) 목 {f.elements['목']} · 화 {f.elements['화']} · 토 {f.elements['토']} · 금 {f.elements['금']} · 수 {f.elements['수']} · 가장 센 기운 {f.strong_el} · 가장 얇은 기운 {f.weak_el}"
+    src = f"근거 · 보이는 글자 {x.n_chars}자 가운데 목 {x.el.get('목', 0)}자 · 화 {x.el.get('화', 0)}자 · 토 {x.el.get('토', 0)}자 · 금 {x.el.get('금', 0)}자 · 수 {x.el.get('수', 0)}자 · 가장 센 기운 {f.strong_el} · 가장 얇은 기운 {f.weak_el}"
     return dict(id="rhythm", title="내가 무너지는 리듬과 채우는 법", paragraphs=ps, source=src, key=1, key_q=KEY_Q["health"],
                 question="나는 왜 쉬어도 피곤하고, 무엇으로 채워야 하나?")
 
@@ -575,6 +630,7 @@ def ch_when(x: Facts, concern: str):
             line = f"**{h['year']}년 · {h['age']}살 · {h['gz']}** — {SCORE_WORD[h['score']]}."
             if len(groups) > 1:
                 line += f" 켜지는 쪽은 {KIND[h['kind']]}이오."
+            line += " " + ("관계에 힘이 실리는 해요. 무엇을 할지는 그대가 고른 답을 먼저 따르시오." if concern == "love" else KIND_DO[h["kind"]])
             if h["clash"]:
                 line += " 이해는 배우자 자리를 흔드는 글자도 함께 오오."
             elif h.get("hap") and concern == "love":
@@ -614,7 +670,8 @@ def ch_map(x: Facts):
     items = []
     for d in rows:
         mark = (" ★ 힘이 붙는 10년" if d["yong"] else "") + (" ← 지금" if d["now"] else "")
-        items.append(f"**{d['age']}~{d['age'] + 9}살 · {d['year']}~{d['end']}년 · {d['gz']}** — {DECADE[d['group']]}{mark}")
+        tip = (" " + DECADE_DO[d["group"]].split(". ")[0].rstrip(".") + ".") if d["end"] >= f.year_num else ""
+        items.append(f"**{d['age']}~{d['age'] + 9}살 · {d['year']}~{d['end']}년 · {d['gz']}** — {DECADE[d['group']]}{mark}{tip}")
     if now:
         left = now["end"] - f.year_num + 1
         ps.append(DECADE_DO[now["group"]])
@@ -680,6 +737,164 @@ def ch_move(x: Facts):
                 question="나는 언제 이사·이직처럼 자리가 바뀌나?", rows=rows)
 
 
+def read_tarot(topic):
+    """패선생의 세 장 — 화면이 보낸 「자리:패」 셋. 꼴이 틀리면 없는 것으로 봅니다."""
+    draw = (topic or {}).get("tarot")
+    if not isinstance(draw, str) or not re.fullmatch(r"[0-4]:(?:[0-9]|1[0-9]|2[01])(?:,[0-4]:(?:[0-9]|1[0-9]|2[01])){2}", draw):
+        return None
+    slots, cards = zip(*(tuple(map(int, p.split(":"))) for p in draw.split(",")))
+    if len(set(cards)) != 3 or len(set(slots)) != 3:
+        return None
+    arc = json.loads((SEED / "major-arcana.json").read_text("utf8"))
+    return [(place, arc[n]) for place, n in zip(("현재", "걸림돌", "다음 선택"), cards)]
+
+
+def ch_tarot(x: Facts, cards):
+    f = x.f
+    now = x.now_decade()
+    g_next = _g(ten_god(year_gz(f.year_num + 1)[0], f.day_gan))
+    (p1, c1), (p2, c2), (p3, c3) = cards
+    ps = ["그대가 뽑은 세 장을 그대 글자에 대겠소. 패는 물음을 비추는 거울이고, 글자는 그 거울을 거는 벽이오."]
+    ps.append(f"**{p1} — {c1['name']}**({c1['symbol']}). " + (f"지금 그대가 지나는 10년은 {DECADE[now['group']]}이오. 이 패는 그 칸 안에서 그대가 서 있는 자세를 보여 주오." if now else "아직 첫 10년에 들어서기 전이라, 이 패는 그대가 출발선에서 서 있는 자세를 보여 주오."))
+    block = (f"{GW[x.missing[0]]}이 글자에 없다는 것" if x.missing else f"{GW[x.top]}이 {x.grp[x.top]}자로 넘친다는 것")
+    ps.append(f"**{p2} — {c2['name']}**({c2['symbol']}). 그대 글자에서 이 패와 맞닿는 자리는 {block}이오. 걸림돌은 바깥이 아니라 그 자리에서 자라오.")
+    key = len(ps)
+    ps.append(f"**{p3} — {c3['name']}**({c3['symbol']}). 내년 {f.year_num + 1}년은 그대에게 **{GW[g_next]}**이 드는 해요. 이 패의 뜻을 그 해의 기운으로 쓰시오 — " + YEAR[g_next])
+    ps.append("패는 앞날을 정하지 않소. 같은 물음을 다시 뽑으면 다른 패가 나올 수 있고, 글자는 그대로요. 둘이 같은 쪽을 가리키는 대목만 붙잡으시오.")
+    return dict(id="tarot", free=True, title="세 장의 패와 내 글자", paragraphs=ps, key=key, key_q="내가 뽑은 「다음 선택」 패는 무엇을 말하나?",
+                source="근거 · 손님이 뽑은 메이저 아르카나 세 장 · " + " / ".join(f"{p} {c['name']}" for p, c in cards) + f" · 세운 {year_gz(f.year_num + 1)}",
+                question="내가 뽑은 세 장은 지금 내게 무엇을 말하나?")
+
+
+def ch_sign(x: Facts):
+    f = x.f
+    signs = [s for s in (f.sun_signs or []) if s in SIGN]
+    if not signs:
+        return None
+    me = ELEMENT_OF_GAN[f.day_gan]
+    if len(signs) == 1:
+        s = signs[0]
+        ps = [f"그대 태양 별자리는 **{s}**요 — {SIGN[s][1]}."]
+    else:
+        ps = [f"태어난 시를 몰라 그대는 **{signs[0]}**와 **{signs[1]}**의 경계에 있소. 둘 다 적겠소 — {SIGN[signs[0]][1]}, 그리고 {SIGN[signs[1]][1]}."]
+    s = signs[0]
+    key = len(ps)
+    if SIGN_MATCH[SIGN[s][0]] == me:
+        ps.append(f"사주가 본 그대는 「{DAY[f.day_gan]['tag']}」이오. 별자리의 {SIGN[s][0]}과 일간의 {me}가 **같은 쪽**을 비추오. 두 거울이 겹치는 이 결이 그대의 큰 줄기요 — 남들이 그대를 떠올릴 때 먼저 보이는 얼굴이 이것이오.")
+    else:
+        ps.append(f"사주가 본 그대는 「{DAY[f.day_gan]['tag']}」이오. 별자리는 {SIGN[s][1]}을, 일간은 다른 면을 말하오 — **두 거울이 다른 쪽**을 비추오. 그대는 밖에서는 별자리의 얼굴로, 혼자일 때는 일간의 얼굴로 사는 사람이오. 남들이 그대를 두 사람처럼 느끼는 까닭이 여기 있소.")
+    ps.append("별자리는 태어난 날의 해 자리이고, 사주는 해·달·날·시의 여덟 글자요. 같은 사람을 다른 창으로 본 것이라, 겹치는 데는 굳고 갈리는 데는 그대가 고르는 자리요.")
+    return dict(id="sign", free=True, title="태양 별자리와 사주가 겹치는 자리", paragraphs=ps, key=key, key_q="별자리와 사주는 나를 같은 사람으로 보나?",
+                source=f"근거 · 태양 별자리 {' · '.join(signs)}(절기로 셈) · 일간 {f.day_gan}({me})",
+                question="별자리와 사주가 말하는 나는 같은 사람인가?")
+
+
+def picked(concern: str, lens_id: str, topic) -> dict:
+    """손님이 직접 고른 것 — 상황 답(검증된 선택지만) · 그림. 자유 입력은 받지 않습니다."""
+    out = {"answers": [], "visual": None}
+    if not isinstance(topic, dict):
+        return out
+    try:
+        from .reading_context import answers
+        out["answers"] = [r["label"] for r in answers(concern, lens_id, topic)]
+    except Exception:
+        out["answers"] = []
+    vid = topic.get("visual")
+    if vid:
+        try:
+            vs = json.loads((SEED / "counselor-visuals.json").read_text("utf8")).get(lens_id) or {}
+            opt = next((o for o in vs.get("options", []) if o["id"] == vid), None)
+            if opt:
+                out["visual"] = (vs.get("title", ""), opt["label"])
+        except (OSError, ValueError, KeyError):
+            pass
+    return out
+
+
+def ch_choice(x: Facts, concern: str, pick: dict):
+    labels = list(pick["answers"]) + ([pick["visual"][1]] if pick["visual"] else [])
+    if not labels:
+        return None
+    ps = ["그대가 직접 고른 답부터 놓겠소 — " + " · ".join(f"「{l}」" for l in labels) + "."]
+    if pick["visual"]:
+        ps.append(f"「{pick['visual'][0]}」에 그대는 **「{pick['visual'][1]}」**을 골랐소. 그것이 지금 그대가 가장 먼저 쥐고 싶은 것이오.")
+    ps.append(f"그 답들이 {CONCERN_NAME[concern]} 고민에서 그대가 지금 서 있는 자리요. 그대 글자는 그 자리에서 **{GW[x.top]}**부터 움직이는 사람이라 했소 — " + TOP[x.top])
+    ps.append("고른 답과 글자가 같은 쪽을 가리키면 그 대목을 그대 얘기로 읽고, 다르면 **답을 먼저 믿으시오**. 글자는 타고난 결이고, 답은 그대의 지금이오.")
+    return dict(id="choice", title="내가 고른 답을 글자에 대면", paragraphs=ps,
+                source="근거 · 손님이 고른 선택지 " + " · ".join(labels) + f" · 가장 많은 기운 {x.top} {x.grp[x.top]}자",
+                question="내가 고른 답은 내 사주와 같은 쪽을 가리키나?")
+
+
+SHADOW_AT = {
+ "money": "돈에서는 이 그림자가 **급할 때 혼자 정하고 나중에 셈을 맞추는** 꼴로 드러나오.",
+ "work": "일에서는 이 그림자가 **다 떠안고 나서 한꺼번에 지치는** 꼴로 드러나오.",
+ "love": "연애에서는 이 그림자가 **서운함을 말하지 않고 쌓아 두는** 꼴로 드러나오.",
+ "people": "사람 사이에서는 이 그림자가 **한 사람에게 맞추느라 다른 사람을 놓치는** 꼴로 드러나오.",
+ "dir": "갈 길에서는 이 그림자가 **정해 놓고도 처음부터 다시 따지는** 꼴로 드러나오.",
+ "health": "몸과 마음에서는 이 그림자가 **괜찮다고 말하며 쉬는 날을 미루는** 꼴로 드러나오.",
+ "real_estate": "집과 문서에서는 이 그림자가 **급한 마음에 확인을 건너뛰는** 꼴로 드러나오.",
+}
+CH_GROUPS = {"love": None, "money": ("재성",), "work": ("관성", "식상"), "people": ("비겁", "인성"),
+             "rhythm": ("인성",), "dir": None, "estate": ("인성", "재성")}
+
+
+def concern_line(x: Facts, ch: dict, concern: str):
+    """물은 고민에 따라 **장마다 한 줄**이 갈립니다 — 그 고민의 칸으로 이 장을 다시 셉니다."""
+    f, name, cid = x.f, CONCERN_NAME[concern], ch["id"]
+    mine = domain_groups(x, concern)
+    if cid == "shadow":
+        return SHADOW_AT[concern]
+    if cid == "map":
+        ds = [d for d in x.decades() if d["group"] in mine and d["end"] >= f.year_num]
+        if ds:
+            return f"그대가 물은 {name} 칸이 10년 단위로 켜지는 구간은 " + ", ".join(f"**{d['age']}살({d['year']}년)**" for d in ds[:3]) + "에 시작하오."
+        return f"앞으로의 10년 단위 흐름에서 그대가 물은 {name} 칸이 통째로 켜지는 구간은 없소. 그 칸은 해마다의 바람으로 움직이오."
+    if cid == "year":
+        lit = {h["year"] for h in x.years(mine, span=2)}
+        a, b = f.year_num in lit, (f.year_num + 1) in lit
+        return (f"그대가 물은 {name} 칸으로 보면 — " + ("올해와 내년이 **둘 다** 켜지는 해요." if a and b else
+                f"**올해({f.year_num}년)**가 켜지는 해이고 내년은 쉬어 가는 해요." if a else
+                f"올해는 조용하고 **내년({f.year_num + 1}년)**에 켜지오." if b else "올해도 내년도 그 칸이 켜지지 않소. 준비하는 두 해로 쓰시오."))
+    if cid == "move":
+        lit = {h["year"] for h in x.years(mine)}
+        both = [r for r in ch.get("rows", []) if r[0] in lit]
+        if both:
+            return f"자리가 움직이는 해 가운데 그대가 물은 {name} 칸도 함께 켜지는 해는 **" + ", ".join(f"{y}년" for y, *_ in both) + "**이오. 그해의 움직임은 그 고민과 이어져 있소."
+        return f"자리가 움직이는 해와 그대가 물은 {name} 칸이 켜지는 해는 겹치지 않소. 움직임과 그 고민을 따로 다루시오."
+    if cid in CH_GROUPS:
+        g = CH_GROUPS[cid] or ((x.partner,) if cid == "love" else (x.top,))
+        lit = {h["year"] for h in x.years(mine)}
+        both = [h for h in x.years(g) if h["year"] in lit and set(g) != set(mine)]
+        if both:
+            return (f"그대가 물은 {name} 칸과 이 장의 칸이 **함께 켜지는 해**는 " + ", ".join(f"{h['year']}년({h['age']}살)" for h in both[:3])
+                    + "이오. 두 고민이 한 해에 겹치니, 그해에는 한쪽을 먼저 정하고 움직이시오.")
+        return f"그대가 물은 {name} 칸과 이 장의 칸이 한 해에 함께 켜지는 일은 앞으로 열 해 안에 없소. 두 고민을 한꺼번에 풀려 하지 말고, 켜지는 해마다 하나씩 다루시오."
+    return None
+
+
+def chosen_action(f, lens_id: str, concern: str, topic):
+    """손님이 고른 답(다섯째 물음 · 연락 안 함 같은 우선순위)에서 나온 **할 일** — 고른 답이 정합니다."""
+    if not isinstance(topic, dict):
+        return None
+    try:
+        from .reading_context import ReadingContext
+        from .character_speech import render as say
+        ctx = ReadingContext(f, lens_id, concern, topic)
+        if ctx.action_source != "answers":
+            return None
+        return say(ctx.action, lens_id, concern, f.sex), say(ctx.review, lens_id, concern, f.sex) if ctx.review else ""
+    except Exception:
+        return None
+
+
+def ch_week(act):
+    action, review = act
+    ps = [action] + ([f"해 본 뒤 볼 것 — {review}"] if review else [])
+    return dict(id="week", free=True, voiced=True, title="내가 고른 답에서 나온 이번 주 한 가지", paragraphs=ps,
+                source="근거 · 손님이 직접 고른 답(이 대목은 사주 계산이 아니라 고른 답이 정합니다)",
+                question="내가 고른 상황에서 이번 주에 할 한 가지는?")
+
+
 # 캐릭터마다 먼저 펴는 장
 LENS_FIRST = {
  "pungun": "work", "baegun": "rhythm", "cheongam": "move", "sigye": "map", "eunbyeol": "people",
@@ -689,17 +904,43 @@ LENS_FIRST = {
 }
 
 
-def chapters(f, lens_id: str, concern: str) -> list:
-    """차례 — 무료(self · 핵심) 다음에 잠기는 장."""
+def chapters(f, lens_id: str, concern: str, topic=None) -> list:
+    """차례 — 무료(self · 핵심) 다음에 잠기는 장. 손님이 고른 것(패 · 별자리 · 답 · 그림)이 있으면 그 장이 앞에 섭니다."""
     x = Facts(f)
     core = CORE[concern](x)
+    pick = picked(concern, lens_id, topic)
+    if pick["answers"] or pick["visual"]:
+        lead = pick["answers"][0] if pick["answers"] else pick["visual"][1]
+        core = {**core, "paragraphs": [f"그대가 고른 「{lead}」 자리에서 보겠소."] + core["paragraphs"],
+                "key": (core["key"] + 1) if core.get("key") is not None else None}
+    special = []
+    cards = read_tarot(topic) if lens_id == "paeseon" else None
+    if cards:
+        special.append(ch_tarot(x, cards))
+    if lens_id == "seoyeok":
+        sg = ch_sign(x)
+        if sg:
+            special.append(sg)
+    ch = ch_choice(x, concern, pick)
+    if ch:
+        special.append(ch)
+    act = chosen_action(f, lens_id, concern, topic)
+    if act:
+        special.insert(0, ch_week(act))
     rest = {c["id"]: c for c in (ch_shadow(x), ch_when(x, concern), ch_map(x), ch_year(x),
                                  ch_love(x), ch_money(x), ch_work(x), ch_people(x), ch_rhythm(x), ch_dir(x), ch_move(x))
             if c["id"] != core["id"]}
     first = LENS_FIRST.get(lens_id)
     order = ["when"] + ([first] if first and first in rest and first != "when" else [])
     order += [k for k in ("map", "shadow", "love", "money", "work", "people", "year", "move", "rhythm", "dir") if k in rest and k not in order]
-    return [ch_self(x), core] + [rest[k] for k in order], x
+    tail = []
+    for k in order:
+        c = rest[k]
+        line = concern_line(x, c, concern)
+        if line:
+            c = {**c, "paragraphs": c["paragraphs"] + [line]}
+        tail.append(c)
+    return [ch_self(x), core] + special + tail, x
 
 
 # ══════════════════════════════════════════════════════════
@@ -775,9 +1016,9 @@ def sid(*parts) -> str:
     return VERSION + ":" + hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest()[:20]
 
 
-def hook(f, lens_id: str, concern: str, you: str = "그대", misses: int = 0) -> list:
+def hook(f, lens_id: str, concern: str, you: str = "그대", misses: int = 0, topic=None) -> list:
     """첫풀이 네 마디 — 그대라는 사람 · 고민의 핵심 · 켜지는 해 · 아직 안 꺼낸 이야기."""
-    chs, x = chapters(f, lens_id, concern)
+    chs, x = chapters(f, lens_id, concern, topic)
     me, core = chs[0], chs[1]
     when = next(c for c in chs if c["id"] == "when")
     segs = []
@@ -857,32 +1098,37 @@ def _when_lines(when: dict, concern: str):
             "그해가 겉으로 켜지는지 속으로 켜지는지는 상세 풀이에서 짚겠소."]
 
 
-def first_portrait(f, lens_id: str, concern: str, you: str = "그대") -> dict:
+def first_portrait(f, lens_id: str, concern: str, you: str = "그대", topic=None) -> dict:
     """첫 화면(LongPortrait) — 그대라는 사람 · 고민의 핵심(한 줄 가림) · 켜지는 해 · 남는 물음 · 값을 치르면 열리는 것."""
     from . import lens as lens_mod
-    chs, x = chapters(f, lens_id, concern)
+    chs, x = chapters(f, lens_id, concern, topic)
     me, core = chs[0], masked(chs[1])
     when = next(c for c in chs if c["id"] == "when")
-    locked = chs[2:]
+    locked = [c for c in chs[2:] if not c.get("free")]
     out = []
     p, b = _lines(me["paragraphs"], lens_id, you)
     out.append(dict(section="한눈에 보는 나", title=DAY[f.day_gan]["tag"], paragraphs=p, highlight=b[0] if b else ""))
     p, b = _lines(core["paragraphs"], lens_id, you)
     out.append(dict(section=CONCERN_NAME[concern], title=core["title"], paragraphs=p,
                     highlight=b[0] if b else "", question=core.get("key_q") or core["question"]))
+    for sp_ in [c for c in chs[2:] if c.get("free")]:
+        m = masked(sp_)
+        p, b = _lines(m["paragraphs"], lens_id, you)
+        out.append(dict(section="이 상담자의 자리", title=sp_["title"], paragraphs=p, highlight=b[0] if b else "", question=sp_.get("key_q")))
     p, b = _lines(_when_lines(when, concern), lens_id, you)
     out.append(dict(section="켜지는 해", title=f"{CONCERN_NAME[concern]} 칸이 켜지는 해", paragraphs=p,
                     highlight=b[0] if b else "", question=when["question"]))
     name = lens_mod.public(lens_id)["name"]
     result = plain(_voice(_bold(f"{name}의 상세 풀이는 {len(chs) - 1}장이오. 위에서 가려 둔 한 줄과 아래 물음에, 그대의 글자로 답하오. 잠긴 물음마다 앞머리는 이미 셈해 두었소."), lens_id, you))
     offer = dict(result=result, questions=[dict(question=core.get("key_q") or core["question"], answer=plain(_voice(_bold("위에서 가려 둔 그 한 줄이오."), lens_id, you)))]
+                 + [dict(question=c["key_q"], answer=plain(_voice(_bold("위에서 가려 둔 그 한 줄이오."), lens_id, you))) for c in chs[2:] if c.get("free") and c.get("key_q")]
                  + [dict(question=c["question"], answer=plain(_voice(_bold(hint(c, x, concern)), lens_id, you))) for c in locked][:7])
     return dict(state="ready", progress=1, chapters=out, question=core.get("key_q") or core["question"],
                 chars=sum(len(t) for c in out for t in c["paragraphs"]), offer=offer, engine=VERSION)
 
 
-def paid_portrait(f, lens_id: str, concern: str, you: str = "그대") -> dict:
-    chs, _ = chapters(f, lens_id, concern)
+def paid_portrait(f, lens_id: str, concern: str, you: str = "그대", topic=None) -> dict:
+    chs, _ = chapters(f, lens_id, concern, topic)
     out = []
     for c in chs:
         p, b = _lines(c["paragraphs"] + list(c.get("items") or []), lens_id, you)
@@ -891,12 +1137,12 @@ def paid_portrait(f, lens_id: str, concern: str, you: str = "그대") -> dict:
                 chars=sum(len(t) for c in out for t in c["paragraphs"]), engine=VERSION)
 
 
-def report(f, chart_id: str, lens_id: str, tier: str, concern: str, you: str = "그대") -> dict:
+def report(f, chart_id: str, lens_id: str, tier: str, concern: str, you: str = "그대", topic=None) -> dict:
     """리포트 — 무료는 그대라는 사람 · 고민의 핵심, 나머지는 잠그고 **실제 첫 문장**과 남는 물음을 냅니다."""
     from . import lens as lens_mod
     from .report import report_id
     from .rule_chapters import chart as chart_table
-    chs, x = chapters(f, lens_id, concern)
+    chs, x = chapters(f, lens_id, concern, topic)
     price = lens_mod.public(lens_id).get("price") or 0
     open_all = tier != "free" or not price
     cuts = [dict(id="chart", title="계산한 사주", reader_title="계산한 사주", html=chart_table(f), reader_html=chart_table(f),
@@ -904,11 +1150,11 @@ def report(f, chart_id: str, lens_id: str, tier: str, concern: str, you: str = "
     locked = []
     for i, ch in enumerate(chs):
         html = render(ch, lens_id, you)
-        if not open_all and i == 1:
+        if not open_all and (i == 1 or ch.get("free")):
             html = render(masked(ch), lens_id, you)
-        if open_all or i < 2:
+        if open_all or i < 2 or ch.get("free"):
             cuts.append(dict(id=ch["id"], title=ch["title"], reader_title=ch["title"], html=html, reader_html=html,
-                             source=escape(ch["source"]), fold=False, statement_id=sid(ch["id"], html)))
+                             source=escape(ch["source"]), fold=False, statement_id=sid(ch["id"], html), insight=True))
             continue
         first = plain(render(ch, lens_id, you, limit=1))
         first = first if len(first) <= 120 else first[:118].rsplit(" ", 1)[0] + " …"
@@ -917,6 +1163,21 @@ def report(f, chart_id: str, lens_id: str, tier: str, concern: str, you: str = "
                            reader_deliverable=plain(_voice(_bold(hint(ch, x, concern)), lens_id, you)),
                            chars=len(plain(html)), included_in_subscription=True,
                            need_tier="one"))
-    return dict(report_id=report_id(chart_id, lens_id, tier, concern), chart_id=chart_id, lens=lens_mod.public(lens_id),
+    try:
+        from .reading_context import answers as _answers
+        rows = _answers(concern, lens_id, topic if isinstance(topic, dict) else None)
+    except Exception:
+        rows = []
+    basis = dict(version=VERSION, title="이번 풀이에 반영한 정보",
+                 birth="태어난 연·월·일" + ("·시간" if f.hour_known else " · 시간 제외(여섯 글자로 셈)"),
+                 timing=f"올해 {f.year_num}년({year_gz(f.year_num)}) · 지금 {f.age}살 기준",
+                 answers=[r["label"] for r in rows], input_answers=rows,
+                 perspective=lens_mod.get(lens_id).get("specialty") or "",
+                 scope="일간·십신(보이는 글자로 셈)·강약·용신·대운·세운·신살로 셉니다. 일이 생긴다고 말하지 않고, 힘이 실리는 때와 결을 말합니다.",
+                 role_evidence=[c["source"] for c in chs[:2]],
+                 limitations=(["태어난 시를 몰라 시주를 셈에서 뺐습니다."] if not f.hour_known else []) + ["질병·투자 시점·상대의 속마음은 말하지 않습니다."])
+    return dict(report_id=report_id(chart_id, lens_id, tier, concern), chart_id=chart_id, lens=lens_mod.public(lens_id), reading_basis=basis,
                 tier=tier, concern=concern, cuts=cuts, locked=locked, sells=bool(price), extra_error=None,
-                engine=VERSION, inline_after=None if open_all else chs[1]["id"])
+                engine=VERSION, inline_after=None if open_all else chs[1]["id"],
+                practice=next((dict(action=c["paragraphs"][0], review=(c["paragraphs"][1].split(" — ", 1)[1] if len(c["paragraphs"]) > 1 else ""),
+                                    source_kind="selected_answers", steps=[], suggestion_available=True) for c in chs if c["id"] == "week"), None))

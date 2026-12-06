@@ -2447,5 +2447,12 @@ def _src_you(src: str) -> str:
 def build_report(f, chart_id: str, lens_id: str, tier: str, concern: str,
                  axis4: Optional[str] = None, extras: Optional[dict] = None,
                  name: str = "") -> dict:
+    # ★ 기본은 셈으로 짓는 풀이(engine/insight) — 바깥 글쓰기 경로는 명시적으로 켰을 때만.
+    from . import insight
+    if not insight.use_authored():
+        from . import lens as lens_mod
+        return insight.report(f, chart_id, lens_id, tier, concern,
+                              you=lens_mod.you_word(lens_id, name, getattr(f, "sex", None)),
+                              topic=(extras or {}).get("topic"))
     from .authored_reading import build
     return build(f,chart_id,lens_id,tier,concern,axis4,extras,name)

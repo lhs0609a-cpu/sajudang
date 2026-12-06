@@ -229,6 +229,8 @@ export interface HookResponse {
 
 /* ── 리포트 ─────────────────────────────────────────────── */
 export interface ReportCut {
+  /** 셈으로 지은 풀이(engine/insight)의 장 */
+  insight?: boolean;
   reader_html?: string;
   reader_title?: string;
   reader_summary?: string;

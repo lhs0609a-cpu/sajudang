@@ -189,7 +189,8 @@ def post_report(req: ReportRequest) -> ReportResponse:
         from engine import insight
         f = Features(**raw)
         data = insight.report(f, req.chart_id, req.lens_id, tier, req.concern,
-                              you=lens_mod.you_word(req.lens_id, req.name, raw.get("sex")))
+                              you=lens_mod.you_word(req.lens_id, req.name, raw.get("sex")),
+                              topic=(req.extras or {}).get("topic"))
         for cut in data["locked"]:
             cut["need_tier_name"] = payments.TIER_NAME[cut["need_tier"]]
         from engine.rule_reading import NAMES

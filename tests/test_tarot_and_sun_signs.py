@@ -25,6 +25,7 @@ def test_same_draw_and_birth_sign_in_both_readings(monkeypatch):
     monkeypatch.setattr(portrait.store,"get_json",lambda _:None)
     monkeypatch.setattr(portrait.store,"set_json",lambda *args,**kwargs:None)
     monkeypatch.setenv("OPENAI_API_KEY","test")
+    monkeypatch.setenv("SAJU_READING_ENGINE", "authored")  # 바깥 글쓰기 경로를 재는 검사
     def capture(writer,key,packet):
         captured.append(packet)
         portrait.active.remove(key)
