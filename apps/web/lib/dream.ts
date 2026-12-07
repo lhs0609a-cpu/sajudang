@@ -49,8 +49,34 @@ export function dreamPosts(): DreamPost[] {
   if (cache) return cache;
   const files = fs.existsSync(DIR)
     ? fs.readdirSync(DIR).filter((f) => /^[a-z0-9][a-z0-9-]*\.md$/.test(f)) : [];
-  cache = files.map(parse).sort((a, b) => b.date.localeCompare(a.date));
+  cache = files.map(parse).sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
   return cache;
+}
+
+/** 목록 한 쪽에 서는 글 수. 꿈 글이 수천 편이라 쪽을 나눕니다 — `/dream/p/2` … */
+export const DREAM_PAGE_SIZE = 60;
+
+export function dreamPageCount(): number {
+  return Math.max(1, Math.ceil(dreamPosts().length / DREAM_PAGE_SIZE));
+}
+
+export function dreamPage(n: number): DreamPost[] {
+  return dreamPosts().slice((n - 1) * DREAM_PAGE_SIZE, n * DREAM_PAGE_SIZE);
+}
+
+/**
+ * 「다른 꿈 글」 — 목록에서 가까이 선 글 가운데 같은 고민을 먼저 셋.
+ * 글마다 다른 곳을 가리켜야 수천 장이 서로 이어집니다 (한 곳만 가리키면 나머지는 고아요).
+ */
+export function dreamRelated(post: DreamPost, n = 3): DreamPost[] {
+  const all = dreamPosts();
+  const at = all.findIndex((p) => p.slug === post.slug);
+  const near = all.map((p, i) => ({ p, d: Math.abs(i - at) }))
+    .filter((x) => x.p.slug !== post.slug).sort((a, b) => a.d - b.d);
+  const same = near.filter((x) => x.p.concern === post.concern).slice(0, n).map((x) => x.p);
+  if (same.length >= n) return same;
+  const seen = new Set(same.map((p) => p.slug));
+  return [...same, ...near.filter((x) => !seen.has(x.p.slug)).map((x) => x.p)].slice(0, n);
 }
 
 export function dreamPost(slug: string): DreamPost | undefined {

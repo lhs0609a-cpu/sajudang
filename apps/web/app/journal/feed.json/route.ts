@@ -5,5 +5,6 @@ export const dynamic = "force-static";
 
 export function GET(): Response {
   return Response.json(
-    journalPosts().map((p) => ({ slug: p.slug, title: p.title, desc: p.desc })));
+    // 대문은 석 줄만 씁니다. 글이 수천 편이라 전부 실으면 대문이 메가바이트를 받아 가오.
+    journalPosts().slice(0, 12).map((p) => ({ slug: p.slug, title: p.title, desc: p.desc })));
 }

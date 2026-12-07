@@ -58,3 +58,6 @@ apps/web/.next-*/
 *.pack.gz_
 *.pack.gz.old
 *.pack
+
+# 읽을거리 초안 — 올리면 content/ 로 옮겨 갑니다 (tools/journal_stage.py)
+work/journal-stage/

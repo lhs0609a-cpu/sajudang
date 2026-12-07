@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Shell from "@/components/Shell";
 import JournalCTA from "@/components/JournalCTA";
-import { CONCERN_LABEL, journalPost, journalPosts } from "@/lib/journal";
+import { CONCERN_LABEL, journalPost, journalPosts, journalRelated } from "@/lib/journal";
 import { OG_BASE, OG_IMAGE, SITE, SITE_BRAND, twitterCard } from "@/lib/site";
 
 /** KST 자정 — 날짜만 적으면 UTC 로 읽혀 한국에서는 아홉 시간 어긋납니다. */
@@ -44,7 +44,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export default function JournalPostPage({ params }: { params: { slug: string } }) {
   const post = journalPost(params.slug);
   if (!post) notFound();
-  const others = journalPosts().filter((p) => p.slug !== post.slug).slice(0, 3);
+  const others = journalRelated(post);
   const here = `${SITE}/journal/${post.slug}`;
   /*
    * 기계가 읽는 글머리 (docs/15 §8).

@@ -130,6 +130,37 @@ export function journalPost(slug: string): JournalPost | undefined {
   return journalPosts().find((p) => p.slug === slug);
 }
 
+/**
+ * 목록 한 쪽에 서는 글 수. 글이 수천 편이라 한 장에 다 그리면 목록 화면이
+ * 메가바이트가 되고 손님은 끝을 못 봅니다. 쪽 주소는 `/journal/p/2` …
+ */
+export const JOURNAL_PAGE_SIZE = 60;
+
+export function journalPageCount(): number {
+  return Math.max(1, Math.ceil(journalPosts().length / JOURNAL_PAGE_SIZE));
+}
+
+/** n 쪽 (1부터). 없는 쪽이면 빈 배열이오. */
+export function journalPage(n: number): JournalPost[] {
+  return journalPosts().slice((n - 1) * JOURNAL_PAGE_SIZE, n * JOURNAL_PAGE_SIZE);
+}
+
+/**
+ * 「다른 글」 — 같은 고민에서 번호가 가까운 글 셋.
+ * 전에는 모든 글이 가장 새 글 셋을 가리켜, 글이 늘자 수천 장이 같은 세 곳만
+ * 잇고 나머지는 어디서도 안 이어졌습니다. 번호 이웃으로 고르면 글마다 다른
+ * 곳을 가리키고, 모든 글이 누군가에게서 이어집니다.
+ */
+export function journalRelated(post: JournalPost, n = 3): JournalPost[] {
+  const pool = journalPosts().filter((p) => p.slug !== post.slug);
+  const near = (list: JournalPost[]) =>
+    [...list].sort((a, b) => Math.abs(a.no - post.no) - Math.abs(b.no - post.no) || a.no - b.no);
+  const same = near(pool.filter((p) => p.concern === post.concern)).slice(0, n);
+  if (same.length >= n) return same;
+  const seen = new Set(same.map((p) => p.slug));
+  return [...same, ...near(pool.filter((p) => !seen.has(p.slug)))].slice(0, n);
+}
+
 export const CONCERN_LABEL: Record<JournalConcern, string> = {
   money: "돈", work: "일", love: "사랑", people: "사람", dir: "방향",
   health: "몸", real_estate: "부동산",

@@ -29,3 +29,9 @@
 .journal-teaser li b {font:600 15px/1.55 var(--serif),serif;color:#f6eae4}
 .journal-teaser li span {font:400 13px/1.65 var(--sans);color:#c5b5b3}
 .journal-more {display:inline-block;padding:10px 2px;min-height:44px;box-sizing:border-box;font:400 14px/1.6 var(--sans)}
+
+/* 쪽 나누기 — 글이 수천 편이라 목록을 60편씩 끊습니다 (components/JournalList) */
+.journal-pager {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:28px 0 8px;font-size:15px}
+.journal-pager a,.journal-pager b {display:inline-block;min-width:36px;padding:7px 10px;border-radius:8px;text-align:center}
+.journal-pager a {color:#f1d0c1;text-underline-offset:3px}
+.journal-pager b {background:rgba(241,208,193,.14);color:#fff}

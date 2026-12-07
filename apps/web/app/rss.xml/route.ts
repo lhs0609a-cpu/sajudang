@@ -25,6 +25,8 @@ import { journalPosts } from "@/lib/journal";
  *   피드는 문 앞에 세우는 안내판이라 닫은 자리를 여기 적으면 안 됩니다.
  *   목록은 `lib/site.PUBLIC_PAGES` 한 벌에서 받습니다.
  */
+const RSS_POSTS = 50;
+
 function esc(s: string): string {
   return s
     .replace(/&/g, "&amp;")
@@ -52,7 +54,9 @@ export async function GET(): Promise<Response> {
   }).join("\n");
 
   // 읽을거리 글 — 새 글이 앞에. pubDate 는 글머리에 적힌 쓴 날이오.
-  const posts = journalPosts().map((p) => {
+  // ★ 새 글 RSS_POSTS 편만 싣습니다. 수천 편을 한 피드에 부으면 읽는 쪽이 피드를
+  //   스팸으로 봅니다 (docs/44 §4). 전 글의 길은 사이트맵이 맡습니다.
+  const posts = journalPosts().slice(0, RSS_POSTS).map((p) => {
     const url = `${SITE}/journal/${p.slug}`;
     return [
       "    <item>",

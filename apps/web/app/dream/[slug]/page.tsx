@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Shell from "@/components/Shell";
 import DreamCTA from "@/components/DreamCTA";
 import { CONCERN_LABEL } from "@/lib/journal";
-import { dreamPost, dreamPosts } from "@/lib/dream";
+import { dreamPost, dreamPosts, dreamRelated } from "@/lib/dream";
 import { OG_BASE, SITE, SITE_BRAND, twitterCard } from "@/lib/site";
 
 /** 없는 주소는 404. 글 폴더에 있는 것만 굽습니다. */
@@ -32,6 +32,7 @@ export default function DreamPostPage({ params }: { params: { slug: string } }) 
   const post = dreamPost(params.slug);
   if (!post) notFound();
   const here = SITE + "/dream/" + post.slug;
+  const others = dreamRelated(post);
   const org = { "@type": "Organization", "@id": SITE + "/#org", name: SITE_BRAND, url: SITE + "/" };
   const ld = {
     "@context": "https://schema.org",
@@ -60,6 +61,18 @@ export default function DreamPostPage({ params }: { params: { slug: string } }) 
         </header>
         <div className="journal-body" dangerouslySetInnerHTML={{ __html: post.html }} />
         <DreamCTA concern={post.concern} ask={post.ask} />
+        {others.length > 0 && (
+          <nav className="journal-more-list" aria-label="다른 꿈 글">
+            <h2>다른 꿈 글</h2>
+            <ul className="journal-list">
+              {others.map((p) => (
+                <li key={p.slug}>
+                  <Link href={"/dream/" + p.slug}><b>{p.title}</b><span>{p.desc}</span></Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <p className="journal-back"><Link href="/dream">꿈 글 목록</Link></p>
       </article>
     </Shell>
