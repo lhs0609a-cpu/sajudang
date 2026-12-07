@@ -121,3 +121,33 @@ def test_첫화면은_핵심_한_줄을_가리고_값을_치르면_연다(lens_i
             key = re.sub(r"\*\*", "", chs[1]["paragraphs"][chs[1]["key"]])
             piece = max(re.split(r"그대[가-힣]?", key), key=len).strip()[:8]
             assert piece in body, (lens_id, concern, piece)
+
+
+@pytest.mark.parametrize("lens_id", LENSES)
+def test_호칭이_두_번_겹치지_않는다(lens_id):
+    """「자네의 자네의 기운 칸」 — 고민 이름에 호칭을 넣어 두면 문장 틀의 호칭과 겹칩니다 (2026-12-07 배포본)."""
+    you = lens.you_word(lens_id)
+    dup = re.compile(r"(그대|자네|당신|손님|너)(의)?\s+\1")
+    for concern in lens.view(lens_id)["concerns"]:
+        for f in FEATS:
+            for paid in (False, True):
+                doc = (insight.paid_portrait if paid else insight.first_portrait)(f, lens_id, concern, you, None)
+                for ch in doc["chapters"]:
+                    for p in ch["paragraphs"]:
+                        t = TAG.sub("", p)
+                        assert not dup.search(t), (lens_id, concern, t[:120])
+
+
+def test_이름씨_해가_말투를_탄다():
+    """「들어오는 해요」 — 하게·합쇼·반말 손님에게 하오체/해요체로 새던 자리 (2026-12-07 배포본)."""
+    bad = re.compile(r"\s해요[.,]")
+    for lens_id in LENSES:
+        if lens.view(lens_id).get("voice") in ("hao", "haeyo"):
+            continue
+        you = lens.you_word(lens_id)
+        for concern in lens.view(lens_id)["concerns"]:
+            for f in FEATS:
+                doc = insight.paid_portrait(f, lens_id, concern, you, None)
+                for ch in doc["chapters"]:
+                    for p in ch["paragraphs"]:
+                        assert not bad.search(TAG.sub("", p)), (lens_id, p[:120])

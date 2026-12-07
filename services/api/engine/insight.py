@@ -612,7 +612,7 @@ CORE = {"love": ch_love, "money": ch_money, "work": ch_work, "people": ch_people
 SCORE_WORD = {3: "가장 세게 켜지는 해 — 하늘 글자와 땅 글자가 모두 그 칸이오",
               2: "겉으로 드러나는 해 — 하늘 글자가 그 칸이오",
               1: "속에서 움직이는 해 — 땅 글자가 그 칸이라 마음과 사정이 먼저 바뀌오"}
-WHEN_WHAT = {"love": "연애", "money": "돈", "work": "일", "people": "사람", "dir": "그대 기운",
+WHEN_WHAT = {"love": "연애", "money": "돈", "work": "일", "people": "사람", "dir": "갈 길",
              "health": "쉬고 채우는 기운", "real_estate": "문서"}
 
 
@@ -997,7 +997,11 @@ def _voice(html: str, lens_id: str, you: str) -> str:
     from . import lens as lens_mod, voice as voice_mod
     from .guard import enforce
     v = lens_mod.view(lens_id).get("voice") if lens_id else None
-    return enforce(voice_mod.speak(voice_mod.address(html, you), v))
+    # 하오체 글에서 따로 선 「해요」는 늘 이름씨 해(年·日)+요 입니다. 말투 층은 이 꼴을
+    # 동사 「해요」로 보고 그대로 두어, 하게체 손님이 「들어오는 해요」를 들었소.
+    # 받침 없는 자리표시 이름씨로 말투를 태운 뒤 되돌립니다.
+    html = re.sub(r"(?<=\s)해요(?=[\s.,!?·—<)」]|$)", "하늬요", html)
+    return enforce(voice_mod.speak(voice_mod.address(html, you), v).replace("하늬", "해"))
 
 
 def render(ch: dict, lens_id: str, you: str, *, limit: int | None = None) -> str:
@@ -1146,7 +1150,7 @@ def report(f, chart_id: str, lens_id: str, tier: str, concern: str, you: str = "
     price = lens_mod.public(lens_id).get("price") or 0
     open_all = tier != "free" or not price
     cuts = [dict(id="chart", title="계산한 사주", reader_title="계산한 사주", html=chart_table(f), reader_html=chart_table(f),
-                 source=" · ".join(p["gz"] for p in x.pills), fold=False, statement_id=sid("chart", chart_id))]
+                 source=f"{f.day_gan} 일간 · " + ", ".join(p["gz"] for p in x.pills) + f" · {f.year_num}년 기준", fold=False, statement_id=sid("chart", chart_id))]
     locked = []
     for i, ch in enumerate(chs):
         html = render(ch, lens_id, you)
