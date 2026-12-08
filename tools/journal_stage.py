@@ -192,7 +192,7 @@ def load_work() -> list:
 def done_ids() -> set:
     if not STAGE.exists():
         return set()
-    return {p.stem for p in STAGE.iterdir() if p.suffix in (".md", ".skip", ".lock")}
+    return {p.stem for p in STAGE.iterdir() if p.suffix in (".md", ".skip", ".lock", ".done")}   # .done = 이미 올린 글 — 다시 내주면 같은 글이 둘이 됩니다
 
 
 def main() -> None:
