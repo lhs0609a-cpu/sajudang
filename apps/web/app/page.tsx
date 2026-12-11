@@ -14,6 +14,7 @@ import { needsGuardian } from "@/lib/biz";
 import Scene from "@/components/scene/Scene";
 import { Narration, Progress } from "@/components/Narration";
 import { CalcPanel, ManseTable, Pillars } from "@/components/Chart";
+import SajuRank from "@/components/SajuRank";
 import MemberBirthPicker from "@/components/MemberBirthPicker";
 import CounselorPicker from "@/components/CounselorPicker";
 import CounselorGuide from "@/components/CounselorGuide";
@@ -369,8 +370,7 @@ function EntryInner() {
   }
   if (step === "a6") {
     return <Shell screen="a6" title="나의 사주" onBack={back}>
-      <p className="entry-eyebrow">다른 만세력과 <b>글자가 달라</b> 당황한 적이 있어요?</p>
-      <EntryArt scene="desk" caption="태어난 순간에서, 지금의 고민으로" priority />
+      {s.features && <SajuRank f={s.features} />}
       {error && <div className="warn" role="alert"><p>{error}</p><button className="btn gh" onClick={() => go("a3")}>입력 정보 수정하기</button><button className="btn gh" disabled={busy} onClick={() => void buildChart()}>다시 계산하기</button></div>}
       {!s.features && !error && <div className="entry-loading" role="status"><span className="entry-loading-orbit" aria-hidden="true">✧</span><h1 className="conversion-title">입력한 이야기를<br/>펼치고 있어요.</h1><p>태어난 정보를 바탕으로 사주를 계산 중이에요.</p></div>}
       {s.features && <>
