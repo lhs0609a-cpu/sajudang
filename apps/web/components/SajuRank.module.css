@@ -9,3 +9,7 @@
 .card p { line-height: 1.7; }
 .card details { text-align: left; margin-top: 20px; font-size: 13px; line-height: 1.8; }
 .card summary { cursor: pointer; font-weight: 600; }
+.elements { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 20px 0; }
+.elements div { display: grid; gap: 6px; padding: 12px 2px; border: 1px solid #cbb796; border-radius: 12px; background: #fff8ed; }
+.elements span { font-size: 13px; }
+.elements b { font-size: clamp(15px, 4vw, 22px); }

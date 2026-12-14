@@ -370,7 +370,6 @@ function EntryInner() {
   }
   if (step === "a6") {
     return <Shell screen="a6" title="나의 사주" onBack={back}>
-      {s.features && <SajuRank f={s.features} />}
       {error && <div className="warn" role="alert"><p>{error}</p><button className="btn gh" onClick={() => go("a3")}>입력 정보 수정하기</button><button className="btn gh" disabled={busy} onClick={() => void buildChart()}>다시 계산하기</button></div>}
       {!s.features && !error && <div className="entry-loading" role="status"><span className="entry-loading-orbit" aria-hidden="true">✧</span><h1 className="conversion-title">입력한 이야기를<br/>펼치고 있어요.</h1><p>태어난 정보를 바탕으로 사주를 계산 중이에요.</p></div>}
       {s.features && <>
@@ -405,6 +404,8 @@ function EntryInner() {
   }
   const firstTopic=JSON.stringify(s.topicPick?.concern===s.concern && s.topicPick.lensId===s.cur ? topicAnswers(s.topicPick) : null);
   return <Shell screen="a7" title="내 사주" onBack={back}>
+    {s.features && <SajuRank f={s.features} />}
+    <h2 className="conversion-title">이제 당신의 첫풀이를 시작합니다</h2>
     <div className="entry-counselor-profile"><img src={`/char/${lens.id}/bust.webp`} width={80} height={96} alt={lens.name+' 초상'}/><div><h1>{lens.name}의 사주 미리보기</h1><p>{lens.specialty}</p></div></div>
     {s.chartId&&<p className="entry-selection">{s.name||'내 사주'} · 양력 {s.year}.{s.month}.{s.day} · {s.hourKnown?'시간 포함':'시간 미상'} · {lens.name}의 {selectedTopic?.label ?? CONCERNS.find(c=>c.id===s.concern)?.label} 풀이</p>}
 

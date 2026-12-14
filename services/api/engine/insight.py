@@ -39,7 +39,7 @@ from .constants import (CHUNG, HAP, ELEMENT_OF_GAN, ELEMENT_OF_JI, GAN, GAN_SOUN
                         JI, JI_SOUND, TEN_GOD_GROUP, ten_god)
 from .bank import josa
 
-VERSION = "insight-v2"
+VERSION = "insight-v3-personal-combinations"
 SEED = Path(__file__).resolve().parents[3] / "seed"
 
 
@@ -363,27 +363,8 @@ def domain_groups(x: Facts, concern: str):
 # 장
 # ══════════════════════════════════════════════════════════
 def ch_self(x: Facts):
-    f, d = x.f, DAY[x.f.day_gan]
-    top_n = x.grp[x.top]
-    lead = "가장 많은 것 가운데 하나" if x.top_tied else "가장 많은 것"
-    ps = [
-        f"그대 일간은 **{f.day_gan}**({GAN_SOUND[f.day_gan]}), {_io(d['img'])}. " + d["core"],
-        f"그대 {x.chars_word} 글자 가운데 {lead}은 **{GW[x.top]}**({top_n}자)이오. " + TOP[x.top],
-        STRENGTH[f.strength],
-        "속을 들여다보면 이렇소. " + d["inner"],
-        d["misread"],
-    ]
-    if x.missing:
-        g = x.missing[0]
-        ps.append(f"그리고 그대 글자 어디에도 **{GW[g]}이 하나도 없소**. " + MISSING[g])
-    ps.append(FIRST_SEEN[x.top])
-    ps.append(NEED[f.strength])
-    src = (f"근거 · 일간 {f.day_gan} · 가장 많은 기운 {x.top} {top_n}자 · "
-           f"강약 {f.strength}(태어난 달이 {'받쳐 줌' if f.deuk_ryeong else '안 받쳐 줌'}, 발밑이 {'받쳐 줌' if f.deuk_ji else '안 받쳐 줌'})"
-           + (f" · 없는 기운 {', '.join(x.missing)}" if x.missing else "")
-           + ("" if f.hour_known else " · 태어난 시를 몰라 여섯 글자로 셈"))
-    return dict(id="self", title="나라는 사람 — 겉과 속", paragraphs=ps, source=src,
-                question="남들이 모르는 내 진짜 성격은 무엇인가?")
+    from .personal_signature import portrait
+    return portrait(x)
 
 
 def ch_shadow(x: Facts):
@@ -486,10 +467,26 @@ def ch_money(x: Facts):
     else:
         ps.append("어느 한쪽으로 기울지 않아, 큰 한 방보다 꾸준함이 그대 그릇을 키우오.")
     src = f"근거 · 재성 {jae}자(정재 {x.n('정재')} · 편재 {x.n('편재')}) · 식상 {sik}자 · 비겁 {bi}자 · 강약 {f.strength}"
-    ps.append(SPEND[ELEMENT_OF_GAN[f.day_gan]])
-    first_step = "들어오는 길을 하나 더 만드는 것" if not jae else "새는 구멍을 막는 것"
-    ps.append(f"돈이 모이는 순서는 셋이오 — 들어오는 길을 늘리고, 새는 구멍을 막고, 남는 것을 칸에 묶는 것. 그대는 **{first_step}**부터요.")
-    ps.append("들어온 날 바로 떼어 두는 칸 하나를 만드시오. 그대 결에서는 의지보다 **칸**이 돈을 지키오.")
+    if jae and bi >= jae + 2:
+        action = "최근 한 달의 대신 낸 돈과 빌려준 돈을 따로 적으시오. 돌려받을 날짜가 없는 금액부터 상대와 정리하시오."
+    elif f.strength == "신약" and jae >= 3:
+        action = "지금 맡은 일마다 받는 금액, 직접 드는 비용, 걸리는 시간을 한 줄씩 적으시오. 매출이 커도 시간당 남는 몫이 작은 일이 무엇인지 먼저 보시오."
+    elif inn >= 3 and jae <= 1:
+        action = "이미 결제한 강의와 자격 준비를 적고, 실제 일에 사용한 것에만 표시하시오. 새로 결제하기 전에 기존 배움 하나를 결과물로 만드는 날짜부터 정하시오."
+    elif sik >= 3:
+        action = "벌여 둔 일마다 완료일과 대금을 받는 날을 적으시오. 새 일을 추가하기 전에 끝내고 정산할 수 있는 일 하나부터 마무리하시오."
+    elif gwan >= 3:
+        action = "지난달 경조사·선물·모임 지출을 따로 모으시오. 꼭 필요한 비용과 거절하기 어려워 쓴 비용을 나누면 다음 약속에서 줄일 항목이 보이오."
+    elif not jae:
+        action = "최근 무료로 해 준 일 하나를 골라 작업 범위와 소요 시간을 적으시오. 다음 부탁에는 시작 전에 보수와 수정 횟수를 함께 정하시오."
+    elif x.n("편재") >= x.n("정재"):
+        action = "최근 규모를 늘린 일 하나의 예상 수입과 실제 수입, 추가 비용을 나란히 적으시오. 잘될 때의 매출보다 약속해 둔 지출이 얼마나 늘었는지 확인하시오."
+    elif not sik:
+        action = "수입을 받는 곳과 날짜를 적고, 한 곳의 지급이 늦어질 때 먼저 밀리는 지출을 표시하시오. 그 지출의 납기부터 점검하시오."
+    else:
+        action = "최근 계획에 없던 지출 세 건에 당시 상황을 적으시오. 같은 상황이 반복되는지 확인한 뒤 그때 쓸 금액을 미리 정하시오."
+    ps.append("**지금 확인할 한 가지.** " + action)
+    ps.append("이것은 명식에서 고른 점검 순서요. 실제 지출 기록이 다르면 기록을 우선하시오. 사주만으로 소득이나 손실을 알 수는 없소.")
     return dict(id="money", title="돈이 들어오는 길과 새는 구멍", paragraphs=ps, source=src, key=key, key_q=KEY_Q["money"],
                 question="나는 돈을 어떻게 버는 사람이고, 돈은 어디로 새고 있나?")
 
@@ -817,10 +814,10 @@ def ch_choice(x: Facts, concern: str, pick: dict):
         return None
     ps = ["그대가 직접 고른 답부터 놓겠소 — " + " · ".join(f"「{l}」" for l in labels) + "."]
     if pick["visual"]:
-        ps.append(f"「{pick['visual'][0]}」에 그대는 **「{pick['visual'][1]}」**을 골랐소. 그것이 지금 그대가 가장 먼저 쥐고 싶은 것이오.")
-    ps.append(f"그 답들이 {CONCERN_NAME[concern]} 고민에서 그대가 지금 서 있는 자리요. 그대 글자는 그 자리에서 **{GW[x.top]}**부터 움직이는 사람이라 했소 — " + TOP[x.top])
-    ps.append("고른 답과 글자가 같은 쪽을 가리키면 그 대목을 그대 얘기로 읽고, 다르면 **답을 먼저 믿으시오**. 글자는 타고난 결이고, 답은 그대의 지금이오.")
-    return dict(id="choice", title="내가 고른 답을 글자에 대면", paragraphs=ps,
+        ps.append(f"「{pick['visual'][0]}」에 **「{pick['visual'][1]}」**을 골랐소. 그림 선택만으로 숨겨진 욕구나 성격을 확정하지는 않소.")
+    ps.append(f"이 답은 이번 {CONCERN_NAME[concern]} 풀이의 상황을 고르는 데 쓰였소. 생년월일로 알아낸 과거나 속마음이 아니라 그대가 알려 준 정보요.")
+    ps.append("고른 답과 명식 해석이 어긋나면 **직접 알려 준 상황을 먼저 따르시오**. 맞지 않는 경험을 억지로 찾아 해석에 맞출 필요는 없소.")
+    return dict(id="choice", free=True, title="내가 고른 답을 글자에 대면", paragraphs=ps,
                 source="근거 · 손님이 고른 선택지 " + " · ".join(labels) + f" · 가장 많은 기운 {x.top} {x.grp[x.top]}자",
                 question="내가 고른 답은 내 사주와 같은 쪽을 가리키나?")
 
@@ -907,7 +904,8 @@ LENS_FIRST = {
 def chapters(f, lens_id: str, concern: str, topic=None) -> list:
     """차례 — 무료(self · 핵심) 다음에 잠기는 장. 손님이 고른 것(패 · 별자리 · 답 · 그림)이 있으면 그 장이 앞에 섭니다."""
     x = Facts(f)
-    core = CORE[concern](x)
+    from .personal_signature import concern_reading
+    core = concern_reading(x, lens_id, concern, topic)
     pick = picked(concern, lens_id, topic)
     if pick["answers"] or pick["visual"]:
         lead = pick["answers"][0] if pick["answers"] else pick["visual"][1]
@@ -1103,30 +1101,31 @@ def _when_lines(when: dict, concern: str):
 
 
 def first_portrait(f, lens_id: str, concern: str, you: str = "그대", topic=None) -> dict:
-    """첫 화면(LongPortrait) — 그대라는 사람 · 고민의 핵심(한 줄 가림) · 켜지는 해 · 남는 물음 · 값을 치르면 열리는 것."""
+    """무료에서도 선택한 고민의 답과 근거를 완결한다."""
     from . import lens as lens_mod
     chs, x = chapters(f, lens_id, concern, topic)
-    me, core = chs[0], masked(chs[1])
+    me, core = chs[0], chs[1]
     when = next(c for c in chs if c["id"] == "when")
     locked = [c for c in chs[2:] if not c.get("free")]
     out = []
     p, b = _lines(me["paragraphs"], lens_id, you)
-    out.append(dict(section="한눈에 보는 나", title=DAY[f.day_gan]["tag"], paragraphs=p, highlight=b[0] if b else ""))
+    out.append(dict(section="한눈에 보는 나", title=me["title"], paragraphs=p,
+                    source=me["source"], highlight=p[0]))
     p, b = _lines(core["paragraphs"], lens_id, you)
     out.append(dict(section=CONCERN_NAME[concern], title=core["title"], paragraphs=p,
-                    highlight=b[0] if b else "", question=core.get("key_q") or core["question"]))
+                    source=core["source"], highlight=p[core.get("key") or 0]))
     for sp_ in [c for c in chs[2:] if c.get("free")]:
-        m = masked(sp_)
+        m = sp_
         p, b = _lines(m["paragraphs"], lens_id, you)
-        out.append(dict(section="이 상담자의 자리", title=sp_["title"], paragraphs=p, highlight=b[0] if b else "", question=sp_.get("key_q")))
-    p, b = _lines(_when_lines(when, concern), lens_id, you)
+        out.append(dict(section="이 상담자의 자리", title=sp_["title"], paragraphs=p, source=sp_["source"], highlight=b[0] if b else ""))
+    timing = _when_lines(when, concern)[:2]
+    timing.append("이 연도는 해당 분야로 읽는 글자가 들어오는 때를 계산한 것이오. 취업·수입·만남이 생긴다는 예측은 아니며, 다른 해에 기회가 없다는 뜻도 아니오.")
+    p, b = _lines(timing, lens_id, you)
     out.append(dict(section="켜지는 해", title=f"{CONCERN_NAME[concern]} 칸이 켜지는 해", paragraphs=p,
-                    highlight=b[0] if b else "", question=when["question"]))
+                    source=when["source"], highlight=b[0] if b else ""))
     name = lens_mod.public(lens_id)["name"]
-    result = plain(_voice(_bold(f"{name}의 상세 풀이는 {len(chs) - 1}장이오. 위에서 가려 둔 한 줄과 아래 물음에, 그대의 글자로 답하오. 잠긴 물음마다 앞머리는 이미 셈해 두었소."), lens_id, you))
-    offer = dict(result=result, questions=[dict(question=core.get("key_q") or core["question"], answer=plain(_voice(_bold("위에서 가려 둔 그 한 줄이오."), lens_id, you)))]
-                 + [dict(question=c["key_q"], answer=plain(_voice(_bold("위에서 가려 둔 그 한 줄이오."), lens_id, you))) for c in chs[2:] if c.get("free") and c.get("key_q")]
-                 + [dict(question=c["question"], answer=plain(_voice(_bold(hint(c, x, concern)), lens_id, you))) for c in locked][:7])
+    result = plain(_voice(_bold(f"{name}의 상세 풀이는 첫풀이에서 읽은 내용에 대운·연도별 변화와 다른 분야의 해석을 더한 전체 풀이요. 아래 질문별 본문과 명식 근거를 읽을 수 있소."), lens_id, you))
+    offer = dict(result=result, questions=[dict(question=c["question"]) for c in locked][:5])
     return dict(state="ready", progress=1, chapters=out, question=core.get("key_q") or core["question"],
                 chars=sum(len(t) for c in out for t in c["paragraphs"]), offer=offer, engine=VERSION)
 

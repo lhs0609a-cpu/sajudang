@@ -44,6 +44,56 @@ def _f(b):
 FEATS = [_f(b) for b in BIRTHS]
 
 
+def test_same_day_master_does_not_produce_same_portrait():
+    a = _f((1990, 5, 12, 14, 30, "M", True))
+    b = _f((1990, 7, 11, 14, 30, "M", True))
+    assert a.day_gan == b.day_gan
+    pa = insight.ch_self(insight.Facts(a))
+    pb = insight.ch_self(insight.Facts(b))
+    assert pa["paragraphs"][1:4] != pb["paragraphs"][1:4]
+
+
+def test_hidden_role_is_not_called_absent():
+    f = _f((1990, 5, 12, 14, 30, "M", True))
+    x = insight.Facts(f)
+    assert x.grp["관성"] == 0
+    body = " ".join(insight.ch_self(x)["paragraphs"])
+    assert "본기 집계에서는 0자지만" in body
+    assert "그대 글자 어디에도" not in body
+
+
+def test_different_money_structures_change_action_not_only_numbers():
+    from engine.personal_signature import concern_reading
+    a = _f((1990, 5, 12, 14, 30, "M", True))
+    b = _f((1996, 11, 3, 14, 30, "F", True))
+    docs = [concern_reading(insight.Facts(f), "haengsu", "money", None) for f in (a, b)]
+    actions = [next(p for p in d["paragraphs"] if "지금 적용할" in p) for d in docs]
+    assert actions[0] != actions[1]
+    assert all("현재 생활 상황에 대한 답은 받지 못했소" in " ".join(d["paragraphs"]) for d in docs)
+
+
+def test_explicit_pause_answer_is_respected_in_free_reading():
+    f = FEATS[0]
+    result = insight.first_portrait(f, "haengsu", "money", topic={"choice4":"overloaded", "choice5":"pause"})
+    core = " ".join(result["chapters"][1]["paragraphs"])
+    assert "미루고 쉬어도" in core
+    assert "현재 생활 상황에 대한 답은 받지 못했소" not in core
+
+
+@pytest.mark.parametrize("lens_id", LENSES)
+def test_free_reading_answers_without_withholding_and_exposes_basis(lens_id):
+    for concern in lens.view(lens_id)["concerns"]:
+        for f in FEATS:
+            result = insight.first_portrait(f, lens_id, concern, lens.you_word(lens_id))
+            text = " ".join(p for c in result["chapters"] for p in c["paragraphs"])
+            assert "🔒" not in text
+            assert "석 달쯤" not in text
+            assert all(c.get("source") for c in result["chapters"])
+            assert check(text)[0]
+            assert "아직이" not in str(result["offer"])
+            assert "가려 둔" not in str(result["offer"])
+
+
 def _texts(segs):
     for s in segs:
         for k in ("html", "yes", "no", "question"):
@@ -97,18 +147,17 @@ def test_켜지는_해는_사건을_말하지_않는다():
 
 
 @pytest.mark.parametrize("lens_id", LENSES)
-def test_첫화면은_핵심_한_줄을_가리고_값을_치르면_연다(lens_id):
+def test_첫화면에서_핵심을_읽고_유료에서_범위를_넓힌다(lens_id):
     for concern in lens.view(lens_id)["concerns"]:
         for f in FEATS[:3]:
             you = lens.you_word(lens_id)
             first = insight.first_portrait(f, lens_id, concern, you)
             assert first["state"] == "ready" and len(first["chapters"]) >= 3
             core = first["chapters"][1]
-            assert any(p.startswith("🔒") for p in core["paragraphs"]), "핵심 한 줄이 무료로 샘"
-            assert core["question"].endswith("?")
+            assert not any(p.startswith("🔒") for p in core["paragraphs"])
+            assert core["highlight"] in core["paragraphs"]
             qs = first["offer"]["questions"]
             assert len(qs) >= 5 and all(q["question"].endswith("?") for q in qs)
-            assert sum(bool(re.search(r"\d", q.get("answer", ""))) for q in qs) >= 2, "남는 물음에 센 수가 없음"
             for ch in first["chapters"]:
                 for p in ch["paragraphs"]:
                     assert check(p)[0], p
@@ -116,11 +165,12 @@ def test_첫화면은_핵심_한_줄을_가리고_값을_치르면_연다(lens_i
             body = " ".join(p for c in paid["chapters"] for p in c["paragraphs"])
             assert "🔒" not in body
             assert len(body) > 3000
-            # 가린 한 줄이 유료 본문에는 실제로 있다
+            # 무료 핵심 답은 유료 본문에서도 일관되게 유지된다.
             chs, _ = insight.chapters(f, lens_id, concern)
             key = re.sub(r"\*\*", "", chs[1]["paragraphs"][chs[1]["key"]])
             piece = max(re.split(r"그대[가-힣]?", key), key=len).strip()[:8]
             assert piece in body, (lens_id, concern, piece)
+            assert piece in " ".join(core["paragraphs"])
 
 
 @pytest.mark.parametrize("lens_id", LENSES)
