@@ -1,163 +1,163 @@
 {
  "total": {
-  "topic": 18760,
-  "nav": 1235,
-  "junk": 169,
-  "dated": 454,
-  "written": 121,
-  "plan": 9994,
-  "asked": 7800
+  "topic": 34532,
+  "nav": 2982,
+  "junk": 644,
+  "dated": 740,
+  "written": 2848,
+  "plan": 9992,
+  "asked": 31912
  },
  "groups": {
   "꿈/무엇": {
-   "topic": 9089,
-   "written": 121,
-   "nav": 67,
-   "junk": 116,
-   "plan": 3348,
+   "topic": 12438,
+   "written": 2182,
+   "nav": 81,
+   "junk": 142,
+   "plan": 1761,
    "dated": 0
   },
   "꿈/행동": {
-   "topic": 1356,
-   "nav": 50,
-   "junk": 30,
-   "plan": 1356,
-   "dated": 0,
-   "written": 0
+   "topic": 2755,
+   "written": 666,
+   "nav": 63,
+   "junk": 36,
+   "plan": 1761,
+   "dated": 0
   },
   "사주/기초": {
-   "topic": 676,
-   "nav": 57,
-   "junk": 6,
-   "dated": 3,
-   "plan": 418,
+   "topic": 1008,
+   "nav": 109,
+   "junk": 17,
+   "dated": 4,
+   "plan": 220,
    "written": 0
   },
   "사주/일주": {
-   "topic": 1433,
-   "nav": 164,
-   "dated": 3,
-   "plan": 418,
-   "junk": 0,
+   "topic": 2213,
+   "nav": 209,
+   "dated": 81,
+   "junk": 1,
+   "plan": 220,
    "written": 0
   },
   "사주/일간": {
-   "topic": 582,
-   "nav": 94,
-   "plan": 418,
+   "topic": 915,
+   "nav": 150,
+   "dated": 6,
+   "plan": 220,
    "junk": 0,
-   "dated": 0,
    "written": 0
   },
   "사주/지지": {
-   "topic": 106,
-   "nav": 14,
-   "plan": 106,
+   "topic": 148,
+   "nav": 15,
+   "plan": 148,
    "junk": 0,
    "dated": 0,
    "written": 0
   },
   "사주/십신": {
-   "topic": 557,
-   "nav": 181,
-   "plan": 418,
+   "topic": 660,
+   "nav": 184,
+   "plan": 220,
    "junk": 0,
    "dated": 0,
    "written": 0
   },
   "사주/오행": {
-   "topic": 237,
-   "nav": 39,
-   "plan": 237,
+   "topic": 490,
+   "nav": 79,
+   "plan": 220,
    "junk": 0,
    "dated": 0,
    "written": 0
   },
   "사주/신살": {
-   "topic": 853,
-   "nav": 60,
-   "dated": 12,
-   "plan": 418,
-   "junk": 0,
+   "topic": 1264,
+   "nav": 103,
+   "dated": 16,
+   "junk": 1,
+   "plan": 220,
    "written": 0
   },
   "사주/십이운성": {
-   "topic": 38,
+   "topic": 42,
    "nav": 2,
-   "plan": 38,
+   "plan": 42,
    "junk": 0,
    "dated": 0,
    "written": 0
   },
   "사주/합충": {
-   "topic": 591,
-   "nav": 155,
-   "plan": 418,
-   "junk": 0,
+   "topic": 838,
+   "nav": 205,
+   "junk": 2,
+   "plan": 220,
    "dated": 0,
    "written": 0
   },
   "사주/격국": {
-   "topic": 559,
-   "nav": 164,
-   "plan": 418,
+   "topic": 817,
+   "nav": 228,
+   "plan": 220,
    "junk": 0,
    "dated": 0,
    "written": 0
   },
   "사주/고민": {
-   "topic": 567,
-   "nav": 115,
-   "junk": 8,
-   "plan": 418,
-   "dated": 0,
+   "topic": 735,
+   "nav": 168,
+   "junk": 12,
+   "dated": 1,
+   "plan": 220,
    "written": 0
   },
   "운세/때": {
-   "dated": 274,
-   "topic": 186,
-   "nav": 5,
-   "plan": 186,
-   "junk": 0,
+   "dated": 305,
+   "topic": 334,
+   "nav": 22,
+   "junk": 1,
+   "plan": 220,
    "written": 0
   },
   "운세/띠": {
-   "topic": 969,
-   "dated": 67,
-   "nav": 1,
-   "plan": 418,
-   "junk": 0,
+   "topic": 1275,
+   "dated": 97,
+   "nav": 4,
+   "junk": 1,
+   "plan": 220,
    "written": 0
   },
   "운세/띠궁합": {
-   "topic": 56,
-   "plan": 56,
+   "topic": 75,
+   "plan": 75,
    "nav": 0,
    "junk": 0,
    "dated": 0,
    "written": 0
   },
   "운세/생년": {
-   "topic": 313,
-   "dated": 74,
-   "plan": 313,
+   "topic": 317,
+   "dated": 102,
+   "plan": 220,
    "nav": 0,
    "junk": 0,
    "written": 0
   },
   "운세/택일": {
-   "topic": 217,
-   "nav": 7,
-   "dated": 10,
-   "junk": 1,
-   "plan": 217,
+   "topic": 588,
+   "nav": 30,
+   "dated": 96,
+   "junk": 14,
+   "plan": 220,
    "written": 0
   },
   "이웃/궁합·작명·점": {
-   "topic": 239,
+   "topic": 242,
    "nav": 60,
    "junk": 8,
-   "plan": 239,
+   "plan": 220,
    "dated": 0,
    "written": 0
   },
@@ -167,6 +167,118 @@
    "plan": 136,
    "nav": 0,
    "junk": 0,
+   "written": 0
+  },
+  "삶/학업": {
+   "nav": 139,
+   "topic": 748,
+   "junk": 163,
+   "dated": 3,
+   "plan": 220,
+   "written": 0
+  },
+  "삶/일": {
+   "topic": 481,
+   "nav": 61,
+   "junk": 16,
+   "dated": 1,
+   "plan": 220,
+   "written": 0
+  },
+  "삶/연애": {
+   "topic": 919,
+   "junk": 37,
+   "nav": 192,
+   "dated": 1,
+   "plan": 220,
+   "written": 0
+  },
+  "삶/사람": {
+   "topic": 676,
+   "nav": 144,
+   "junk": 32,
+   "plan": 220,
+   "dated": 0,
+   "written": 0
+  },
+  "삶/돈": {
+   "topic": 265,
+   "nav": 50,
+   "junk": 13,
+   "dated": 1,
+   "plan": 220,
+   "written": 0
+  },
+  "삶/로또": {
+   "topic": 167,
+   "nav": 8,
+   "junk": 5,
+   "dated": 4,
+   "plan": 167,
+   "written": 0
+  },
+  "삶/마음": {
+   "topic": 546,
+   "nav": 127,
+   "junk": 39,
+   "dated": 4,
+   "plan": 220,
+   "written": 0
+  },
+  "삶/집": {
+   "topic": 184,
+   "nav": 19,
+   "junk": 4,
+   "plan": 184,
+   "dated": 0,
+   "written": 0
+  },
+  "삶/가족": {
+   "topic": 218,
+   "nav": 56,
+   "junk": 8,
+   "plan": 218,
+   "dated": 0,
+   "written": 0
+  },
+  "점/타로": {
+   "topic": 574,
+   "nav": 70,
+   "junk": 4,
+   "dated": 5,
+   "plan": 220,
+   "written": 0
+  },
+  "점/별자리": {
+   "topic": 445,
+   "nav": 28,
+   "junk": 9,
+   "dated": 1,
+   "plan": 220,
+   "written": 0
+  },
+  "점/혈액형": {
+   "topic": 336,
+   "junk": 31,
+   "nav": 24,
+   "plan": 220,
+   "dated": 0,
+   "written": 0
+  },
+  "점/MBTI": {
+   "topic": 1354,
+   "nav": 305,
+   "junk": 34,
+   "dated": 1,
+   "plan": 220,
+   "written": 0
+  },
+  "점/손금·관상": {
+   "topic": 329,
+   "junk": 14,
+   "nav": 47,
+   "plan": 220,
+   "dated": 0,
    "written": 0
   }
  }

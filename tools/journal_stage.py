@@ -43,7 +43,36 @@ NEED = ("slug", "keyword", "title", "desc", "concern", "ask")
 BAN = re.compile(r"적중률|과학적으로 (?:입증|증명)|통계학|반드시|틀림없이|100%")
 NEG = re.compile(r"아니|않|안 쓰|못 쓰|없|금지|쓰지")
 MIN_BODY, MAX_SAME = 1500, 2
+TIE_LINK = re.compile(r"\]\(/\?concern=([a-z_]+)\)")   # 집 안 링크 — 진입이 그 고민을 짚어 둡니다 (lib/journal-hint)
 
+
+def tie_errs(body: str, sent: dict, concern: str = "") -> list:
+    """모든 글은 마지막 ## 꼭지에서 읽는 사람 자신의 사주로 잇습니다 (2026-12-10 사용자 요구).
+    사람마다 갈리는 조건으로 궁금증을 세우고 → 생년월일만 · 무료 풀이 → 집 안 링크 한 줄.
+    권유와 링크는 그 꼭지 한 곳에만, 문장은 글마다 새로."""
+    parts = re.split(r"(?m)^## ", body)
+    if len(parts) < 2:
+        return ["마지막 ## 꼭지가 없음"]
+    last = parts[-1]
+    errs = []
+    links = TIE_LINK.findall(last)
+    if "무료" not in last:
+        errs.append("마지막 ## 꼭지에 무료 풀이 안내가 없음")
+    if len(links) != 1:
+        errs.append("마지막 ## 꼭지에 [문구](/?concern=…) 링크가 %d개 (딱 하나)" % len(links))
+    elif concern and links[0] != concern:
+        errs.append("링크의 concern(%s)이 글머리 concern(%s)과 다름" % (links[0], concern))
+    if re.search(r"\[(?:여기|클릭|바로가기|링크)", last):
+        errs.append("링크 문구는 그 글의 궁금증으로 — 「여기·클릭·바로가기」 금지")
+    early = "## ".join(parts[:-1])
+    if re.search(r"무료 풀이|아래 단추|\]\(/", early):
+        errs.append("권유·링크가 마지막 꼭지 밖에도 있음 — 한 곳에만")
+    if re.search(r"지금 바로|오늘만|서두르|큰일|소름|정확하|맞혀|맞힌", last):
+        errs.append("마지막 꼭지에 재촉·겁주기·정확하다는 말")
+    same = [s for s in sentences(last) if sent.get(s, 0) > 1]
+    if len(same) > 1:
+        errs.append("마지막 꼭지에 다른 글과 같은 문장 %d개: %s" % (len(same), " / ".join(s[:40] for s in same[:3])))
+    return errs
 
 def read(p: Path):
     for attempt in range(5):                             # 여럿이 한꺼번에 쓰는 자리라 잠깐 잠길 수 있습니다
@@ -154,6 +183,7 @@ def check_one(p: Path, sent: dict, slugs: set, titles: set) -> list:
             errs.append("금지어가 주장으로 쓰임: %s" % near[:60])
     if is_dream(p.stem):
         errs += dream_claims(" ".join([head["title"], head["desc"], body]))
+    errs += tie_errs(body, sent, head["concern"])
     same = [s for s in sentences(body) if sent.get(s, 0) > 1]
     if len(same) > MAX_SAME:
         errs.append("다른 글과 글자 그대로 같은 문장 %d개 (최대 %d): %s" % (
@@ -225,6 +255,36 @@ def main() -> None:
                 print("    - " + e)
             bad += bool(errs)
         print("failed: %d / %d" % (bad, len(ids)))
+        sys.exit(1 if bad else 0)
+    elif cmd == "tie-check":
+        # 이미 올린 글(content/journal · content/dream)에 덧댄 마지막 꼭지를 잽니다.
+        #     tie-check apps/web/content/dream/a.md apps/web/content/journal/b.md …
+        sent, _s, _t = corpus()
+        bad = 0
+        for arg in sys.argv[2:]:
+            p = Path(arg) if Path(arg).is_absolute() else ROOT / arg
+            head, body = read(p)
+            errs = []
+            if head is None:
+                errs = ["글머리(--- … ---)가 없음"]
+            else:
+                errs = tie_errs(body, sent, head.get("concern", ""))
+                if re.search(r"https?://", body):
+                    errs.append("바깥 주소는 못 씀")
+                for ln in [l for l in re.split(r"(?m)^## ", body)[-1].splitlines() if l.strip()]:
+                    ok, hits = guard.check(ln)
+                    if not ok:
+                        errs.append("가드: 「%s」 ← %s" % (ln[:50], hits[:1]))
+                text = re.split(r"(?m)^## ", body)[-1]
+                for m in BAN.finditer(text):
+                    near = text[max(0, m.start() - 40):m.start() + 44]
+                    if not NEG.search(near):
+                        errs.append("금지어가 주장으로 쓰임: %s" % near[:60])
+            print("%s  %s" % (p.name, "OK" if not errs else "FAIL"))
+            for e in errs:
+                print("    - " + e)
+            bad += bool(errs)
+        print("failed: %d / %d" % (bad, len(sys.argv) - 2))
         sys.exit(1 if bad else 0)
     elif cmd == "status":
         work, taken = load_work(), done_ids()
